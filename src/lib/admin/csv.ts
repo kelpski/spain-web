@@ -1,0 +1,2 @@
+/** Quotes values and disarms formulas, because anyone can type “=…” into a public form and spreadsheets would run it. */
+export const toCsv = (rows: unknown[][]) => "\uFEFF" + rows.map((r) => r.map((v) => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d\s().-]+$/.test(s)) s = `'${s}`; return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(",")).join("\r\n");

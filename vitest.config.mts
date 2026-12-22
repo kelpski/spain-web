@@ -1,0 +1,2 @@
+import { defineConfig } from "vitest/config";
+export default defineConfig({ resolve: { tsconfigPaths: true }, test: { include: ["tests/unit/**/*.test.ts"], alias: { "server-only": new URL("./tests/support/empty.ts", import.meta.url).pathname }, env: { NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "test", NEXT_PUBLIC_BASE_URL: "http://localhost:3000" } } });

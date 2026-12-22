@@ -1,0 +1,56 @@
+# Project checklist
+
+Last updated 22 December 2026. "Tested" means tested automatically on the build machine, in a real browser on desktop and phone sizes, **against a local stand-in for Supabase and the email service**. Nothing has been connected to a real account yet.
+
+## Built and tested
+
+- [x] Public pages: home, search with filters and map, property, Mallorca, eight areas, how it works, guides, sell, about, contact, legal pages
+- [x] Search: every filter works, results can be shared by link, saved homes stay on the visitor's device
+- [x] Enquiries: property, contact, seller and requirements forms; confirmation to the visitor and notice to the owner; repeats and robots refused; nothing lost when email is down
+- [x] Consent: no outside service loads before the visitor agrees
+- [x] Admin: overview, homes, enquiries as table and board, contacts, agencies, deals, regions and areas, guides, page texts, questions, lifestyles, media, analytics, redirects, users, settings
+- [x] Homes: automatic saving, "still needed" list, photographs, publish, reserve, sell, hide, duplicate, delete and restore, import from a spreadsheet
+- [x] Page texts: draft, preview, publish, earlier versions
+- [x] Two-factor for the Owner; Editors kept away from clients and money, checked in the database itself
+- [x] Personal data: export and erase one person, retention period
+- [x] All 89 old addresses redirect or answer "removed"
+- [x] Accessibility: automatic WCAG 2.2 AA check without findings on public and admin pages
+- [x] Italian brand separated: holding page only, no Spanish content
+
+## Built, needs a real account to confirm
+
+- [ ] Supabase project: migrations, sign-in emails, storage, permissions
+- [ ] Resend: real delivery, and that messages don't land in spam
+- [ ] Turnstile with real keys
+- [ ] Scheduled jobs on the hosting
+- [ ] Plausible (optional)
+- [ ] Detailed background map (optional; a simple outline map works without it)
+
+## Not done
+
+- [ ] Error monitoring service (needs an account)
+- [ ] Domain move, see [migration.md](migration.md)
+- [ ] Speed measured on the real hosting with real photographs
+- [ ] A check with a screen reader by a person
+- [ ] Latvian (the structure is ready)
+- [ ] The Italian website (needs its own brief)
+
+## Waiting for the owner
+
+- [ ] Hosting, Supabase, Resend and Cloudflare accounts, in the business's name
+- [ ] Access to the domain, DNS, current hosting and Search Console
+- [ ] Contact person: name, role, short text, photograph, phone, WhatsApp. The old site shows +371 67 240 090; it was **not** copied because it needs confirming
+- [ ] Company details: legal name, registration, address, VAT number
+- [ ] 10–15 real homes with prices, energy ratings, photographs and the agencies' written permission
+- [ ] Legal review of the privacy and cookie pages before launch; terms and company page are unpublished drafts
+- [ ] Review by a Spanish lawyer or tax adviser of three guides: buying process, costs, taxes. The system won't publish them without a reviewer's name
+- [ ] How long to keep enquiries
+- [ ] Better launch photographs. The present ones are free ones from Flickr, only 1024 pixels wide, so they look soft on large screens
+
+## Acceptance before launch
+
+- [ ] Every item in step 8 of [setup.md](setup.md)
+- [ ] The owner has added a home and answered an enquiry from a phone, without help
+- [ ] No text, home or photograph marked TEST on the live site
+- [ ] A backup has been restored once
+- [ ] The rollback values are written down

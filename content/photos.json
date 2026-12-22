@@ -1,0 +1,156 @@
+{
+ "hero": {
+  "alt": "Turquoise bay between pine-covered cliffs at Cala Llombards, Mallorca",
+  "credit": "Photo: Tommie Hansen, CC BY 2.0",
+  "author": "Tommie Hansen",
+  "source": "https://www.flickr.com/photos/tommiehansen/9593130976",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "cove": {
+  "alt": "Clear shallow water at Cala s'Almunia, Mallorca",
+  "credit": "Photo: Tommie Hansen, CC BY 2.0",
+  "author": "Tommie Hansen",
+  "source": "https://www.flickr.com/photos/tommiehansen/9593047644",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "agave": {
+  "alt": "Agave and cactus above the water at Cala s'Almunia, Mallorca",
+  "credit": "Photo: Tommie Hansen, CC BY 2.0",
+  "author": "Tommie Hansen",
+  "source": "https://www.flickr.com/photos/tommiehansen/9593057480",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "portals-vells": {
+  "alt": "Boats at anchor in a sheltered bay in Mallorca",
+  "credit": "Photo: Jon Rawlinson, CC BY 2.0",
+  "author": "Jon Rawlinson",
+  "source": "https://www.flickr.com/photos/london/20027840",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "palma-cathedral": {
+  "alt": "Palms along the water below the old town of Palma",
+  "credit": "Photo: Alquiler de Coches, CC BY 2.0",
+  "author": "Alquiler de Coches",
+  "source": "https://www.flickr.com/photos/reservasdecoches/7181273083",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "palma-harbour": {
+  "alt": "Yachts and city waterfront in the bay of Palma",
+  "credit": "Photo: Gary Bembridge, CC BY 2.0",
+  "author": "Gary Bembridge",
+  "source": "https://www.flickr.com/photos/tipsfortravellers/14564160833",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "port-dandratx": {
+  "alt": "Sailing boats in the harbour of Port d'Andratx with hills behind",
+  "credit": "Photo: Cristian Bortes, CC BY 2.0",
+  "author": "Cristian Bortes",
+  "source": "https://www.flickr.com/photos/bortescristian/10075667545",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "soller": {
+  "alt": "The orange tram passing café tables in the main square of Sóller",
+  "credit": "Photo: Kunstee, CC BY 2.0",
+  "author": "Kunstee",
+  "source": "https://www.flickr.com/photos/kunstee/6388070509",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "soller-valley": {
+  "alt": "The Sóller valley and its mountains",
+  "credit": "Photo: Marga Carrió, CC BY 2.0",
+  "author": "Marga Carrió",
+  "source": "https://www.flickr.com/photos/margacarrio/4049994075",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "port-soller": {
+  "alt": "Sunset over the bay of Port de Sóller",
+  "credit": "Photo: Marga Carrió, CC BY 2.0",
+  "author": "Marga Carrió",
+  "source": "https://www.flickr.com/photos/margacarrio/3834090906",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "pollenca": {
+  "alt": "Bougainvillea beside the Calvari steps in Pollença",
+  "credit": "Photo: GanMed64, CC BY 2.0",
+  "author": "GanMed64",
+  "source": "https://www.flickr.com/photos/ganmed64/7415664682",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "formentor": {
+  "alt": "The road and cliffs of Cap de Formentor",
+  "credit": "Photo: Cristian Bortes, CC BY 2.0",
+  "author": "Cristian Bortes",
+  "source": "https://www.flickr.com/photos/bortescristian/9346970960",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "palms": {
+  "alt": "Palm trees on the beach at Palma Nova at sunset",
+  "credit": "Photo: ceiling, CC BY 2.0",
+  "author": "ceiling",
+  "source": "https://www.flickr.com/photos/ceiling/14228004010",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "portals": {
+  "alt": "Terraced homes above the sea at Puerto Portals",
+  "credit": "Photo: Ramón Cutanda López, CC BY 2.0",
+  "author": "Ramón Cutanda López",
+  "source": "https://www.flickr.com/photos/ramoncutanda/3873741493",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "valldemossa": {
+  "alt": "Stone houses and mountains in Valldemossa",
+  "credit": "Photo: Hans Põldoja, CC BY 2.0",
+  "author": "Hans Põldoja",
+  "source": "https://www.flickr.com/photos/hanspoldoja/268915972",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "fornalutx": {
+  "alt": "Stepped stone street in Fornalutx",
+  "credit": "Photo: Anna & Michal, CC BY 2.0",
+  "author": "Anna & Michal",
+  "source": "https://www.flickr.com/photos/michalo/13334495414",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "deia": {
+  "alt": "Stone houses among cypress trees in Deià",
+  "credit": "Photo: Barney Moss, CC BY 2.0",
+  "author": "Barney Moss",
+  "source": "https://www.flickr.com/photos/barneymoss/5850215481",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "countryside": {
+  "alt": "Almond trees in a field below a hill in inland Mallorca",
+  "credit": "Photo: Jay Cross, CC BY 2.0",
+  "author": "Jay Cross",
+  "source": "https://www.flickr.com/photos/jaycross/21416749616",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "cala-figuera": {
+  "alt": "White houses around the fishing harbour of Cala Figuera",
+  "credit": "Photo: SeaDave, CC BY 2.0",
+  "author": "SeaDave",
+  "source": "https://www.flickr.com/photos/seadave/3657443013",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "barcelona": {
+  "alt": "Barcelona and the sea at golden hour, seen from Park Güell",
+  "credit": "Photo: als0lily, CC BY 2.0",
+  "author": "als0lily",
+  "source": "https://www.flickr.com/photos/als0lily/1310461361",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "barcelona-2": {
+  "alt": "Rooftops of Barcelona seen from above",
+  "credit": "Photo: Jude Lee, CC BY 2.0",
+  "author": "Jude Lee",
+  "source": "https://www.flickr.com/photos/ichstyle/19161047838",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "new-build": {
+  "alt": "White modern facade in sunlight",
+  "credit": "Photo: THOR, CC BY 2.0",
+  "author": "THOR",
+  "source": "https://www.flickr.com/photos/geishaboy500/2919221938",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ }
+}
