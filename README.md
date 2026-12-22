@@ -17,3 +17,11 @@ npm install
 cp .env.example .env.local   # then see docs/development.md
 npm run dev                  # website: http://localhost:3000/en/   admin: http://localhost:3000/admin/
 ```
+
+## Design preview on GitHub Pages
+
+The branch `gh-pages` holds a static copy of the public website with sample homes. Turn it on in the repository under Settings, Pages: "Deploy from a branch", `gh-pages`, `/ (root)`. Address: https://kelpski.github.io/spain-web/
+
+Search, map and all pages work. **The admin panel and sending forms don't**: GitHub Pages only serves files, and those need the server and database described in [docs/setup.md](docs/setup.md).
+
+To renew it, start the local gateway with sample data ([docs/development.md](docs/development.md)), run `npm run preview:build` and push the contents of `.preview/site` to `gh-pages`.

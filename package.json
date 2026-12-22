@@ -16,6 +16,7 @@
     "db:reset": "tsx scripts/dev-reset.ts",
     "seed:content": "tsx scripts/seed-content.ts",
     "seed:test": "tsx scripts/seed-test.ts",
+    "preview:build": "tsx preview/build.ts",
     "create-owner": "tsx scripts/create-owner.ts"
   },
   "dependencies": {
