@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,56449,a=>{a.q("/spain-web/_next/static/media/maplibre-gl-worker.1fdwbtk4rs8lc.mjs")},67293,a=>{a.v(b=>Promise.all(["static/chunks/02trc5dcq0-cp.js","static/chunks/04ee-9sbsaej-.js"].map(b=>a.l(b))).then(()=>b(26072)))}]);
