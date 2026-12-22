@@ -4,7 +4,7 @@ Last updated 22 December 2026. "Tested" means tested automatically on the build 
 
 ## Built and tested
 
-- [x] Public pages: home, search with filters and map, property, Mallorca, eight areas, how it works, guides, sell, about, contact, legal pages
+- [x] Public pages: home, search with filters and map, property, Barcelona, Madrid and Mallorca with 17 areas, how it works, guides, sell, about, contact, legal pages
 - [x] Search: every filter works, results can be shared by link, saved homes stay on the visitor's device
 - [x] Enquiries: property, contact, seller and requirements forms; confirmation to the visitor and notice to the owner; repeats and robots refused; nothing lost when email is down
 - [x] Consent: no outside service loads before the visitor agrees
@@ -24,7 +24,7 @@ Last updated 22 December 2026. "Tested" means tested automatically on the build 
 - [ ] Turnstile with real keys
 - [ ] Scheduled jobs on the hosting
 - [ ] Plausible (optional)
-- [ ] Detailed background map (optional; a simple outline map works without it)
+- [ ] Detailed background map. Recommended now that Barcelona and Madrid are included: without one, the city maps show only homes and district names, no streets
 
 ## Not done
 

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { GATEWAY, mailTo, noOverflow, ownAddress, uid, watchErrors } from "./helpers";
 test.beforeEach(async ({ page }) => { await page.route("**/api/enquiries/", (r) => r.continue({ headers: { ...r.request().headers(), ...address } })); }); const address = ownAddress();
-const PAGES = ["/en/", "/en/properties/", "/en/properties/?view=map", "/en/areas/", "/en/mallorca/", "/en/mallorca/palma/", "/en/how-it-works/", "/en/blog/", "/en/sell/", "/en/about-us/", "/en/contact-us/", "/en/photo-credits/"];
+const PAGES = ["/en/", "/en/properties/", "/en/properties/?view=map", "/en/areas/", "/en/barcelona/", "/en/madrid/", "/en/madrid/salamanca/", "/en/mallorca/", "/en/mallorca/palma/", "/en/how-it-works/", "/en/blog/", "/en/sell/", "/en/about-us/", "/en/contact-us/", "/en/photo-credits/"];
 for (const url of PAGES) test(`${url} loads cleanly`, async ({ page }) => {
   const errors = watchErrors(page), r = await page.goto(url); expect(r!.status()).toBe(200);
   await expect(page.locator("h1")).toHaveCount(1); await noOverflow(page); expect(await page.title()).not.toMatch(/undefined|null/); expect(await page.locator('link[rel="canonical"]').getAttribute("href")).toContain(url.split("?")[0]);
@@ -15,6 +15,24 @@ test("every link in the header and footer leads somewhere", async ({ page, reque
 });
 test("searching from the homepage", async ({ page }) => {
   await page.goto("/en/"); const form = page.locator("form").filter({ has: page.getByRole("button", { name: /search|show|see/i }) }).first(); await form.getByRole("button", { name: /search|show|see/i }).last().click(); await expect(page).toHaveURL(/\/en\/properties\//);
+});
+test("choosing a place on the homepage sets the photograph, the details and the search", async ({ page }) => {
+  await page.goto("/en/"); const madrid = page.locator("button[aria-controls='place-madrid']"); await expect(page.getByRole("link", { name: "Explore Madrid" })).toBeHidden();
+  await madrid.click(); await expect(madrid).toHaveAttribute("aria-expanded", "true"); await expect(page.getByRole("link", { name: "Explore Madrid" })).toBeVisible(); await expect(page.getByRole("search").getByLabel("Where")).toHaveValue("all-madrid");
+  await page.locator("button[aria-controls='place-barcelona']").click(); await expect(madrid).toHaveAttribute("aria-expanded", "false"); await page.getByRole("button", { name: "Search properties" }).click();
+  await expect(page).toHaveURL(/region=barcelona/); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Homes for sale in Barcelona");
+});
+test("the home finder counts exactly what the search page shows", async ({ page }) => {
+  await page.goto("/en/"); const status = page.locator("main [role=status]").first(), slider = page.getByLabel("Up to what price?"); const pick = (name: string) => page.locator("main label", { hasText: new RegExp(`^${name}$`) }).click();
+  for (const [place, life, step] of [["Barcelona", "In the city", 4], ["Mallorca", "By the sea", 6], ["Madrid", "Any", 5], ["Anywhere", "New developments", 9]] as const) {
+    await pick(place); await pick(life); await slider.fill(String(step)); const n = Number((await status.innerText()).match(/\d+/)?.[0] ?? 0); if (!n) continue;
+    const href = await page.getByRole("link", { name: /^See (this home|all \d+ homes)$/ }).getAttribute("href"); const r = await page.request.get(`/api/properties/count/${href!.split("properties/")[1]}`); expect((await r.json()).total, href!).toBe(n);
+  }
+  await pick("Madrid"); await pick("By the sea"); await expect(status).toHaveText("No homes match yet"); await page.getByRole("button", { name: "Start again" }).click(); await expect(status).toContainText("homes for sale");
+});
+test("the comparison opens one place at a time", async ({ page, isMobile }) => {
+  await page.goto("/en/"); await page.getByRole("button", { name: "Show Mallorca" }).click(); await expect(page.locator("#areas-mallorca").getByRole("link", { name: "Sóller" })).toBeVisible(); await expect(page.locator("#areas-barcelona")).toHaveCount(0);
+  await expect(page.getByRole("table").getByRole("columnheader", { name: "Barcelona" })).toBeVisible({ visible: !isMobile }); await expect(page.getByRole("cell", { name: "Palma de Mallorca (PMI)" })).toBeVisible();
 });
 test("filters live in the address and survive a reload", async ({ page }) => {
   await page.goto("/en/properties/?type=villa&minPrice=1000000"); const n = await page.locator("main article, main li a[href*='/en/properties/']").count(); expect(n).toBeGreaterThan(0);
@@ -56,7 +74,7 @@ test.describe("addresses", () => {
     const old = readFileSync("tests/support/legacy-urls.txt", "utf8").split("\n").filter(Boolean); expect(old.length).toBeGreaterThanOrEqual(89);
     await Promise.all(old.map(async (u) => { const p = new URL(u).pathname, r = await request.get(p, { maxRedirects: 0 }); if (r.status() === 200 || r.status() === 410) return; expect([301, 302], p).toContain(r.status()); const to = r.headers().location, end = await request.get(to, { maxRedirects: 0 }); expect(end.status(), `${p} → ${to}`).toBe(200); }));
   });
-  test("unknown pages answer 404, removed ones 410", async ({ request }) => { for (const u of ["/en/nothing-here/", "/en/properties/not-a-home/", "/en/mallorca/not-an-area/", "/en/blog/nothing/", "/de/", "/en/madrid/", "/s/spain/en/x/"]) expect((await request.get(u)).status(), u).toBe(404); });
+  test("unknown pages answer 404, removed ones 410", async ({ request }) => { for (const u of ["/en/nothing-here/", "/en/properties/not-a-home/", "/en/mallorca/not-an-area/", "/en/blog/nothing/", "/de/", "/en/valencia/", "/s/spain/en/x/"]) expect((await request.get(u)).status(), u).toBe(404); });
   test("the Italian address never shows Spanish content", async ({ request }) => { const h = { host: "italy.localhost" }; const r = await request.get("/en/", { headers: h }), t = await r.text(); expect(t).not.toMatch(/Mallorca|buypropertyinspain/i); expect((await request.get("/en/properties/test-villa-with-garden-and-pool/", { headers: h })).status()).toBe(404); });
   test("a test website stays out of search engines", async ({ request }) => { expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \//); expect(await (await request.get("/sitemap.xml")).text()).toContain("/en/properties/"); });
   test("security headers are set and scheduled jobs are closed", async ({ request }) => { const r = await request.get("/en/"); for (const h of ["content-security-policy", "x-content-type-options", "referrer-policy", "x-frame-options"]) expect(r.headers()[h], h).toBeTruthy(); for (const u of ["/api/cron/email/", "/api/cron/daily/"]) expect((await request.get(u)).status()).toBe(401); });

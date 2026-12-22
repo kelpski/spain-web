@@ -5,6 +5,7 @@ import { BackLink } from "@/brands/spain/back-link";
 import { Gallery } from "@/brands/spain/gallery";
 import { spain } from "@/brands/spain/guard";
 import { IslandMark } from "@/brands/spain/island";
+import { SpainMark } from "@/brands/spain/spain-dots";
 import { LocationMap, PropertyView, Share, StickyActions, StickyCard, Video } from "@/brands/spain/property-actions";
 import { PropertyCard } from "@/brands/spain/property-card";
 import { Breadcrumbs, JsonLd, Prose } from "@/components/shared/bits";
@@ -61,7 +62,7 @@ export default async function PropertyPage({ params }: P) {
           {p.feature_slugs.length > 0 && <section className={block}><H2>{t.features}</H2><ul className="grid gap-x-8 gap-y-2.5 sm:grid-cols-2">{features.filter((f) => p.feature_slugs.includes(f.slug)).map((f) => <li key={f.slug} className="flex gap-3"><span aria-hidden className="mt-[.7em] h-px w-4 shrink-0 bg-primary" />{f.name}</li>)}</ul></section>}
           {costs.length > 0 && <section className={block}><H2>{t.costs}</H2><dl className="max-w-xl divide-y divide-line">{costs.map(([k, v]) => <div key={k} className="flex justify-between gap-6 py-3"><dt className="text-muted">{k}</dt><dd className="text-right font-semibold">{v}</dd></div>)}</dl><p className="mt-3 text-sm text-muted">Figures from the agency. Ask for the latest bills before you decide.</p></section>}
           {other.length > 0 && <section className={block}><H2>{t.media}</H2><div className="space-y-4">{other.map((m) => m.kind === "video" ? <Video key={m.id} url={m.url!} title={m.title} /> : <a key={m.id} href={m.url ?? mediaUrl(m.path!)} target="_blank" rel="noopener noreferrer" className="flex min-h-14 items-center gap-3 rounded-brand border border-line px-4 font-semibold text-primary hover:border-primary">{m.kind === "tour" ? <Rotate3d size={20} strokeWidth={1.6} aria-hidden /> : <FileText size={20} strokeWidth={1.6} aria-hidden />}{m.title || (m.kind === "tour" ? "Take the virtual tour" : "Open the document")}</a>)}</div></section>}
-          {(lat || p.nearby.length > 0) && <section className={block}><H2>{t.location}</H2>{lat && lng ? <><LocationMap lat={lat} lng={lng}>{r?.slug === "mallorca" && <IslandMark lat={lat} lng={lng} />}</LocationMap><p className="mt-3 text-[15px] text-muted">{t.approx}</p></> : null}
+          {(lat || p.nearby.length > 0) && <section className={block}><H2>{t.location}</H2>{lat && lng ? <><LocationMap lat={lat} lng={lng}>{r?.slug === "mallorca" ? <IslandMark lat={lat} lng={lng} /> : <SpainMark lat={lat} lng={lng} />}</LocationMap><p className="mt-3 text-[15px] text-muted">{t.approx}</p></> : null}
             {p.nearby.length > 0 && <><h3 className="mt-8 text-lg font-bold">{t.nearby}</h3><ul className="mt-2 divide-y divide-line">{p.nearby.map((n) => <li key={n.name} className="flex justify-between gap-6 py-3"><span><span className="font-semibold">{n.name}</span> <span className="text-muted">{n.kind}</span></span><span className="text-muted">{n.distance}</span></li>)}</ul></>}</section>}
         </div>
         {open && (

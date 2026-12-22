@@ -9,7 +9,7 @@ import { Breadcrumbs, Credit, Prose } from "@/components/shared/bits";
 import { Photo } from "@/components/shared/photo";
 import { LEGAL, withDefaults } from "@/lib/content-schema";
 import { meta, type Ctx, type Params } from "@/lib/context";
-import { getAreaCounts, getAreas, getFaqs, getFeatured, getGuideCategories, getGuides, getLatest, getLifestyles, getPage, getPublicAreas, getRegions } from "@/lib/data";
+import { getAreaCounts, getAreas, getFaqs, getFeatured, getFinderHomes, getGuideCategories, getGuides, getLatest, getLifestyles, getPage, getPublicAreas, getRegions } from "@/lib/data";
 import { clip, date, plainText } from "@/lib/format";
 import type { Page, Region } from "@/lib/types";
 
@@ -35,15 +35,15 @@ function Legal({ c, page }: { c: Ctx; page: Page }) {
 }
 async function RegionPage({ c, r }: { c: Ctx; r: Region }) {
   const site = c.site.id;
-  const [featured, latest, areas, all, counts, lifestyles, guides, cats, faqs, home] = await Promise.all([getFeatured(site, 6, r.id), getLatest(site, { region_id: r.id }), getPublicAreas(site), getAreas(site), getAreaCounts(site), getLifestyles(site), getGuides(site), getGuideCategories(site), getFaqs(site, r.slug), getPage(site, "home")]);
-  const homes = featured.length ? featured : latest, mine = areas.filter((a) => a.region_id === r.id), enquiry = withDefaults("home", home?.content).enquiry;
+  const [featured, latest, areas, all, counts, lifestyles, guides, cats, faqs, home, stock] = await Promise.all([getFeatured(site, 6, r.id), getLatest(site, { region_id: r.id }), getPublicAreas(site), getAreas(site), getAreaCounts(site), getLifestyles(site), getGuides(site), getGuideCategories(site), getFaqs(site, r.slug), getPage(site, "home"), getFinderHomes(site)]);
+  const homes = [...featured, ...latest.filter((p) => !featured.some((x) => x.id === p.id))].slice(0, 6), here = new Set(stock.filter((p) => p.region_id === r.id).flatMap((p) => p.lifestyle_slugs)), fitting = lifestyles.filter((l) => here.has(l.slug)), mine = areas.filter((a) => a.region_id === r.id), enquiry = withDefaults("home", home?.content).enquiry;
   const relevant = guides.filter((g) => g.region_id === r.id || (counts[r.id] && !g.region_id)).slice(0, 3);
   return (
     <>
       <section className="relative">
         <div className="relative flex h-[26rem] items-end overflow-hidden bg-primary md:h-[66svh] md:min-h-[30rem]"><Photo img={r.hero} priority sizes="100vw" /><div className="absolute inset-0 bg-[radial-gradient(120%_95%_at_0%_100%,rgb(10_48_60/.78)_0%,rgb(10_48_60/.45)_38%,transparent_68%)]" aria-hidden /><Credit top text={r.hero?.credit} />
           <div className="wrap relative pb-14 text-white md:pb-28"><h1 className="t-hero max-w-[14ch]">{r.content.headline || r.name}</h1><p className="t-body mt-4 max-w-xl">{r.content.lead}</p></div></div>
-        {counts[r.id] > 0 && <div className="wrap relative -mt-8 md:-mt-14"><SearchBar lang={c.lang} areas={mine} region={r.slug} /></div>}
+        {counts[r.id] > 0 && <div className="wrap relative -mt-8 md:-mt-14"><SearchBar lang={c.lang} areas={mine.map((a) => ({ slug: a.slug, name: a.name, region: r.slug }))} places={[{ slug: r.slug, name: r.name }]} /></div>}
       </section>
       <div className="wrap pt-6"><Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: r.name, href: `${c.base}/${r.slug}/` }]} /></div>
       {r.content.introduction && (
@@ -54,7 +54,7 @@ async function RegionPage({ c, r }: { c: Ctx; r: Region }) {
         </div></section>)}
       {homes.length > 0 && <section className="section pt-0"><div className="wrap"><h2 className="t-section">Homes in {r.name}</h2><div className={`mt-8 md:mt-12 ${GRID}`}>{homes.map((p) => <PropertyCard key={p.id} p={p} lang={c.lang} place={all.find((a) => a.id === p.area_id)?.name ?? ""} sizes={CARD_SIZES} />)}</div></div></section>}
       {mine.length > 0 && <section className="section bg-pale"><div className="wrap"><h2 className="t-section">Areas of {r.name}</h2><div className="mt-8 md:mt-12"><AreaGrid areas={mine} lang={c.lang} region={() => r.slug} /></div></div></section>}
-      {counts[r.id] > 0 && <div className="pt-[clamp(3.5rem,8.5vw,7.5rem)]"><LifestyleRow items={lifestyles} lang={c.lang} heading="Find a home that fits your lifestyle" region={r.slug} /></div>}
+      {fitting.length > 2 && <div className="pt-[clamp(3.5rem,8.5vw,7.5rem)]"><LifestyleRow items={fitting} lang={c.lang} heading="Find a home that fits your lifestyle" region={r.slug} /></div>}
       {relevant.length > 0 && <section className="section border-t border-line"><div className="wrap"><h2 className="t-section">Before you buy</h2><div className="mt-8 md:mt-12"><GuideCards guides={relevant} categories={cats} lang={c.lang} /></div></div></section>}
       <Faqs items={faqs} />
       <EnquirySection content={counts[r.id] ? enquiry : { ...enquiry, heading: `Looking in ${r.name}?`, text: `We don't have homes in ${r.name} on the site yet. Tell us what you want and we'll write to you when we do.`, image: r.hero ?? enquiry.image }} lang={c.lang} areas={mine} privacyHref={c.privacyHref} region={r.slug} />

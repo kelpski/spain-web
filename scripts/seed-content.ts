@@ -16,7 +16,7 @@ async function main() {
   for (const [slug, p] of Object.entries(pages)) {
     if (have.includes(slug)) continue;
     const content = structuredClone(p.content) as Record<string, Record<string, unknown>>;
-    if (slug === "home") { content.hero = { image: await photo("hero") }; content.enquiry = { image: await photo("cala-figuera") }; }
+    if (slug === "home") { content.hero = { image: await photo("hero") }; content.enquiry = { image: await photo("barcelona-seafront") }; }
     if (p.photo) content[p.photo[0]].image = await photo(p.photo[1]);
     ok(await db.from("pages").insert({ site_id: site, slug, title: p.title, content, status: "published" }).select("id"));
   }
@@ -25,7 +25,7 @@ async function main() {
   if (!(ok(await db.from("faqs").select("id").eq("site_id", site)) as unknown[]).length) ok(await db.from("faqs").insert(faqs.map(([placement, question, answer], sort) => ({ site_id: site, placement, question, answer, sort, status: "published" }))).select("id"));
   const cats = ok(await db.from("guide_categories").select("id,slug").eq("site_id", site)) as { id: string; slug: string }[], written = (ok(await db.from("guides").select("slug").eq("site_id", site)) as { slug: string }[]).map((g) => g.slug);
   const mallorca = rs.find((r) => r.slug === "mallorca")!.id;
-  for (const g of guides) if (!written.includes(g.slug)) ok(await db.from("guides").insert({ site_id: site, slug: g.slug, title: g.title, excerpt: g.excerpt, body: g.body, category_id: cats.find((c) => c.slug === g.category)?.id, cover: await photo(g.photo), is_featured: !!g.featured, requires_review: !!g.review, status: g.review ? "draft" : "published", region_id: g.review ? null : mallorca }).select("id"));
+  for (const g of guides) if (!written.includes(g.slug)) ok(await db.from("guides").insert({ site_id: site, slug: g.slug, title: g.title, excerpt: g.excerpt, body: g.body, category_id: cats.find((c) => c.slug === g.category)?.id, cover: await photo(g.photo), is_featured: !!g.featured, requires_review: !!g.review, status: g.review ? "draft" : "published", region_id: /mallorca/i.test(g.title) && !/madrid/i.test(g.title) ? mallorca : null }).select("id"));
   console.log("Content loaded. Legal pages and the three legal/tax guides are drafts until reviewed.");
 }
 main().catch((e) => { console.error(e.message); process.exit(1); });

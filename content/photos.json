@@ -152,5 +152,89 @@
   "author": "THOR",
   "source": "https://www.flickr.com/photos/geishaboy500/2919221938",
   "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "madrid": {
+  "alt": "Gran Vía and the Metrópolis building at dusk, Madrid",
+  "credit": "Photo: Dimitry B., CC BY 2.0",
+  "author": "Dimitry B.",
+  "source": "https://www.flickr.com/photos/ru_boff/5128058385",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "madrid-gran-via": {
+  "alt": "The Metrópolis building where Calle de Alcalá meets Gran Vía, Madrid",
+  "credit": "Photo: Manuel, CC BY 2.0",
+  "author": "Manuel",
+  "source": "https://www.flickr.com/photos/martius/8449189952",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "madrid-salamanca": {
+  "alt": "Ornate apartment buildings on Calle Velázquez, Madrid",
+  "credit": "Photo: Federico Jordá, CC BY 2.0",
+  "author": "Federico Jordá",
+  "source": "https://www.flickr.com/photos/51470606@N05/5527606818",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "madrid-retiro": {
+  "alt": "The Crystal Palace in Retiro park, Madrid",
+  "credit": "Photo: Manuel, CC BY 2.0",
+  "author": "Manuel",
+  "source": "https://www.flickr.com/photos/martius/14699712881",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "madrid-centro": {
+  "alt": "Balconied houses on Plaza del Cordón in old Madrid",
+  "credit": "Photo: Charlie Phillips, CC BY 2.0",
+  "author": "Charlie Phillips",
+  "source": "https://www.flickr.com/photos/savingfutures/4029717664",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "madrid-rooftops": {
+  "alt": "Evening light on the rooftops along Calle Segovia, Madrid",
+  "credit": "Photo: Federico Jordá, CC BY 2.0",
+  "author": "Federico Jordá",
+  "source": "https://www.flickr.com/photos/51470606@N05/5382246791",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "barcelona-poblenou": {
+  "alt": "Evening light over Barcelona towards the Glòries tower and the sea",
+  "credit": "Photo: Richard Allaway, CC BY 2.0",
+  "author": "Richard Allaway",
+  "source": "https://www.flickr.com/photos/geographyalltheway_photos/3077316765",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "barcelona-eixample": {
+  "alt": "The curved stone front of Casa Milà in the Eixample, Barcelona",
+  "credit": "Photo: David Berkowitz, CC BY 2.0",
+  "author": "David Berkowitz",
+  "source": "https://www.flickr.com/photos/davidberkowitz/8133675376",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "barcelona-gotic": {
+  "alt": "Balconies along a street in the Gothic Quarter, Barcelona",
+  "credit": "Photo: Maximilian Goldmann, CC BY 2.0",
+  "author": "Maximilian Goldmann",
+  "source": "https://www.flickr.com/photos/maxffg/15118953596",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "barcelona-seafront": {
+  "alt": "Palm tree and apartment buildings on the Barceloneta seafront, Barcelona",
+  "credit": "Photo: Nicolás Boullosa, CC BY 2.0",
+  "author": "Nicolás Boullosa",
+  "source": "https://www.flickr.com/photos/faircompanies/2216687066",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "barcelona-gracia": {
+  "alt": "Green shutters and an iron balcony on a house in Park Güell, Barcelona",
+  "credit": "Photo: OK Apartment, CC BY 2.0",
+  "author": "OK Apartment",
+  "source": "https://www.flickr.com/photos/ok-apartment/16712790021",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
+ },
+ "barcelona-hills": {
+  "alt": "Barcelona and the sea from the slopes of Tibidabo",
+  "credit": "Photo: Pablo Nicolás Taibi Cicare, CC BY 2.0",
+  "author": "Pablo Nicolás Taibi Cicare",
+  "source": "https://www.flickr.com/photos/cirque-du-pablo/3108343267",
+  "license": "https://creativecommons.org/licenses/by/2.0/"
  }
 }

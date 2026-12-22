@@ -36,7 +36,6 @@ export function FilterBar({ lang, filters, total, chips, regions, areas, lifesty
     return () => clearTimeout(timer);
   }, [draft, open]);
   const show = () => { setDraft(filters); setCount(total); setOpen(true); };
-  const visibleAreas = areas.filter((a) => !draft.region || a.region === draft.region);
   const sel = "field min-h-11 py-1.5 text-[15px]";
   const priceSelect = (value: number | undefined, on: (n?: number) => void, empty: string, label: string) => {
     const steps = value && !PRICE_STEPS.includes(value) ? [...PRICE_STEPS, value].sort((a, b) => a - b) : PRICE_STEPS;
@@ -51,8 +50,8 @@ export function FilterBar({ lang, filters, total, chips, regions, areas, lifesty
     <div className="sticky top-16 z-20 border-y border-line bg-white lg:top-20">
       <div className="wrap flex items-center gap-2 py-3" aria-busy={busy}>
         <div className="hidden flex-1 grid-cols-4 gap-2 lg:grid">
-          <select aria-label={t.area} className={sel} value={filters.area.length === 1 ? filters.area[0] : filters.area.length ? "*" : ""} onChange={(e) => e.target.value !== "*" && quick({ area: e.target.value ? [e.target.value] : [] })}>
-            <option value="">{t.allAreas}</option>{filters.area.length > 1 && <option value="*">{filters.area.length} areas</option>}{areas.filter((a) => !filters.region || a.region === filters.region).map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select>
+          <select aria-label={t.where} className={sel} value={filters.area.length === 1 ? filters.area[0] : filters.area.length ? "*" : filters.region ? `all-${filters.region}` : ""} onChange={(e) => { const x = e.target.value; if (x !== "*") quick(x.startsWith("all-") ? { region: x.slice(4), area: [] } : { region: undefined, area: x ? [x] : [] }); }}>
+            <option value="">{regions.length > 1 ? t.everywhere : t.allAreas}</option>{filters.area.length > 1 && <option value="*">{filters.area.length} areas</option>}{regions.map((r) => <optgroup key={r.slug} label={r.name}><option value={`all-${r.slug}`}>{t.allOf(r.name)}</option>{areas.filter((a) => a.region === r.slug).map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</optgroup>)}</select>
           <select aria-label={t.type} className={sel} value={filters.type.length === 1 ? filters.type[0] : filters.type.length ? "*" : ""} onChange={(e) => e.target.value !== "*" && quick({ type: e.target.value ? [e.target.value] : [] })}>
             <option value="">{t.allTypes}</option>{filters.type.length > 1 && <option value="*">{filters.type.length} types</option>}{Object.entries(TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           {priceSelect(filters.maxPrice, (n) => quick({ maxPrice: n }), t.noMax, t.maxPrice)}
@@ -69,7 +68,7 @@ export function FilterBar({ lang, filters, total, chips, regions, areas, lifesty
         <div className="flex gap-3"><Button variant="ghost" onClick={() => setDraft({ area: [], type: [], condition: [], sort: draft.sort, page: 1, view: draft.view })} className="px-3 text-[15px]">{t.clear}</Button>
           <Button className="flex-1" onClick={() => { setOpen(false); go(draft); }}><span aria-live="polite">{count === null ? t.submit : t.show(count)}</span></Button></div>}>
         {regions.length > 1 && group(t.region, <select aria-label={t.region} className="field" value={draft.region ?? ""} onChange={(e) => d({ region: e.target.value || undefined, area: [] })}><option value="">{t.any}</option>{regions.map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}</select>)}
-        {group(t.area, checks(visibleAreas, (s) => draft.area.includes(s), (s) => d({ area: toggle(draft.area, s) })))}
+        {group(t.area, <div className="grid gap-4">{regions.filter((r) => !draft.region || r.slug === draft.region).map((r) => <div key={r.slug}>{!draft.region && regions.length > 1 && <p className="mb-2 text-sm text-muted">{r.name}</p>}{checks(areas.filter((a) => a.region === r.slug), (s) => draft.area.includes(s), (s) => d({ area: toggle(draft.area, s) }))}</div>)}</div>)}
         {group(t.price, <div className="grid grid-cols-2 gap-3">{priceSelect(draft.minPrice, (n) => d({ minPrice: n }), "No minimum", "Minimum price")}{priceSelect(draft.maxPrice, (n) => d({ maxPrice: n }), t.noMax, t.maxPrice)}</div>)}
         {group(t.type, checks(Object.entries(TYPES).map(([slug, name]) => ({ slug, name })), (s) => draft.type.includes(s), (s) => d({ type: toggle(draft.type, s) })))}
         {group(t.beds, steps("beds"))}{group(t.baths, steps("baths"))}

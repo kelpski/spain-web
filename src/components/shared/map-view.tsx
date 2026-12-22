@@ -3,18 +3,25 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibre, StyleSpecification } from "maplibre-gl";
 import { useEffect, useRef } from "react";
 import coast from "@/lib/geo/mallorca.json";
+import land from "@/lib/geo/spain.json";
 import { MAP_STYLE_URL } from "@/lib/env";
 
 export type Pin = { id: string; lat: number; lng: number; label: string };
+const shapes = (rings: number[][][]) => ({ type: "geojson" as const, data: { type: "Feature" as const, properties: {}, geometry: { type: "MultiPolygon" as const, coordinates: rings.map((r) => [r]) } } });
 /** Our own coastline drawing: no third party is contacted. A tile provider is used only if configured and accepted by the visitor. */
 const drawn: StyleSpecification = {
   version: 8,
-  sources: { coast: { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "MultiPolygon", coordinates: (coast as number[][][]).map((r) => [r]) } } } },
-  layers: [{ id: "sea", type: "background", paint: { "background-color": "#e4f0f3" } }, { id: "land", type: "fill", source: "coast", paint: { "fill-color": "#fbf8f2" } }, { id: "shore", type: "line", source: "coast", paint: { "line-color": "#0f4c5c", "line-width": 1, "line-opacity": 0.55 } }],
+  sources: { coast: shapes([...(coast as number[][][]), ...(land.spain as number[][][])]), near: shapes(land.near as number[][][]) },
+  layers: [{ id: "sea", type: "background", paint: { "background-color": "#e4f0f3" } }, { id: "near", type: "fill", source: "near", paint: { "fill-color": "#eef1f0" } }, { id: "land", type: "fill", source: "coast", paint: { "fill-color": "#fbf8f2" } }, { id: "shore", type: "line", source: "coast", paint: { "line-color": "#0f4c5c", "line-width": 1, "line-opacity": 0.55 } }],
 };
 
-/** Names for orientation on the drawn map. */
-const TOWNS: [string, number, number][] = [["Palma", 2.65, 39.585], ["Andratx", 2.42, 39.578], ["Sóller", 2.735, 39.75], ["Pollença", 3.0, 39.862], ["Alcúdia", 3.12, 39.84], ["Inca", 2.91, 39.72], ["Manacor", 3.21, 39.57], ["Santanyí", 3.13, 39.355], ["Llucmajor", 2.89, 39.49]];
+/** Names for orientation on the drawn map: [name, lng, lat, smallest zoom, largest zoom]. */
+const TOWNS: [string, number, number, number, number][] = [
+  ...([["Barcelona", 2.17, 41.39], ["Madrid", -3.7, 40.42], ["Mallorca", 2.95, 39.6]] as const).map(([n, x, y]) => [n, x, y, 0, 7.5] as [string, number, number, number, number]),
+  ...([["Valencia", -0.376, 39.47], ["Sevilla", -5.99, 37.39], ["Bilbao", -2.93, 43.26], ["Zaragoza", -0.88, 41.65], ["Málaga", -4.42, 36.72]] as const).map(([n, x, y]) => [n, x, y, 0, 9] as [string, number, number, number, number]),
+  ...([["Palma", 2.65, 39.585], ["Andratx", 2.42, 39.578], ["Sóller", 2.735, 39.75], ["Pollença", 3.0, 39.862], ["Alcúdia", 3.12, 39.84], ["Inca", 2.91, 39.72], ["Manacor", 3.21, 39.57], ["Santanyí", 3.13, 39.355], ["Llucmajor", 2.89, 39.49]] as const).map(([n, x, y]) => [n, x, y, 7.5, 24] as [string, number, number, number, number]),
+  ...([["Eixample", 2.163, 41.392], ["Old Town", 2.18, 41.381], ["Gràcia", 2.156, 41.405], ["Sarrià", 2.121, 41.4], ["Poblenou", 2.203, 41.401], ["Montjuïc", 2.158, 41.364], ["Salamanca", -3.679, 40.43], ["Chamberí", -3.703, 40.436], ["Retiro", -3.676, 40.409], ["Centro", -3.708, 40.415], ["Chamartín", -3.677, 40.46]] as const).map(([n, x, y]) => [n, x, y, 10, 24] as [string, number, number, number, number]),
+];
 
 export default function MapView({ pins, active, onSelect, tiles, radiusKm, className }: { pins: Pin[]; active?: string | null; onSelect?: (ids: string[]) => void; tiles: boolean; radiusKm?: number; className?: string }) {
   const box = useRef<HTMLDivElement>(null), map = useRef<MapLibre | null>(null), select = useRef(onSelect), redraw = useRef<(() => void) | null>(null), current = useRef(active);
@@ -27,12 +34,12 @@ export default function MapView({ pins, active, onSelect, tiles, radiusKm, class
       if (gone || !box.current) return;
       lib.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
       const list = JSON.parse(key) as Pin[];
-      m = map.current = new lib.Map({ container: box.current, style: tiles && MAP_STYLE_URL ? MAP_STYLE_URL : structuredClone(drawn), center: [2.9, 39.62], zoom: 8, minZoom: 6, maxZoom: tiles && MAP_STYLE_URL ? 13 : 11.5, attributionControl: tiles && MAP_STYLE_URL ? { compact: true } : false, cooperativeGestures: !!radiusKm, dragRotate: false });
+      m = map.current = new lib.Map({ container: box.current, style: tiles && MAP_STYLE_URL ? MAP_STYLE_URL : structuredClone(drawn), center: [-1, 40.3], zoom: 5, minZoom: 4, maxZoom: 13.5, attributionControl: tiles && MAP_STYLE_URL ? { compact: true } : false, cooperativeGestures: !!radiusKm, dragRotate: false });
       m.addControl(new lib.NavigationControl({ showCompass: false }), "top-right");
       m.touchZoomRotate.disableRotation();
       if (radiusKm && list[0]) { m.jumpTo({ center: [list[0].lng, list[0].lat], zoom: 9 }); }
-      else if (list.length) { const b = new lib.LngLatBounds(); list.forEach((p) => b.extend([p.lng, p.lat])); m.fitBounds(b, { padding: 70, maxZoom: 10.5, duration: 0 }); }
-      if (!(tiles && MAP_STYLE_URL)) for (const [name, lng, lat] of TOWNS) { const el = document.createElement("span"); el.className = "map-town"; el.textContent = name; el.setAttribute("aria-hidden", "true"); new lib.Marker({ element: el, anchor: "top" }).setLngLat([lng, lat]).addTo(m); }
+      else if (list.length) { const b = new lib.LngLatBounds(); list.forEach((p) => b.extend([p.lng, p.lat])); m.fitBounds(b, { padding: 70, maxZoom: 11.5, duration: 0 }); }
+      if (!(tiles && MAP_STYLE_URL)) for (const [name, lng, lat, from, to] of TOWNS) { const el = document.createElement("span"); el.className = "map-town"; el.textContent = name; el.setAttribute("aria-hidden", "true"); new lib.Marker({ element: el, anchor: "top" }).setLngLat([lng, lat]).addTo(m); const fit = () => { el.style.visibility = m.getZoom() >= from && m.getZoom() < to ? "" : "hidden"; }; fit(); m.on("zoom", fit); }
       const markers = new Map<string, import("maplibre-gl").Marker>();
       m.on("load", () => {
         if (radiusKm && list[0]) {

@@ -1,7 +1,7 @@
 export const en = {
   skip: "Skip to content", menu: "Menu", close: "Close", enquire: "Enquire", home: "Home",
   search: {
-    area: "Area", allAreas: "All areas", type: "Property type", allTypes: "All property types", maxPrice: "Maximum price", noMax: "No maximum", submit: "Search properties",
+    area: "Area", allAreas: "All areas", where: "Where", everywhere: "All of Spain", allOf: (place: string) => `All of ${place}`, type: "Property type", allTypes: "All property types", maxPrice: "Maximum price", noMax: "No maximum", submit: "Search properties",
     filters: "Filters", more: "More filters", clear: "Clear all filters", sort: "Sort by", grid: "Grid", map: "Map", any: "Any", from: "From", to: "To",
     price: "Price", beds: "Bedrooms", baths: "Bathrooms", living: "Living area (m²)", land: "Land area (m²)", condition: "Condition", features: "Features", lifestyle: "Lifestyle", region: "Region",
     show: (n: number) => (n === 1 ? "Show 1 home" : `Show ${n} homes`), results: (n: number) => (n === 1 ? "1 home" : `${n} homes`),

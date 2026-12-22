@@ -1,64 +1,46 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Credit } from "@/components/shared/bits";
-import { Photo } from "@/components/shared/photo";
 import type { Ctx } from "@/lib/context";
 import { withDefaults } from "@/lib/content-schema";
-import { getAreas, getFeatured, getGuideCategories, getGuides, getLifestyles, getPage, getPublicAreas, getRegions } from "@/lib/data";
-import { AreaGrid } from "./area-grid";
-import { Island } from "./island";
-import { CARD_SIZES, GRID, PropertyCard } from "./property-card";
-import { SearchBar } from "./search-bar";
-import { ContactPerson, EnquirySection, GuideCards, LifestyleRow } from "./sections";
+import { getAreaCounts, getAreas, getFinderHomes, getGuideCategories, getGuides, getLifestyles, getPage, getPublicAreas, getRegions } from "@/lib/data";
+import { Atlas } from "./atlas";
+import { Finder } from "./finder";
+import { Places } from "./places";
+import { ContactPerson, EnquirySection, GuideCards } from "./sections";
 
 export async function SpainHome({ c }: { c: Ctx }) {
   const { lang, base } = c, site = c.site.id;
-  const [page, featured, areas, allAreas, regions, lifestyles, guides, categories] = await Promise.all([
-    getPage(site, "home"), getFeatured(site), getPublicAreas(site), getAreas(site), getRegions(site), getLifestyles(site), getGuides(site), getGuideCategories(site)]);
+  const [page, homes, counts, areas, allAreas, regions, lifestyles, guides, categories] = await Promise.all([
+    getPage(site, "home"), getFinderHomes(site), getAreaCounts(site), getPublicAreas(site), getAreas(site), getRegions(site), getLifestyles(site), getGuides(site), getGuideCategories(site)]);
   const h = withDefaults("home", page?.content);
-  const region = (id: string) => regions.find((r) => r.id === id)?.slug ?? "mallorca";
-  const place = (id: string | null) => allAreas.find((a) => a.id === id)?.name ?? "Mallorca";
+  const live = regions.filter((r) => r.status === "published" && r.lat && r.lng);
+  // One home from each place in turn, so the first cards show all of Spain and not only the place with the most homes.
+  const turn = new Map<string, number>(), mixed = homes.map((p) => { const k = p.region_id ?? "", n = turn.get(k) ?? 0; turn.set(k, n + 1); return { p, n, r: live.findIndex((r) => r.id === k) }; }).sort((x, y) => x.n - y.n || x.r - y.r).map((x) => x.p);
+  const options = areas.map((a) => ({ slug: a.slug, name: a.name, region: regions.find((r) => r.id === a.region_id)?.slug ?? "" }));
   return (
     <>
-      <section className="relative">
-        <div className="relative flex h-[calc(100svh-17rem)] max-h-[52rem] min-h-[25rem] items-end overflow-hidden bg-primary md:h-[78svh] md:min-h-[34rem]">
-          <Photo img={h.hero.image} priority sizes="100vw" position="50% 60%" />
-          <div className="absolute inset-0 bg-[radial-gradient(120%_95%_at_0%_100%,rgb(10_48_60/.78)_0%,rgb(10_48_60/.45)_38%,transparent_68%)]" aria-hidden />
-          <Credit top text={h.hero.image?.credit} />
-          <div className="wrap relative pb-14 text-white md:pb-28">
-            <p className="t-label">{h.hero.label}</p>
-            <h1 className="t-hero mt-3 max-w-[13ch]">{h.hero.headline}</h1>
-            <p className="t-body mt-4 max-w-[34rem] md:mt-5 md:text-xl">{h.hero.text}</p>
-          </div>
-        </div>
-        <div className="wrap relative -mt-8 md:-mt-14"><SearchBar lang={lang} areas={areas} /></div>
-      </section>
+      <Atlas lang={lang} copy={h.hero} image={h.hero.image} areas={options}
+        places={live.map((r) => { const prices = homes.filter((p) => p.region_id === r.id && p.price).map((p) => p.price!); return { slug: r.slug, name: r.name, lead: r.content.lead ?? "", hero: r.hero, count: counts[r.id] ?? 0, from: prices.length ? Math.min(...prices) : null, lat: Number(r.lat), lng: Number(r.lng) }; })} />
 
-      <section className="section"><div className="wrap grid items-center gap-12 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <h2 className="t-section">{h.intro.statement}</h2>
-          <p className="t-body mt-6 max-w-[56ch] text-muted">{h.intro.text}</p>
-          <Link href={`${base}/how-it-works/`} className="link mt-7 inline-flex min-h-11 items-center">{h.intro.link}</Link>
-        </div>
-        {areas.length > 0 && <Island className="hidden w-full lg:col-span-6 lg:block" places={areas.filter((a) => a.lat && a.lng).map((a) => ({ name: a.name, href: `${base}/${region(a.region_id)}/${a.slug}/`, lat: Number(a.lat), lng: Number(a.lng) }))} />}
+      <section className="section"><div className="wrap grid gap-x-12 gap-y-5 lg:grid-cols-12">
+        <h2 className="t-section lg:col-span-7">{h.intro.statement}</h2>
+        <div className="lg:col-span-5"><p className="t-body text-muted">{h.intro.text}</p>
+          <Link href={`${base}/how-it-works/`} className="link mt-4 inline-flex min-h-11 items-center">{h.intro.link}</Link></div>
       </div></section>
 
-      {featured.length > 0 && (
+      {homes.length > 0 && (
         <section className="section pt-0"><div className="wrap">
-          <p className="t-label text-primary">{h.featured.label}</p>
-          <h2 className="t-section mt-2">{h.featured.heading}</h2>
-          <div className={`mt-8 md:mt-12 ${GRID}`}>{featured.map((p) => <PropertyCard key={p.id} p={p} place={place(p.area_id)} lang={lang} sizes={CARD_SIZES} />)}</div>
-          <div className="mt-12"><Button asChild variant="outline"><Link href={`${base}/properties/`}>View all properties</Link></Button></div>
+          <h2 className="t-section">{h.featured.heading}</h2>{h.featured.text && <p className="t-body mt-4 max-w-2xl text-muted">{h.featured.text}</p>}
+          <div className="mt-8 md:mt-10"><Finder lang={lang} homes={mixed} total={live.reduce((n, r) => n + (counts[r.id] ?? 0), 0)} places={live.map((r) => ({ id: r.id, slug: r.slug, name: r.name }))} lifestyles={lifestyles.map((l) => ({ slug: l.slug, name: l.name }))} areaNames={Object.fromEntries(allAreas.map((a) => [a.id, a.name]))} /></div>
         </div></section>
       )}
 
-      {areas.length > 0 && (
-        <section className="section bg-pale"><div className="wrap">
+      {live.length > 0 && (
+        <section className="section border-t border-line"><div className="wrap">
           <h2 className="t-section">{h.areas.heading}</h2><p className="t-body mt-4 max-w-2xl text-muted">{h.areas.text}</p>
-          <div className="mt-8 md:mt-12"><AreaGrid areas={areas.slice(0, 8)} lang={lang} region={region} /></div>
+          <div className="mt-8 md:mt-12"><Places lang={lang} places={live.map((r) => ({ slug: r.slug, name: r.name, hero: r.hero, count: counts[r.id] ?? 0, areas: areas.filter((a) => a.region_id === r.id).map((a) => ({ slug: a.slug, name: a.name })), facts: r.content.facts ?? [] }))} /></div>
         </div></section>
       )}
-      <div className="pt-[clamp(3.5rem,8.5vw,7.5rem)]"><LifestyleRow items={lifestyles} lang={lang} heading={h.lifestyle.heading} /></div>
 
       <section className="section border-t border-line"><div className="wrap">
         <h2 className="t-section max-w-[18ch]">{h.how.heading}</h2>

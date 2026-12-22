@@ -16,7 +16,7 @@ export const dynamic = "force-dynamic", fetchCache = "default-cache";
 type P = Params & { searchParams: Promise<Query> };
 export async function generateMetadata({ params, searchParams }: P) {
   const c = await spain(params), q = await searchParams, plain = toQuery(parseFilters(q)) === "" && Object.keys(q).filter((k) => !k.startsWith("utm_")).length === 0;
-  return meta(c, "/properties/", { title: "Homes for sale in Mallorca", description: "Villas, apartments, townhouses and fincas for sale in Mallorca. Search by area, price and features.", index: plain });
+  return meta(c, "/properties/", { title: "Homes for sale in Spain", description: "Apartments, penthouses, villas and country houses for sale in Barcelona, Madrid and Mallorca. Search by place, price and features.", index: plain });
 }
 export default async function Properties({ params, searchParams }: P) {
   const c = await spain(params), site = c.site.id, f = parseFilters(await searchParams), t = c.t.search;
@@ -30,7 +30,7 @@ export default async function Properties({ params, searchParams }: P) {
   return (
     <>
       <RememberSearch />
-      <div className={`wrap ${f.view === "map" ? "py-4" : "pb-6 pt-8 md:pb-8 md:pt-12"}`}><h1 className={f.view === "map" ? "t-sub" : "t-page"}>{f.region && names.regions[f.region] ? `Homes for sale in ${names.regions[f.region]}` : "Homes for sale in Mallorca"}</h1></div>
+      <div className={`wrap ${f.view === "map" ? "py-4" : "pb-6 pt-8 md:pb-8 md:pt-12"}`}><h1 className={f.view === "map" ? "t-sub" : "t-page"}>{f.region && names.regions[f.region] ? `Homes for sale in ${names.regions[f.region]}` : "Homes for sale in Spain"}</h1></div>
       <FilterBar key={toQuery(f)} lang={c.lang} filters={f} total={result.total} chips={chips} features={features} lifestyles={lifestyles} regions={live} areas={areas.map((a) => ({ slug: a.slug, name: a.name, region: regions.find((r) => r.id === a.region_id)?.slug ?? "" }))} />
       <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
         <div className="flex flex-wrap items-center gap-2"><p className="mr-2 text-lg font-bold" role="status">{t.results(result.total)}</p>

@@ -20,7 +20,7 @@ export function PreviewSearch({ lang, homes, regions, areas, lifestyles, feature
   const all: Names = { regions: names(regions), areas: names(areas), lifestyles: names(lifestyles), features: names(features) }, chips = activeChips(f, all), place = (id: string | null) => areas.find((a) => a.id === id)?.name ?? "";
   const go = (to: string) => ({ href: base + to, onClick: (e: React.MouseEvent) => { e.preventDefault(); window.history.pushState(null, "", process.env.NEXT_PUBLIC_PREVIEW_BASE + base + to); } });
   return <><RememberSearch />
-    <div className={`wrap ${map ? "py-4" : "pb-6 pt-8 md:pb-8 md:pt-12"}`}><h1 className={map ? "t-sub" : "t-page"}>Homes for sale in Mallorca</h1></div>
+    <div className={`wrap ${map ? "py-4" : "pb-6 pt-8 md:pb-8 md:pt-12"}`}><h1 className={map ? "t-sub" : "t-page"}>Homes for sale in {all.regions[f.region ?? ""] ?? "Spain"}</h1></div>
     <FilterBar key={toQuery(f)} lang={lang} filters={f} total={items.length} chips={chips} features={features} lifestyles={lifestyles} regions={regions.filter((r) => r.status === "published")} areas={areas.map((a) => ({ slug: a.slug, name: a.name, region: regions.find((r) => r.id === a.region_id)?.slug ?? "" }))} />
     <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4"><div className="flex flex-wrap items-center gap-2"><p className="mr-2 text-lg font-bold" role="status">{t.results(items.length)}</p>
       {chips.map((x) => <Link key={x.key} {...go(toQuery(x.without))} className="inline-flex min-h-10 items-center gap-1.5 rounded-brand bg-pale pl-3 pr-2 text-[15px] font-medium hover:bg-line"><span className="sr-only">Remove filter: </span>{x.label}<RemoveIcon size={16} aria-hidden /></Link>)}

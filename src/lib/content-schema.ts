@@ -14,11 +14,10 @@ const step = [t("title", "Title"), a("text", "Text")];
 
 export const PAGE_SCHEMAS: Record<string, { title: string; path: string; groups: Group[] }> = {
   home: { title: "Homepage", path: "/", groups: [
-    { key: "hero", label: "Hero", fields: [t("label", "Small label"), t("headline", "Headline"), a("text", "Supporting text"), img("image", "Photograph", "At least 2400 pixels wide. Keep the lower left calm: the headline sits there.")] },
+    { key: "hero", label: "Hero", fields: [t("label", "Small label"), t("headline", "Headline"), a("text", "Supporting text"), img("image", "Photograph", "At least 2400 pixels wide. Shown until a visitor picks a place; then the main photograph of that place appears (Areas and lifestyles).")] },
     { key: "intro", label: "Introduction", fields: [a("statement", "Main statement"), a("text", "Paragraph"), t("link", "Link text")] },
-    { key: "featured", label: "Featured homes", fields: [t("label", "Small label"), t("heading", "Heading")] },
-    { key: "areas", label: "Areas", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
-    { key: "lifestyle", label: "Lifestyle", fields: [t("heading", "Heading")] },
+    { key: "featured", label: "Home finder", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
+    { key: "areas", label: "Compare the places", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
     { key: "how", label: "How it works", fields: [t("heading", "Heading"), list("steps", "Steps", "Step", step, 3), t("cta", "Button")] },
     { key: "enquiry", label: "Personal enquiry", fields: [t("heading", "Heading"), a("text", "Supporting text"), img("image", "Photograph")] },
     { key: "guides", label: "Guides", fields: [t("heading", "Heading"), t("cta", "Button")] },
@@ -48,7 +47,7 @@ export const PAGE_SCHEMAS: Record<string, { title: string; path: string; groups:
 export const LEGAL = ["privacy", "cookies", "terms", "company-details"];
 
 const rich = (key: string, label: string): FieldDef => ({ key, label, kind: "richtext" });
-export const REGION_FIELDS: FieldDef[] = [t("headline", "Headline"), a("lead", "Short introduction"), rich("introduction", "Living here"), list("facts", "At a glance", "Fact", [t("title", "Label"), t("text", "Text")])];
+export const REGION_FIELDS: FieldDef[] = [t("headline", "Headline"), a("lead", "Short introduction"), rich("introduction", "Living here"), list("facts", "At a glance", "Fact", [t("title", "Label", "Use the same labels for every region: the homepage compares them line by line."), t("text", "Text")])];
 export const AREA_FIELDS: FieldDef[] = [
   rich("introduction", "Introduction"), rich("lifestyle", "Lifestyle"), rich("characteristics", "What homes are like"), rich("amenities", "Local amenities"), rich("nearby", "Nearby beaches and towns"), rich("transport", "Getting around"),
   list("gallery", "Photographs", "Photograph", [img("image", "Photograph")], 12),
@@ -56,11 +55,10 @@ export const AREA_FIELDS: FieldDef[] = [
 
 export const DEFAULTS: Record<string, Json> = {
   home: {
-    hero: { label: "MALLORCA · SPAIN", headline: "Find your place in Mallorca", text: "Explore exceptional homes across Mallorca with the guidance of trusted local property professionals.", image: null },
-    intro: { statement: "Homes chosen with local agencies, and one person to guide you from first question to viewing.", text: "Buying abroad raises questions that a listing can't answer. We help you work out what suits you, find homes with estate agencies who know the island, and introduce you to the right one. The agency then arranges viewings and handles the sale.", link: "Discover how we work" },
-    featured: { label: "PROPERTY COLLECTION", heading: "Featured homes in Mallorca" },
-    areas: { heading: "Discover Mallorca by area", text: "From lively coastal towns to peaceful countryside retreats, explore the different ways to live in Mallorca." },
-    lifestyle: { heading: "Find a home that fits your lifestyle" },
+    hero: { label: "", headline: "Buy your home in Spain", text: "City apartments in Barcelona and Madrid, villas and country houses in Mallorca. Choose a place to begin.", image: null },
+    intro: { statement: "Homes chosen with local agencies, and one person to guide you from first question to viewing.", text: "Buying abroad raises questions that a listing can't answer. We help you work out what suits you, find homes with estate agencies who know the area, and introduce you to the right one. The agency then arranges viewings and handles the sale.", link: "Discover how we work" },
+    featured: { heading: "Which home fits you?", text: "Answer up to three questions. The homes below change as you choose." },
+    areas: { heading: "Barcelona, Madrid or Mallorca?", text: "Three very different ways to live in Spain. Open a place to see its areas, and compare them line by line." },
     how: { heading: "A simpler way to find your home in Spain", cta: "Learn how it works", steps: [
       { title: "Tell us what you're looking for", text: "Share your preferred location, property type, budget and buying plans." },
       { title: "Discover matching homes", text: "We help identify suitable properties through our network of trusted local agencies." },
@@ -69,9 +67,9 @@ export const DEFAULTS: Record<string, Json> = {
     guides: { heading: "Your guide to buying in Spain", cta: "Explore all guides" },
     contact: { heading: "Let's find your place in Spain" },
   },
-  contact: { main: { headline: "Contact us", intro: "Ask us anything about buying in Mallorca. A person reads every message." } },
+  contact: { main: { headline: "Contact us", intro: "Ask us anything about buying a home in Spain. A person reads every message." } },
   blog: { main: { headline: "Your guide to buying in Spain", intro: "Plain answers to the questions international buyers ask first." } },
-  areas: { main: { headline: "Where to live in Mallorca", intro: "The island changes completely within half an hour's drive. Start with the place, then look for the home." } },
+  areas: { main: { headline: "Where to live in Spain", intro: "Every city district and stretch of coast has its own pace. Start with the place, then look for the home." } },
 };
 export function withDefaults(slug: string, content: Json | null | undefined): Json {
   const base = DEFAULTS[slug] ?? {};

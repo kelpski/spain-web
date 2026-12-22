@@ -73,14 +73,116 @@ export const areas: Record<string, { summary: string; photo: string; gallery: st
       amenities: "<p>The town has shops, schools, restaurants and a summer music festival. The regional hospital is in Inca.</p>", nearby: "<p>Port de Pollença has a long, shallow bay. Cala Sant Vicenç has small coves, and the Formentor peninsula has cliffs and pine-backed beaches.</p>", transport: "<p>The motorway from Palma ends nearby. Allow around an hour from the airport, and expect to use a car.</p>",
     },
   },
+  eixample: {
+    summary: "Grand avenues, tall ceilings and tiled floors in the centre of the city.", photo: "barcelona-eixample", gallery: ["barcelona-2"],
+    content: {
+      introduction: "<p>The Eixample is Barcelona's famous grid: wide, tree-lined streets with cut corners and long rows of 19th and early 20th century buildings. It holds many of the city's best-known modernist houses, and thousands of ordinary ones that are nearly as handsome.</p><p>It suits people who want to be central, walk almost everywhere and live in a building with character.</p>",
+      lifestyle: "<p>Shops, restaurants and offices fill the ground floors, and homes start above them. The left side is more residential, while the right side has the grandest façades. Several streets have been given back to pedestrians.</p>",
+      characteristics: "<ul><li>Apartments with high ceilings, mosaic floors and small balconies</li><li>Long floor plans, often with a gallery facing the inner courtyard</li><li>Penthouses with terraces on the top floors</li></ul><p>Ask which way the main rooms face, how much of the length gets daylight, and whether the original floors and mouldings are protected.</p>",
+      amenities: "<p>Markets, hospitals, schools and public offices are all within the district.</p>",
+      nearby: "<p>Gràcia begins at the upper edge and the Old Town at the lower one.</p>",
+      transport: "<p>Most metro lines cross the district, and suburban trains stop here. Few people need a car every day.</p>",
+    },
+  },
+  "old-town": {
+    summary: "Medieval streets, the port and the city beach within a short walk.", photo: "barcelona-gotic", gallery: ["barcelona-seafront"],
+    content: {
+      introduction: "<p>Ciutat Vella, the old town, brings together the Gothic Quarter, El Born, El Raval and Barceloneta beside the sea. The streets are narrow, the buildings are old, and there is always something open.</p>",
+      lifestyle: "<p>Museums, small shops and restaurants are on the doorstep, and the beach is a walk away. It is also the most visited part of the city, so the difference between one street and the next matters a great deal.</p>",
+      characteristics: "<ul><li>Apartments in historic buildings, often with beams or stone walls</li><li>Smaller homes than elsewhere in the city</li><li>Former fishermen's apartments in Barceloneta</li></ul><p>Visit at night as well as in the morning. Ask about the lift, noise, daylight and the condition of the building's structure.</p>",
+      amenities: "<p>Covered markets, schools and health centres serve a large resident community.</p>",
+      nearby: "<p>Ciutadella park and the marina are at the edge of the district.</p>",
+      transport: "<p>Several metro lines serve the area. Much of it is closed to through traffic, so parking is limited.</p>",
+    },
+  },
+  gracia: {
+    summary: "Village squares and independent shops just above the centre.", photo: "barcelona-gracia", gallery: [],
+    content: {
+      introduction: "<p>Gràcia was a separate town until the end of the 19th century, and it still behaves like one. Low houses and narrow streets surround a string of small squares where neighbours meet.</p>",
+      lifestyle: "<p>Life happens outdoors, in the squares. There are independent cinemas, workshops and cafés, and a summer festival for which residents decorate their own streets.</p>",
+      characteristics: "<ul><li>Apartments in low, older buildings, many without a lift</li><li>Homes with roof terraces or small patios</li><li>A few townhouses</li></ul><p>Check the width of the street, the light on lower floors, and how close the nearest square is if you sleep early.</p>",
+      amenities: "<p>Two covered markets, schools and everyday shops are close together.</p>",
+      nearby: "<p>Park Güell is on the hill above, and the Eixample is just below.</p>",
+      transport: "<p>The metro and city trains connect it with the centre in a few minutes.</p>",
+    },
+  },
+  "sarria-sant-gervasi": {
+    summary: "Green, residential streets on the slopes below Collserola.", photo: "barcelona-hills", gallery: [],
+    content: {
+      introduction: "<p>Sarrià–Sant Gervasi climbs towards the Collserola hills. Sarrià keeps the main street and square of the village it used to be, while the streets around it are quiet and leafy.</p>",
+      lifestyle: "<p>It is a district of families, schools and gardens. Weekends often start with bread from Sarrià and a walk in the hills. Evenings are calm.</p>",
+      characteristics: "<ul><li>Large apartments in managed buildings, some with a shared pool and garden</li><li>Detached houses and townhouses higher up</li><li>Parking in many buildings, which is rare elsewhere in the city</li></ul><p>Ask for the community fees: gardens, pools and concierge services add up.</p>",
+      amenities: "<p>The district has many of the city's private and international schools, along with clinics and sports clubs.</p>",
+      nearby: "<p>Pedralbes lies to the west, and the Collserola natural park begins at the top of the district.</p>",
+      transport: "<p>City trains run to Plaça de Catalunya. The ring road is close by.</p>",
+    },
+  },
+  poblenou: {
+    summary: "Newer buildings, wide pavements and beaches on foot.", photo: "barcelona-poblenou", gallery: ["barcelona-seafront"],
+    content: {
+      introduction: "<p>Poblenou was once the city's factory district. Old warehouses now stand beside technology offices and modern apartment buildings, a few streets from the sea.</p>",
+      lifestyle: "<p>The rambla is the centre of daily life, with terraces under the trees leading down towards the beach. Mornings by the sea are for swimming, running and cycling.</p>",
+      characteristics: "<ul><li>Modern apartments with lifts, terraces and parking</li><li>Buildings near the seafront with shared pools</li><li>A small number of converted industrial spaces</li></ul><p>The area is still changing. Ask what is planned on the plots around the building.</p>",
+      amenities: "<p>There are markets, schools, sports centres and a large shopping centre.</p>",
+      nearby: "<p>The beaches of Bogatell and Mar Bella are at the end of the street.</p>",
+      transport: "<p>Metro and trams serve the district, and cycle lanes follow the coast into the centre.</p>",
+    },
+  },
+  salamanca: {
+    summary: "Elegant avenues, fine shops and well-kept period buildings.", photo: "madrid-salamanca", gallery: [],
+    content: {
+      introduction: "<p>Salamanca was laid out in the 19th century as a district of straight, elegant streets. It is the classic address in Madrid, known for its shopping around Calle Serrano and for buildings that are carefully maintained.</p>",
+      lifestyle: "<p>Days are polished and practical: shops, restaurants, galleries and clinics are all close by, and Retiro park is at the southern edge. Side streets are quieter than the main avenues.</p>",
+      characteristics: "<ul><li>Large apartments in period buildings with a concierge</li><li>Renovated homes with high ceilings and balconies</li><li>Penthouses with terraces</li></ul><p>Check whether the rooms face the street or an inner courtyard, as this changes the light, the noise and the value.</p>",
+      amenities: "<p>Hospitals, private schools, a covered market and the city's best-known shopping streets.</p>",
+      nearby: "<p>Retiro lies to the south and Chamberí to the west.</p>",
+      transport: "<p>Several metro lines run through the district, and the airport is a fairly short drive.</p>",
+    },
+  },
+  chamberi: {
+    summary: "Traditional Madrid life around lively local squares.", photo: "madrid-rooftops", gallery: [],
+    content: {
+      introduction: "<p>Chamberí sits just north of the old centre. It is a central, lived-in district where long-standing local shops share the streets with new restaurants.</p>",
+      lifestyle: "<p>Plaza de Olavide is the kind of square where people of every age end up at the weekend. Calle Ponzano is known for its bars, and theatres are close by.</p>",
+      characteristics: "<ul><li>Apartments in period buildings with iron balconies</li><li>Renovated homes with exposed brick and high ceilings</li><li>Some mid-century buildings with garages</li></ul><p>Ask about the building's last technical inspection and any works the owners have agreed.</p>",
+      amenities: "<p>Markets, schools, clinics and universities are all nearby.</p>",
+      nearby: "<p>Malasaña is to the south, and Salamanca is across the Castellana avenue.</p>",
+      transport: "<p>The metro network is dense here, and the centre is within walking distance.</p>",
+    },
+  },
+  retiro: {
+    summary: "Family streets beside Madrid's best-loved park.", photo: "madrid-retiro", gallery: [],
+    content: {
+      introduction: "<p>The Retiro district wraps around the park of the same name, part of a landscape listed as World Heritage. The museums are on one side and calm residential streets on the other.</p>",
+      lifestyle: "<p>The park replaces the garden: running in the morning, boats on the lake, and shade in summer. The streets of Ibiza and Niño Jesús are popular with families and have a good choice of places to eat.</p>",
+      characteristics: "<ul><li>Apartments overlooking the park, which seldom come up for sale</li><li>Family apartments in mid-century buildings</li><li>Period homes around Los Jerónimos</li></ul><p>A park view and a park nearby are priced very differently. Decide which one you need.</p>",
+      amenities: "<p>A large public hospital, schools and markets are within the district.</p>",
+      nearby: "<p>The Prado museum and Atocha station are close.</p>",
+      transport: "<p>Metro lines serve the district, and high-speed trains leave from Atocha.</p>",
+    },
+  },
+  centro: {
+    summary: "Historic streets, theatres and squares in the heart of the capital.", photo: "madrid-centro", gallery: ["madrid-gran-via", "madrid-rooftops"],
+    content: {
+      introduction: "<p>Centro covers the oldest parts of Madrid, from the Royal Palace to the literary quarter. La Latina, Las Letras, Malasaña and Justicia each have a character of their own.</p>",
+      lifestyle: "<p>This is Madrid at full volume: theatres on Gran Vía, tapas in La Latina, bookshops in Las Letras. Some streets are calm, others are busy until late.</p>",
+      characteristics: "<ul><li>Apartments in historic buildings with balconies and beams</li><li>Compact homes suited to one or two people</li><li>Top-floor homes under the roof, sometimes with a terrace</li></ul><p>Ask about the lift, insulation and protected features, and visit on a Saturday night.</p>",
+      amenities: "<p>Markets, health centres and schools are spread through the neighbourhoods.</p>",
+      nearby: "<p>Retiro is to the east, and Chamberí to the north.</p>",
+      transport: "<p>It is the best-connected part of the city by metro. Access for cars is restricted in much of the area.</p>",
+    },
+  },
 };
 export const regions = {
-  mallorca: { photo: "agave", content: { headline: "Property for sale in Mallorca", lead: "An island you can cross in just over an hour, with a city, a mountain range and several hundred kilometres of coast.",
+  mallorca: { photo: "cove", content: { headline: "Property for sale in Mallorca", lead: "An island you can cross in just over an hour, with a city, a mountain range and several hundred kilometres of coast.",
     introduction: "<p>Most buyers arrive with a picture in mind: a terrace, a view of the sea, a stone house among olive trees. The harder question is where that picture works as an everyday home.</p><p>The south-west has the most international schools, marinas and flights within reach. Palma stays alive all year. The Tramuntana mountains are quieter and greener. The north has long beaches and stone towns, and a slower winter.</p><p>We suggest choosing two or three areas, then visiting them outside the holiday season before you compare homes.</p>",
-    facts: [{ title: "Airport", text: "Palma de Mallorca (PMI)" }, { title: "Languages", text: "Catalan and Spanish; English is common in coastal towns" }, { title: "Mountains", text: "Serra de Tramuntana, a UNESCO World Heritage landscape" }, { title: "Currency", text: "Euro" }] } },
-  barcelona: { photo: "barcelona", content: { headline: "Property in Barcelona", lead: "A dense, walkable city between the hills and the sea.",
+    facts: [{ title: "Best for", text: "Sea, space and a slower pace" }, { title: "Typical homes", text: "Villas, country houses, townhouses and apartments" }, { title: "Beach", text: "Sandy bays and coves all around the island" }, { title: "Through the year", text: "Busy summers, quiet winters outside Palma" }, { title: "Getting around", text: "A car is useful almost everywhere" }, { title: "Airport", text: "Palma de Mallorca (PMI)" }, { title: "Languages", text: "Catalan and Spanish" }] } },
+  barcelona: { photo: "barcelona", content: { headline: "Property for sale in Barcelona", lead: "A dense, walkable city between the hills and the sea.",
     introduction: "<p>Barcelona is a city of distinct neighbourhoods. The Eixample has wide avenues and tall ceilings. Gràcia still feels like the village it once was. Sarrià and Pedralbes are green and residential, and Poblenou has new buildings close to the beach.</p><p>Most homes are apartments. The floor, the lift, the light and the state of the building's shared areas affect daily life as much as the size of the apartment.</p>",
-    facts: [{ title: "Airport", text: "Josep Tarradellas Barcelona–El Prat (BCN)" }, { title: "Languages", text: "Catalan and Spanish" }, { title: "Homes", text: "Mostly apartments" }] } },
+    facts: [{ title: "Best for", text: "City life with the beach on foot" }, { title: "Typical homes", text: "Period and modern apartments, penthouses" }, { title: "Beach", text: "In the city" }, { title: "Through the year", text: "Lively all year, mild winters" }, { title: "Getting around", text: "On foot, by metro and by bike" }, { title: "Airport", text: "Barcelona–El Prat (BCN)" }, { title: "Languages", text: "Catalan and Spanish" }] } },
+  madrid: { photo: "madrid", content: { headline: "Property for sale in Madrid", lead: "Spain's capital: grand avenues, green parks and a street life that never stops for the season.",
+    introduction: "<p>Madrid is a city people live in all year. Its districts are close together but very different: polished Salamanca, traditional Chamberí, green Retiro and the historic streets of Centro.</p><p>Most homes are apartments, and many of the finest are in period buildings with balconies and high ceilings. Whether a home faces the street or an inner courtyard is one of the first things local buyers ask.</p>",
+    facts: [{ title: "Best for", text: "A big-city home for the whole year" }, { title: "Typical homes", text: "Period apartments and penthouses" }, { title: "Beach", text: "None; mountains within an hour" }, { title: "Through the year", text: "Hot summers, cold and sunny winters" }, { title: "Getting around", text: "Excellent metro; high-speed trains to other cities" }, { title: "Airport", text: "Adolfo Suárez Madrid–Barajas (MAD)" }, { title: "Languages", text: "Spanish" }] } },
 };
 export const lifestyles: Record<string, string> = { "by-the-sea": "portals-vells", "in-the-city": "palma-harbour", "in-the-countryside": "countryside", "new-developments": "new-build" };
 
@@ -100,7 +202,7 @@ export const pages: Record<string, { title: string; photo?: [string, string]; co
       { title: "The local agency", text: "Represents the property\nArranges and hosts viewings\nPasses on offers and negotiates\nManages the sale through to completion" },
       { title: "Your own advisers", text: "An independent lawyer checks the property and contracts\nA tax adviser explains your position\nA surveyor inspects the building, if you want one" }] } } },
   about: { title: "About us", photo: ["main", "soller-valley"], content: {
-    main: { headline: "A clear way into the Mallorca market", intro: "Buy Property in Spain helps international buyers find homes and meet the local agencies that sell them." },
+    main: { headline: "A clear way to buy a home in Spain", intro: "Buy Property in Spain helps international buyers find homes and meet the local agencies that sell them." },
     body: { sections: [
       { title: "What we do", text: "We present homes from partner agencies in one place, in plain English, with the facts that matter. When you're interested, we introduce you to the agency that can show you the home." },
       { title: "What we don't do", text: "We don't hold viewings, take deposits or manage the legal purchase. Those belong to the agency, your lawyer and the notary." },
@@ -111,9 +213,9 @@ export const pages: Record<string, { title: string; photo?: [string, string]; co
     points: { heading: "What happens next", steps: [
       { title: "We read your details", text: "We look at the location, the type of home and your plans." }, { title: "We suggest an agency", text: "We name the local agency we think fits, and ask before sharing your details." },
       { title: "The agency visits", text: "They value the home, agree terms with you directly and prepare the listing." }, { title: "Your home reaches international buyers", text: "The agency markets it, and we present it here with your permission." }] } } },
-  contact: { title: "Contact", content: { main: { headline: "Contact us", intro: "Ask us anything about buying in Mallorca. A person reads every message." } } },
+  contact: { title: "Contact", content: { main: { headline: "Contact us", intro: "Ask us anything about buying a home in Spain. A person reads every message." } } },
   blog: { title: "Guides overview", content: { main: { headline: "Your guide to buying in Spain", intro: "Plain answers to the questions international buyers ask first." } } },
-  areas: { title: "Areas overview", content: { main: { headline: "Where to live in Mallorca", intro: "The island changes completely within half an hour's drive. Start with the place, then look for the home." } } },
+  areas: { title: "Areas overview", content: { main: { headline: "Where to live in Spain", intro: "Every city district and stretch of coast has its own pace. Start with the place, then look for the home." } } },
 };
 export const legal = { privacy: "Privacy policy", cookies: "Cookie policy", terms: "Terms and conditions", "company-details": "Company details" };
 
@@ -128,7 +230,14 @@ export const faqs: [string, string, string][] = [
 ];
 
 export const guides: { slug: string; title: string; excerpt: string; category: string; photo: string; featured?: boolean; review?: boolean; body: string }[] = [
-  { slug: "which-part-of-mallorca-suits-you", title: "Which part of Mallorca suits you?", category: "areas", photo: "formentor", featured: true, excerpt: "Start with how you'll live, then look at the map. Five questions that rule areas in or out.",
+  { slug: "barcelona-madrid-or-mallorca", title: "Barcelona, Madrid or Mallorca: where should you buy?", category: "areas", photo: "madrid-gran-via", featured: true, excerpt: "Three places, three ways of living. How to choose before you look at a single home.",
+    body: `<p>Most people begin with a budget and a number of bedrooms. In Spain, the place changes what those numbers mean. It's worth choosing between a city, a coastal city and an island first.</p>
+<h2>How will you use the home?</h2><p>For a home you live in all year, Madrid and Barcelona offer work, schools, hospitals and culture at any season. For long stays built around the sea and the outdoors, Mallorca gives you more space and quiet. Outside Palma, winters on the island are slow, which some people love and others don't.</p>
+<h2>What kind of home do you picture?</h2><p>In both cities you'll mainly be choosing between apartments: period buildings with high ceilings, or modern ones with lifts, terraces and parking. If you picture a garden, a pool or a stone house, look at Mallorca first.</p>
+<h2>Do you want to drive?</h2><p>In Madrid and Barcelona, many residents don't need a car. In Mallorca you'll want one unless you live in Palma.</p>
+<h2>How do you feel about heat and cold?</h2><p>Madrid is inland, with hot summers and cold, bright winters. Barcelona and Mallorca have milder winters and more humid summers.</p>
+<h2>How to decide</h2><p>Spend an ordinary week in your first choice, not a holiday. Buy groceries, take the metro or drive to the supermarket, and visit in the season you like least. If it still feels right, start looking at homes.</p>` },
+  { slug: "which-part-of-mallorca-suits-you", title: "Which part of Mallorca suits you?", category: "areas", photo: "formentor", excerpt: "Start with how you'll live, then look at the map. Five questions that rule areas in or out.",
     body: `<p>People often search the whole island by price and number of bedrooms. That gives you a long list and no way to choose. It works better to decide how you'll live first, because the island's areas differ more than its homes do.</p>
 <h2>How much of the year will you be there?</h2><p>If you plan to stay through winter, choose a place that has one. Palma keeps its restaurants, theatres and markets open. Sóller and Pollença have year-round communities. Some coastal resorts close almost entirely from November to March.</p><p>If you'll come mainly in summer, a quieter coast may be exactly right.</p>
 <h2>What do you need within ten minutes?</h2><p>Write down the things you use every week: a school, a gym, a doctor, a supermarket, a harbour. The south-west, from Palma to Santa Ponsa, has the most of them close together. In the mountains and on the northern plain you'll drive more.</p>
