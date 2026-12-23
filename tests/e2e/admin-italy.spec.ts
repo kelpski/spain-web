@@ -14,10 +14,12 @@ for (const u of ["", "properties/", "properties/import/", "places/", "guides/", 
 });
 test("a region goes on the map, gets areas, and comes off again", async ({ page }) => {
   await page.goto("/admin/places/"); const sw = page.getByRole("switch", { name: "Homes available in Umbria" }); await expect(sw).toHaveAttribute("aria-checked", "false"); await sw.click(); await said(page, "Umbria is on the map"); await expect(sw).toHaveAttribute("aria-checked", "true");
-  expect((await ask(page.request, "/en/umbria/")).status()).toBe(200); expect(await text(page, "/en/")).toContain("Umbria, no homes listed yet");
+  await expect.poll(async () => (await ask(page.request, "/en/umbria/")).status()).toBe(200); await expect.poll(() => text(page, "/en/")).toContain("Umbria, no homes listed yet");
   const card = page.locator("section", { has: page.getByRole("switch", { name: "Homes available in Umbria" }) }).last(); await card.getByRole("button", { name: "Create one area per province" }).click(); await said(page, "2 areas added"); await expect(card.getByRole("link", { name: "Perugia" })).toBeVisible(); await expect(card.getByRole("link", { name: "Terni" })).toBeVisible();
   for (const name of ["Perugia", "Terni"]) { await page.goto("/admin/places/"); await page.getByRole("link", { name }).click(); await page.getByRole("button", { name: "Delete area" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Delete area" }).click(); await expect(page).toHaveURL(/places\/$/); }
-  await page.getByRole("switch", { name: "Homes available in Umbria" }).click(); await said(page, "Umbria is off the map"); expect((await ask(page.request, "/en/umbria/")).status()).toBe(404);
+  await page.getByRole("switch", { name: "Homes available in Umbria" }).click(); await said(page, "Umbria is off the map");
+  // A page read at the moment of the change may be the old one; the admin refreshes a second time after 2.5 seconds (shared.ts).
+  await expect.poll(async () => (await ask(page.request, "/en/umbria/")).status()).toBe(404);
 });
 test("an area is drawn from its towns", async ({ page }) => {
   const name = `TEST Area ${uid()}`; await page.goto("/admin/places/"); await page.getByRole("link", { name: "Add an area" }).first().click(); await field(page, "Name").fill(name); await expect(field(page, "Region")).not.toHaveValue("");
