@@ -1,9 +1,10 @@
 "use server";
 import { z } from "zod";
-import { AREA_FIELDS, LEGAL, PAGE_SCHEMAS, REGION_FIELDS, type FieldDef } from "../content-schema";
+import { LEGAL, placeFields, schemasFor, type FieldDef } from "../content-schema";
 import { plainText, slugify } from "../format";
 import { cleanHtml } from "../sanitize";
 import { issuesOf } from "./property-input";
+import { middleOf } from "../geo/italy-shapes";
 import { fail, type Result } from "./result";
 import { requireOwner, requireStaff } from "./session";
 import { moveUrl, refresh, type Db } from "./shared";
@@ -24,15 +25,18 @@ function tidy(fields: FieldDef[], v: Json): Json {
 }
 
 /* Regions and areas */
-const place = z.object({ site_id: z.string().optional(), region_id: uuid, name: z.string().trim().min(1, "Enter a name").max(80), slug: z.string().trim().optional(), summary: z.string().trim().max(200).optional(), status: z.enum(["draft", "published"]).default("draft"), lat: coord, lng: coord, sort: z.coerce.number().int().min(0).max(999).default(0), hero: image, content: z.record(z.string(), z.any()).default({}), seo });
+const place = z.object({ site_id: z.string().optional(), region_id: uuid, name: z.string().trim().min(1, "Enter a name").max(80), slug: z.string().trim().optional(), summary: z.string().trim().max(200).optional(), status: z.enum(["draft", "published"]).default("draft"), lat: coord, lng: coord, sort: z.coerce.number().int().min(0).max(999).default(0), municipality_codes: z.array(z.string().regex(/^\d{6}$/)).max(1600).optional(), hero: image, content: z.record(z.string(), z.any()).default({}), seo });
 export async function savePlace(kind: "region" | "area", id: string | null, v: Json): Promise<Result<{ id?: string }>> {
   const { db } = await requireStaff(), p = place.safeParse(v); if (!p.success) return bad(p.error);
-  const table = kind === "region" ? "regions" : "areas", { site_id, region_id, summary, slug: s, ...d } = p.data, own = slug.safeParse(s || slugify(d.name)); if (!own.success) return bad(own.error);
-  d.content = tidy(kind === "region" ? REGION_FIELDS : AREA_FIELDS, d.content);
-  const row: Json = { ...d, slug: own.data, ...(kind === "area" ? { summary: summary ?? "" } : {}) }; if (kind === "area" && !region_id) return { ok: false, error: "Choose the region this area belongs to." };
-  if (!id) { const r = await db.from(table).insert({ ...row, site_id, ...(kind === "area" ? { region_id } : {}) }).select("id").single(); if (r.error) return fail(r.error); refresh(site_id!); return { ok: true, id: r.data.id, message: "Added" }; }
-  const { data: old } = await db.from(table).select("*").eq("id", id).maybeSingle(); if (!old) return fail({ message: "", code: "42501" });
-  if (row.status === "published" && kind === "area" && plainText(Object.values(row.content).filter((x) => typeof x === "string").join(" ")).split(" ").length < 60) return { ok: false, error: "Write a little more about this area before publishing it. Thin pages don't help visitors, and search engines ignore them." };
+  const table = kind === "region" ? "regions" : "areas", { site_id, region_id, summary, municipality_codes, slug: s, ...d } = p.data, own = slug.safeParse(s || slugify(d.name)); if (!own.success) return bad(own.error);
+  const { data: old } = id ? await db.from(table).select("*").eq("id", id).maybeSingle() : { data: null }; if (id && !old) return fail({ message: "", code: "42501" });
+  const site = (old?.site_id ?? site_id) as string, italy = site === "italy"; d.content = tidy(placeFields(site, kind), d.content);
+  const row: Json = { ...d, slug: own.data, ...(kind === "area" ? { summary: summary ?? "" } : {}), ...(kind === "area" && italy && municipality_codes ? { municipality_codes } : {}) };
+  // An Italian area that was drawn on the map doesn't need coordinates typed in.
+  if (kind === "area" && italy && municipality_codes?.length && (row.lat == null || row.lng == null)) { const c = await middleOf(municipality_codes); if (c) { row.lat = c.lat; row.lng = c.lng; } }
+  if (kind === "area" && !region_id) return { ok: false, error: "Choose the region this area belongs to." };
+  if (!id || !old) { const r = await db.from(table).insert({ ...row, site_id, ...(kind === "area" ? { region_id } : {}) }).select("id").single(); if (r.error) return fail(r.error); refresh(site_id!); return { ok: true, id: r.data.id, message: "Added" }; }
+  if (!italy && row.status === "published" && kind === "area" && plainText(Object.values(row.content).filter((x) => typeof x === "string").join(" ")).split(" ").length < 60) return { ok: false, error: "Write a little more about this area before publishing it. Thin pages don't help visitors, and search engines ignore them." };
   const r = await db.from(table).update(row).eq("id", id); if (r.error) return fail(r.error);
   if (old.published_at && old.slug !== row.slug) {
     if (kind === "area") { const { data: g } = await db.from("regions").select("slug").eq("id", old.region_id).single(); await moveUrl(db, old.site_id, `/en/${g!.slug}/${old.slug}/`, `/en/${g!.slug}/${row.slug}/`); }
@@ -41,7 +45,8 @@ export async function savePlace(kind: "region" | "area", id: string | null, v: J
   refresh(old.site_id); return { ok: true, message: row.status === "published" ? "Saved and live" : "Saved as a draft" };
 }
 export async function deletePlace(kind: "region" | "area", id: string): Promise<Result> {
-  const { db } = await requireStaff(), { data, error } = await db.from(kind === "region" ? "regions" : "areas").delete().eq("id", id).select("site_id").maybeSingle(); if (error) return error.code === "23503" ? { ok: false, error: "Properties, enquiries or areas still use this place. Set it to draft instead." } : fail(error); if (!data) return fail({ message: "", code: "42501" });
+  const { db } = await requireStaff(); if (kind === "region") { const { data: r } = await db.from("regions").select("istat_code").eq("id", id).maybeSingle(); if (r?.istat_code) return { ok: false, error: "The regions of Italy are fixed. Switch this one off instead." }; }
+  const { data, error } = await db.from(kind === "region" ? "regions" : "areas").delete().eq("id", id).select("site_id").maybeSingle(); if (error) return error.code === "23503" ? { ok: false, error: "Properties, enquiries or areas still use this place. Set it to draft instead." } : fail(error); if (!data) return fail({ message: "", code: "42501" });
   refresh(data.site_id); return { ok: true, message: "Deleted" };
 }
 
@@ -65,14 +70,14 @@ export async function deleteCategory(site: string, id: string): Promise<Result> 
 
 /* Pages: edits wait in a draft until they are published. Earlier versions are kept by the database. */
 async function page(db: Db, site: string, s: string) { const { data } = await db.from("pages").select("*").eq("site_id", site).eq("slug", s).maybeSingle(); return data as Json | null; }
-const clean = (s: string, v: Json) => { const o: Json = {}; for (const g of PAGE_SCHEMAS[s].groups) o[g.key] = tidy(g.fields, v?.[g.key] ?? {}); return o; };
+const clean = (site: string, s: string, v: Json) => { const o: Json = {}; for (const g of schemasFor(site)[s].groups) o[g.key] = tidy(g.fields, v?.[g.key] ?? {}); return o; };
 export async function saveDraft(site: string, s: string, v: Json): Promise<Result> {
-  const { db } = await requireStaff(); if (!PAGE_SCHEMAS[s]) return { ok: false, error: "This page can't be edited." }; const p = await page(db, site, s), draft_content = clean(s, v);
-  const r = p ? await db.from("pages").update({ draft_content }).eq("id", p.id).select("id") : await db.from("pages").insert({ site_id: site, slug: s, title: PAGE_SCHEMAS[s].title, kind: LEGAL.includes(s) ? "legal" : "page", draft_content }).select("id");
+  const { db } = await requireStaff(); if (!Object.hasOwn(schemasFor(site), s)) return { ok: false, error: "This page can't be edited." }; const p = await page(db, site, s), draft_content = clean(site, s, v);
+  const r = p ? await db.from("pages").update({ draft_content }).eq("id", p.id).select("id") : await db.from("pages").insert({ site_id: site, slug: s, title: schemasFor(site)[s].title, kind: LEGAL.includes(s) ? "legal" : "page", draft_content }).select("id");
   return r.error ? fail(r.error) : !r.data?.length ? fail({ message: "", code: "42501" }) : { ok: true };
 }
 export async function publishPage(site: string, s: string, v: Json, meta: Json): Promise<Result> {
-  const { db } = await requireStaff(), saved = await saveDraft(site, s, v); if (!saved.ok) return saved; const p = (await page(db, site, s))!, content = clean(s, v), m = seo.safeParse(meta); if (!m.success) return { ok: false, error: "The search engine texts are too long." };
+  const { db } = await requireStaff(), saved = await saveDraft(site, s, v); if (!saved.ok) return saved; const p = (await page(db, site, s))!, content = clean(site, s, v), m = seo.safeParse(meta); if (!m.success) return { ok: false, error: "The search engine texts are too long." };
   if (LEGAL.includes(s) && plainText(content.main?.body ?? "").length < 100) return { ok: false, error: "Paste the approved legal text before publishing this page." };
   const { error } = await db.from("pages").update({ content, draft_content: null, status: "published", seo: { ...p.seo, ...m.data } }).eq("id", p.id); if (error) return fail(error); refresh(site); return { ok: true, message: "Published" };
 }

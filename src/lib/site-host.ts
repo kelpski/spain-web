@@ -32,3 +32,10 @@ export function siteForHost(host: string, domains: Map<string, string>): string 
   const h = host.toLowerCase().replace(/:\d+$/, "");
   return domains.get(h) ?? (h === "italy.localhost" ? "italy" : process.env.DEFAULT_SITE || null);
 }
+
+export const PREVIEW_SITE = "preview_site";
+/** Staff who preview a draft see the website they are editing, whichever address the admin panel is open on. Everyone else gets the website of the domain. */
+export function siteForRequest(host: string, domains: Map<string, string>, cookie: (name: string) => string | undefined): string | null {
+  const own = siteForHost(host, domains), wanted = cookie(PREVIEW_SITE);
+  return own && wanted && cookie("__prerender_bypass") && /^(spain|italy)$/.test(wanted) ? wanted : own;
+}

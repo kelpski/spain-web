@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileText, MessageCircle, Rotate3d } from "lucide-react";
-import { BackLink } from "@/brands/spain/back-link";
-import { Gallery } from "@/brands/spain/gallery";
+import { BackLink } from "@/components/shared/back-link";
+import { Gallery } from "@/components/shared/gallery";
 import { spain } from "@/brands/spain/guard";
 import { IslandMark } from "@/brands/spain/island";
 import { SpainMark } from "@/brands/spain/spain-dots";
-import { LocationMap, PropertyView, Share, StickyActions, StickyCard, Video } from "@/brands/spain/property-actions";
+import { LocationMap, PropertyView, Share, StickyActions, StickyCard, Video } from "@/components/shared/property-actions";
 import { PropertyCard } from "@/brands/spain/property-card";
 import { Breadcrumbs, JsonLd, Prose } from "@/components/shared/bits";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
@@ -22,6 +22,7 @@ import { CONDITIONS, TYPES } from "@/lib/options";
 type P = Params<{ slug: string }>;
 export const generateStaticParams = () => [];
 export async function generateMetadata({ params }: P) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/property")).generateMetadata({ params });
   const { slug } = await params, c = await spain(params), found = await getProperty(c.site.id, slug);
   if (!found) notFound();
   const { property: p } = found, area = (await getAreas(c.site.id)).find((a) => a.id === p.area_id)?.name;
@@ -29,10 +30,11 @@ export async function generateMetadata({ params }: P) {
 }
 const H2 = ({ children }: { children: React.ReactNode }) => <h2 className="t-sub mb-5 !text-[1.625rem]">{children}</h2>;
 export default async function PropertyPage({ params }: P) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/property")).default({ params });
   const { slug } = await params, c = await spain(params), site = c.site.id, found = await getProperty(site, slug);
   if (!found) notFound();
   const { property: p, photos, media } = found, t = c.t.property;
-  const [areas, regions, features, similar, publicAreas] = await Promise.all([getAreas(site), getRegions(site), getFeatures(), getSimilar(p), getPublicAreas(site)]);
+  const [areas, regions, features, similar, publicAreas] = await Promise.all([getAreas(site), getRegions(site), getFeatures(site), getSimilar(p), getPublicAreas(site)]);
   const a = areas.find((x) => x.id === p.area_id), r = regions.find((x) => x.id === p.region_id), place = [a?.name, r?.name].filter(Boolean).join(", ");
   const url = `${c.site.origin}${c.base}/properties/${p.slug}/`, price = p.price ? money(p.price, p.currency) : t.onRequest, open = p.status === "available" || p.status === "reserved", contact = c.site.settings.contact;
   const text = propertyWhatsApp(p.title, p.reference, url), plans = media.filter((m) => m.kind === "floor_plan" && m.path && m.width).map((m) => ({ path: m.path!, alt: m.title || "Floor plan", width: m.width!, height: m.height! }));

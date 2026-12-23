@@ -8,7 +8,7 @@ import { TrackedLink } from "@/components/shared/tracked-link";
 import { date, readingMinutes, waLink } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import type { Guide, Img, Lifestyle, Settings } from "@/lib/types";
-import { InstagramIcon } from "./icons";
+import { InstagramIcon } from "@/components/shared/icons";
 
 export function LifestyleRow({ items, lang, heading, region }: { items: Lifestyle[]; lang: string; heading: string; region?: string }) {
   if (!items.length) return null;

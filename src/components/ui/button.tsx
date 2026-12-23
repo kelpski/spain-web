@@ -4,11 +4,11 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 export const button = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-brand font-semibold transition-colors duration-200 disabled:opacity-55 aria-busy:opacity-70",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-button font-semibold transition-colors duration-200 disabled:opacity-55 aria-busy:opacity-70",
   {
     variants: {
       variant: {
-        primary: "bg-primary text-white hover:bg-primary-dark",
+        primary: "bg-action text-white hover:bg-action-dark",
         outline: "border border-primary/40 text-primary hover:border-primary hover:bg-pale",
         light: "bg-white text-primary hover:bg-pale",
         ghost: "text-primary hover:bg-pale",

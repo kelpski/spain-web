@@ -1,0 +1,34 @@
+/* Everything that makes the Italian website look like itself. Colours are those of the first Buy Property in Spain website. */
+html[data-site="italy"] {
+  --c-primary: #1f223e; --c-primary-dark: #14162b; --c-accent: #ffffff; --c-bg: #ffffff; --c-pale: #f4f4f6; --c-sand: #f4f4f6; --c-ink: #1f223e; --c-muted: #555454; --c-line: #dddddd; --c-danger: #a71c22;
+  --c-action: #a71c22; --c-action-dark: #861519; --c-control: #85879a; --c-shade: #14162b; --r-brand: 0px; --r-button: 999px; --r-segment: 999px;
+  --f-sans: var(--font-hanken); --f-head: var(--font-ysabeau), "Gill Sans", sans-serif;
+  --m-land: #c4c6d2; --m-hover: #a4a7ba; --m-quiet: #e0e1e7;
+}
+@layer components {
+  [data-site="italy"] :is(.t-hero, .t-page, .t-section, .t-sub, .it-head) { font-family: var(--f-head); font-weight: 600; letter-spacing: -0.012em; font-variant-numeric: lining-nums; }
+  [data-site="italy"] .t-hero { font-size: clamp(2.5rem, 4.4vw, 4.25rem); line-height: .98; }
+  [data-site="italy"] .t-page { font-size: clamp(2.5rem, 4.8vw, 4.5rem); line-height: 1; }
+  [data-site="italy"] .t-section { font-size: clamp(2.125rem, 3.5vw, 3.25rem); line-height: 1.04; }
+  [data-site="italy"] .t-sub { font-size: clamp(1.625rem, 2.1vw, 2rem); line-height: 1.15; }
+  [data-site="italy"] .prose-site h2, [data-site="italy"] .prose-site h3 { font-family: var(--f-head); font-weight: 600; letter-spacing: -.01em; }
+  [data-site="italy"] .prose-site h2 { font-size: clamp(1.75rem, 2.3vw, 2.25rem); } [data-site="italy"] .prose-site h3 { font-size: 1.5rem; }
+  [data-site="italy"] .prose-site blockquote { border-left-color: var(--c-primary); }
+  [data-site="italy"] .on-dark .t-body { color: #fff; }
+}
+.it-questions { color: #fff; } .it-questions li::marker { color: #fff; }
+/* The map: outlines keep the same thin border at every zoom. */
+.it-map { display: block; width: 100%; height: auto; overflow: visible; }
+.it-map path { stroke: var(--c-pale); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.it-map .quiet { fill: var(--m-quiet); } .it-map .quiet[data-hint] { cursor: help; }
+.it-map .place { fill: var(--m-land); cursor: pointer; transition: fill .3s; } .it-map .place:hover { fill: var(--m-hover); }
+.it-map .place.is-on { fill: var(--c-action); } .it-map .place:focus { outline: none; } .it-map .place:focus-visible { stroke: var(--c-primary); stroke-width: 4px; }
+.it-map text { font-family: var(--font-hanken), sans-serif; font-weight: 600; fill: var(--c-primary); text-anchor: middle; pointer-events: none; }
+.it-line path { fill: none; stroke: var(--c-primary); stroke-width: 1.5; stroke-dasharray: 1; animation: it-draw .5s ease-out both; } .it-line circle { fill: #fff; stroke: var(--c-primary); stroke-width: 2.5; }
+@keyframes it-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* A choice inside a sentence: an ordinary menu that looks like an underlined word. */
+.it-choice { appearance: none; background: none; border: 0; border-bottom: 2px solid currentColor; color: inherit; font: inherit; min-height: 2.75rem; padding: .25rem .25rem .375rem; max-width: 100%; text-overflow: ellipsis; cursor: pointer; }
+.it-choice option { color: var(--c-ink); background: #fff; font: 1rem var(--font-hanken), sans-serif; }
+.it-row { scrollbar-width: none; } .it-row::-webkit-scrollbar { display: none; }
+/* House drawings */
+.it-house { stroke: var(--c-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; fill: none; } .it-house .w { fill: #fff; } .it-house .s { fill: #dfe0e7; } .it-house .r { fill: #c4c6d2; } .it-house .d { fill: var(--c-primary); }

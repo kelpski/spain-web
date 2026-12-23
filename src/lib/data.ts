@@ -1,11 +1,11 @@
 import "server-only";
 import { draftMode } from "next/headers";
 import { cache } from "react";
-import { IS_PRODUCTION } from "./env";
+import { IS_PRODUCTION, siteOrigin } from "./env";
 import { FEATURE_KEYS, type Filters } from "./search";
 import { publicClient } from "./supabase/public";
 import { sessionClient } from "./supabase/server";
-import type { Area, Faq, Feature, Guide, Lifestyle, Media, Page, Photo, Property, Region, Settings, SiteId } from "./types";
+import type { Area, Faq, Feature, Guide, Lifestyle, Media, Page, Photo, PhotoCredit, Property, Region, Settings, SiteId } from "./types";
 
 export const PAGE_SIZE = 12;
 const LIVE = ["available", "reserved"];
@@ -30,14 +30,19 @@ export const getSite = cache(async (site: string) => {
   const settings: Settings = { contact: {}, social: {}, company: {}, navigation: {}, sharing: {} };
   for (const { key, value } of must(k) as { key: keyof Settings; value: never }[]) settings[key] = value;
   const host = (must(d) as { host: string } | null)?.host;
-  return { ...row, settings, origin: IS_PRODUCTION && host ? `https://${host}` : process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000" };
+  return { ...row, settings, origin: siteOrigin(site, host) };
 });
 export type Site = NonNullable<Awaited<ReturnType<typeof getSite>>>;
 
 export const getRegions = cache(async (site: string) => must(await (await db(site)).from("regions").select("*").eq("site_id", site).order("sort")) as Region[]);
 export const getAreas = cache(async (site: string) => must(await (await db(site)).from("areas").select("*").eq("site_id", site).order("sort")) as Area[]);
 export const getLifestyles = cache(async (site: string) => must(await (await db(site)).from("lifestyles").select("*").eq("site_id", site).order("sort")) as Lifestyle[]);
-export const getFeatures = cache(async () => must(await publicClient("shared").from("features").select("*").order("sort")) as Feature[]);
+export const getFeatures = cache(async (site: string) => must(await publicClient("shared").from("features").select("*").contains("site_ids", [site]).order("sort")) as Feature[]);
+/** Author and licence of every library photograph the website shows. */
+export const getPhotoCredits = async (site: string) => {
+  const seen = new Set<string>(); // one photograph can be stored more than once
+  return (must(await publicClient(site).rpc("photo_credits", { p_site: site })) as PhotoCredit[]).filter((p) => { const k = p.source_url || p.path; return !seen.has(k) && !!seen.add(k); });
+};
 export const getFaqs = async (site: string, placement: string) =>
   must(await (await db(site)).from("faqs").select("*").eq("site_id", site).eq("placement", placement).order("sort")) as Faq[];
 
@@ -78,7 +83,7 @@ export async function getFeatured(site: string, limit = 6, regionId?: string) {
 }
 /** What the homepage finder filters in the browser: only the fields a card needs, featured homes first. */
 export async function getFinderHomes(site: string, limit = 300) {
-  return must(await publicClient(site).from("properties").select("id,slug,title,price,currency,status,is_featured,area_id,region_id,bedrooms,bathrooms,living_area,cover,lifestyle_slugs" as "*").eq("site_id", site).in("is_test", TEST).in("status", LIVE)
+  return must(await publicClient(site).from("properties").select("id,slug,title,price,currency,status,type,is_featured,area_id,region_id,bedrooms,bathrooms,living_area,cover,lifestyle_slugs" as "*").eq("site_id", site).in("is_test", TEST).in("status", LIVE)
     .order("is_featured", { ascending: false }).order("published_at", { ascending: false }).limit(limit)) as Property[];
 }
 export async function getLatest(site: string, where: { area_id?: string; region_id?: string }, limit = 6) {

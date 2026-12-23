@@ -8,10 +8,12 @@ import { withDefaults } from "@/lib/content-schema";
 import { getPage, getPublicAreas, getRegions } from "@/lib/data";
 
 export async function generateMetadata({ params }: Params) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/areas")).generateMetadata({ params });
   const c = await spain(params), page = await getPage(c.site.id, "areas");
   return meta(c, "/areas/", { title: "Where to buy a home in Spain", description: "Compare Barcelona, Madrid and Mallorca area by area, and see the homes for sale in each.", seo: page?.seo });
 }
 export default async function Areas({ params }: Params) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/areas")).default({ params });
   const c = await spain(params), site = c.site.id;
   const [page, areas, regions] = await Promise.all([getPage(site, "areas"), getPublicAreas(site), getRegions(site)]);
   const m = withDefaults("areas", page?.content).main, region = (id: string) => regions.find((r) => r.id === id)?.slug ?? "mallorca";

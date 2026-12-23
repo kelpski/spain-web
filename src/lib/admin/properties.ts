@@ -6,7 +6,7 @@ import { slugify } from "../format";
 import { cleanHtml } from "../sanitize";
 import { serviceClient } from "../supabase/service";
 import { mediaUsage } from "./media";
-import { issuesOf, PRIVATE_KEYS, propertyInput } from "./property-input";
+import { issuesOf, PRIVATE_KEYS, propertyInputFor } from "./property-input";
 import { fail, type Result } from "./result";
 import { requireStaff } from "./session";
 import { moveUrl, refresh, type Db } from "./shared";
@@ -34,13 +34,13 @@ async function syncLinks(db: Db, table: "property_features" | "property_lifestyl
   return null;
 }
 export async function saveProperty(id: string, input: unknown): Promise<Result<{ slug: string; issues: string[] }>> {
-  const { db, p } = await own(id), v = propertyInput.safeParse(input);
+  const { db, p } = await own(id), v = propertyInputFor(p.site_id).safeParse(input);
   if (!v.success) return { ok: false, error: "Some fields need attention. They are marked below.", fields: issuesOf(v.error) };
   const { features, lifestyles, ...all } = v.data, pub: Json = {}, priv: Json = {};
   for (const [k, x] of Object.entries(all)) (PRIVATE_KEYS.includes(k) ? priv : pub)[k] = x;
   pub.description = cleanHtml(pub.description);
   if (pub.price_on_request) pub.price = null;
-  if (pub.energy_exempt) pub.energy_rating = null;
+  if (pub.energy_exempt) { pub.energy_rating = null; if (p.site_id === "italy") pub.energy_index = null; }
   if (pub.seo) pub.seo = { ...p.seo, ...pub.seo };
   // Until a home has been published its address follows the title. The reference keeps it unique.
   if (!p.published_at && !pub.slug && pub.title) pub.slug = `${slugify(pub.title)}-${p.reference.toLowerCase()}`;
@@ -103,10 +103,10 @@ export async function duplicateProperty(id: string): Promise<Result> {
   const bad = (await Promise.all(jobs)).find((r) => r.error); if (bad?.error) return fail(bad.error);
   redirect(`/admin/properties/${n.data.id}/`);
 }
-export async function addFeature(name: string): Promise<Result<{ feature: { slug: string; name: string } }>> {
+export async function addFeature(site: string, name: string): Promise<Result<{ feature: { slug: string; name: string } }>> {
   const s = await requireStaff(), n = name.trim().slice(0, 60), slug = slugify(n); if (!slug) return { ok: false, error: "Enter a name for the feature." };
-  const { error } = await s.db.from("features").insert({ slug, name: n, sort: 500 }); if (error) return error.code === "23505" ? { ok: false, error: "That feature is already in the list." } : fail(error);
-  refresh("shared"); return { ok: true, feature: { slug, name: n } };
+  const { data, error } = await s.db.rpc("add_feature", { p_site: site, p_slug: slug, p_name: n }); if (error) return error.code === "23505" ? { ok: false, error: "That feature is already in the list." } : fail(error);
+  refresh("shared"); return { ok: true, feature: data as { slug: string; name: string } };
 }
 export async function orderPhotos(id: string, ids: string[]): Promise<Result> {
   const { db, p } = await own(id);

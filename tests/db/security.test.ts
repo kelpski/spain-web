@@ -15,8 +15,8 @@ async function as(w: Who) {
 async function attempt(s: string, a: unknown[] = []): Promise<{ n: number } | { error: string }> { await c.query("savepoint t"); try { const r = await c.query(s, a); await c.query("release t"); return { n: r.rowCount ?? 0 }; } catch (e) { await c.query("rollback to t"); return { error: (e as Error).message }; } }
 const blocked = async (s: string, a: unknown[] = []) => { const r = await attempt(s, a); expect("error" in r || r.n === 0, `${s} should be blocked`).toBe(true); };
 const complete = async (site: string) => {
-  const r = site === "spain" ? [region, area, agency] : [(await q("insert into regions(site_id,name,slug,status) values('italy','Tuscany','tuscany','published') returning id"))[0].id, null, null];
-  if (site === "italy") { r[1] = (await q("insert into areas(site_id,region_id,name,slug,status) values('italy',$1,'Lucca','lucca','published') returning id", [r[0]]))[0].id; r[2] = (await q("insert into agencies(site_id,name,status) values('italy','IT Agency','active') returning id"))[0].id; }
+  const r = site === "spain" ? [region, area, agency] : [(await q("insert into regions(site_id,name,slug,status) values('italy','Test region','test-region','published') returning id"))[0].id, null, null];
+  if (site === "italy") { r[1] = (await q("insert into areas(site_id,region_id,name,slug,status) values('italy',$1,'Test area','test-area','published') returning id", [r[0]]))[0].id; r[2] = (await q("insert into agencies(site_id,name,status) values('italy','IT Agency','active') returning id"))[0].id; }
   const p = (await q("insert into properties(site_id,title,type,region_id,area_id,description,price,energy_rating) values($1,'Home','villa',$2,$3,'<p>Text</p>',100,'C') returning id", [site, r[0], r[1]]))[0].id;
   await q("insert into property_photos(property_id,path,alt,width,height,is_cover) values($1,'x/a.webp','a',10,10,true)", [p]);
   await q("update property_private set agency_id=$2, publication_permission=true, exact_address='Secret street 1' where property_id=$1", [p, r[2]]); return p as string;
@@ -82,3 +82,30 @@ describe("enquiries", () => {
 
 it("the recycle bin empties after 30 days, not before", async () => { await q("update properties set deleted_at=now()-interval '29 days' where id=$1", [home]); await q("update properties set deleted_at=now()-interval '31 days' where id=$1", [italian]); await q("select run_retention()"); expect((await q("select id from properties")).map((r) => r.id)).toEqual([home]); });
 it("every table has row level security", async () => expect(await q("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity")).toEqual([]));
+
+describe("two countries", () => {
+  it("keep Italian details off Spanish homes", async () => {
+    for (const s of ["olive_grove_area=100", "olive_trees=4", "water_source='{well}'", "heating='{wood}'", "access_road='gravel'", "listed_status='listed'", "energy_index=90", `outbuildings='[{"name":"Barn"}]'`]) expect(await attempt(`update properties set ${s} where id=$1`, [home]), s).toHaveProperty("error");
+    expect(await attempt(`update properties set olive_grove_area=12000, olive_trees=140, water_source='{well,mains}', heating='{wood}', access_road='gravel', unpaved_metres=600, listed_status='checking', energy_index=90, outbuildings='[{"name":"Barn"}]' where id=$1`, [italian])).toEqual({ n: 1 });
+  });
+  it("have their own types, conditions and energy classes", async () => {
+    for (const [s, id, ok] of [["type='farmhouse'", italian, 1], ["type='farmhouse'", home, 0], ["type='country-house'", home, 1], ["type='country-house'", italian, 0], ["condition='to-restore'", italian, 1], ["condition='to-restore'", home, 0], ["energy_rating='A4'", italian, 1], ["energy_rating='A4'", home, 0], ["energy_rating='A'", home, 1], ["energy_rating='A'", italian, 0]] as const)
+      expect("n" in (await attempt(`update properties set ${s} where id=$1`, [id])), s).toBe(!!ok);
+  });
+  it("don't share features unless both use them", async () => {
+    const add = "insert into property_features(property_id,feature_slug) values($1,$2)";
+    expect(await attempt(add, [italian, "wine-cellar"])).toEqual({ n: 1 }); expect(await attempt(add, [home, "wine-cellar"])).toHaveProperty("error"); expect(await attempt(add, [italian, "gated"])).toHaveProperty("error");
+    await as("editor"); const seen = (await q("select slug from features")).map((f) => f.slug); expect(seen).toContain("gated"); expect(seen).not.toContain("wine-cellar");
+    await blocked("insert into features(slug,name,site_ids) values('x','X','{spain}')"); await blocked("select add_feature('italy','x','X')"); expect(await q("select add_feature('spain','roof-pool','Roof pool') f")).toEqual([{ f: { slug: "roof-pool", name: "Roof pool" } }]);
+    await blocked("select add_feature('spain','roof-pool','Roof pool')"); await as("anon"); await blocked("select add_feature('spain','y','Y')");
+  });
+  it("show visitors the licence of photographs in use, and nothing else from the library", async () => {
+    await q("insert into media_assets(path,site_id,width,height,author,licence) values('italy/used.webp','italy',10,10,'Ann','CC BY 4.0'),('italy/unused.webp','italy',10,10,'Bob','CC BY 4.0')");
+    await q("update regions set status='published', hero='{\"path\":\"italy/used.webp\"}' where site_id='italy' and slug='umbria'");
+    await as("anon"); expect(await q("select author from photo_credits('italy')")).toEqual([{ author: "Ann" }]); expect(await q("select author from photo_credits('spain')")).toEqual([]); await blocked("select * from media_assets");
+  });
+  it("offer every Italian region, all switched off until staff choose", async () => {
+    const r = await q("select istat_code, status from regions where site_id='italy' and istat_code is not null"); expect(new Set(r.map((x) => x.istat_code)).size).toBe(20); expect(r.every((x) => x.status === "draft")).toBe(true);
+    expect((await q("select count(*)::int n, count(distinct c)::int d from areas, unnest(municipality_codes) c where site_id='italy'"))[0]).toEqual({ n: 230, d: 230 });
+  });
+});

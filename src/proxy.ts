@@ -3,7 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { IS_PRODUCTION, SESSION_COOKIE, SUPABASE_KEY, SUPABASE_URL } from "@/lib/env";
 import { gonePage } from "@/lib/gone";
 import { resolvePath } from "@/lib/redirects";
-import { routingTable, siteForHost } from "@/lib/site-host";
+import { routingTable, siteForRequest } from "@/lib/site-host";
 
 export async function proxy(req: NextRequest) {
   const { pathname, search } = req.nextUrl;
@@ -29,7 +29,7 @@ export async function proxy(req: NextRequest) {
   }
 
   const table = await routingTable();
-  const site = siteForHost(req.headers.get("host") ?? "", table.domains);
+  const site = siteForRequest(req.headers.get("host") ?? "", table.domains, (n) => req.cookies.get(n)?.value);
   if (!site) return new NextResponse("Unknown website", { status: 404 });
 
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return NextResponse.rewrite(new URL(`/s/${site}${pathname}`, req.url));

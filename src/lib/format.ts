@@ -1,6 +1,8 @@
 export const money = (n: number, currency = "EUR", locale = "en") =>
   new Intl.NumberFormat(locale === "en" ? "en-IE" : locale, { style: "currency", currency, maximumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2 }).format(Number(n));
 export const area = (n: number) => `${new Intl.NumberFormat("en-IE", { maximumFractionDigits: 0 }).format(Number(n))} m²`;
+/** Country land: square metres in the database, hectares on the page. Small plots stay in square metres. */
+export const hectares = (n: number) => (Number(n) < 1000 ? area(n) : `${new Intl.NumberFormat("en-IE", { maximumFractionDigits: 2 }).format(Number(n) / 10000)} ha`);
 export const date = (d: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }) =>
   new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Madrid", ...opts }).format(new Date(d));
 export const dateTime = (d: string) => date(d, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });

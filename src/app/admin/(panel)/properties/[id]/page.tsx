@@ -12,6 +12,6 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const q = (t: string, order = "sort") => db.from(t).select("*").eq("site_id", p.site_id).order(order);
   const [priv, photos, media, regions, areas, features, life, chosen, agencies, issues] = await Promise.all([
     db.from("property_private").select("*").eq("property_id", id).single(), db.from("property_photos").select("*").eq("property_id", id).order("position"), db.from("property_media").select("*").eq("property_id", id).order("created_at"),
-    q("regions"), q("areas"), db.from("features").select("*").order("sort"), q("lifestyles"), db.from("property_lifestyles").select("lifestyle_id").eq("property_id", id), db.rpc("agency_options"), db.rpc("property_publication_issues", { p_id: id })]);
+    q("regions"), q("areas"), db.from("features").select("*").contains("site_ids", [p.site_id]).order("sort"), q("lifestyles"), db.from("property_lifestyles").select("lifestyle_id").eq("property_id", id), db.rpc("agency_options"), db.rpc("property_publication_issues", { p_id: id })]);
   return <PropertyEditor key={id} p={p} priv={priv.data ?? {}} photos={photos.data ?? []} media={media.data ?? []} regions={regions.data ?? []} areas={areas.data ?? []} features={features.data ?? []} lifestyles={life.data ?? []} chosenLifestyles={(chosen.data ?? []).map((x) => x.lifestyle_id)} agencies={((agencies.data ?? []) as Json[]).filter((a) => a.site_id === p.site_id) as { id: string; name: string }[]} issues={issues.data ?? []} owner={isOwner} />;
 }

@@ -23,11 +23,13 @@ async function load(params: P["params"]) {
   return { c, r, a, areas };
 }
 export async function generateMetadata({ params }: P) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/area")).generateMetadata({ params });
   const { c, r, a } = await load(params);
   return meta(c, `/${r.slug}/${a.slug}/`, { title: `Property for sale in ${a.name}, ${r.name}`, description: a.summary || clip(plainText(a.content.introduction ?? ""), 155), seo: a.seo, image: a.hero });
 }
 const PARTS = [["lifestyle", "Everyday life"], ["characteristics", "What homes are like"], ["amenities", "Local amenities"], ["nearby", "Beaches and towns nearby"], ["transport", "Getting around"]] as const;
 export default async function AreaPage({ params }: P) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/area")).default({ params });
   const { c, r, a, areas } = await load(params), site = c.site.id;
   const [homes, guides, cats, home] = await Promise.all([getLatest(site, { area_id: a.id }), getGuides(site), getGuideCategories(site), getPage(site, "home")]);
   const near = (x: { lat: number | null; lng: number | null }) => Math.hypot(Number(x.lat) - Number(a.lat), Number(x.lng) - Number(a.lng));

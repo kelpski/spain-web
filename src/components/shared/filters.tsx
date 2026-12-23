@@ -7,16 +7,16 @@ import { Sheet } from "@/components/ui/dialog";
 import { cn } from "@/lib/cn";
 import { money } from "@/lib/format";
 import { dict } from "@/lib/i18n";
-import { CONDITIONS, PRICE_STEPS, SORTS, TYPES } from "@/lib/options";
+import { SORTS, vocabulary } from "@/lib/options";
 import { FEATURE_KEYS, toQuery, type Chip, type Filters } from "@/lib/search";
 import { track } from "@/lib/track";
 
 type Opt = { slug: string; name: string };
-type Props = { lang: string; filters: Filters; total: number; chips: Chip[]; regions: Opt[]; areas: (Opt & { region: string })[]; lifestyles: Opt[]; features: Opt[] };
-const pill = "flex min-h-11 cursor-pointer select-none items-center rounded-brand border border-[#8fa1a9] px-4 text-[15px] font-medium transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+type Props = { site?: string; lang: string; filters: Filters; total: number; chips: Chip[]; regions: Opt[]; areas: (Opt & { region: string })[]; lifestyles: Opt[]; features: Opt[] };
+const pill = "flex min-h-11 cursor-pointer select-none items-center rounded-button border border-control px-4 text-[15px] font-medium transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
 
-export function FilterBar({ lang, filters, total, chips, regions, areas, lifestyles, features }: Props) {
-  const t = dict(lang).search, router = useRouter();
+export function FilterBar({ site = "spain", lang, filters, total, chips, regions, areas, lifestyles, features }: Props) {
+  const t = dict(lang, site).search, { types, conditions, prices: PRICE_STEPS } = vocabulary(site), router = useRouter();
   const [busy, start] = useTransition();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
@@ -41,7 +41,8 @@ export function FilterBar({ lang, filters, total, chips, regions, areas, lifesty
     const steps = value && !PRICE_STEPS.includes(value) ? [...PRICE_STEPS, value].sort((a, b) => a - b) : PRICE_STEPS;
     return <select aria-label={label} className={sel} value={value ?? ""} onChange={(e) => on(Number(e.target.value) || undefined)}><option value="">{empty}</option>{steps.map((n) => <option key={n} value={n}>{money(n)}</option>)}</select>;
   };
-  const numberInput = (k: "minLiving" | "maxLiving" | "minLand" | "maxLand", label: string) => <label className="block text-sm text-muted">{label}<input className="field mt-1" type="number" inputMode="numeric" min={0} value={draft[k] ?? ""} onChange={(e) => d({ [k]: Number(e.target.value) > 0 ? Number(e.target.value) : undefined })} /></label>;
+  // Italian land is entered in hectares and kept in square metres, like everywhere else.
+  const numberInput = (k: "minLiving" | "maxLiving" | "minLand" | "maxLand", label: string) => { const per = site === "italy" && k.endsWith("Land") ? 10000 : 1; return <label className="block text-sm text-muted">{label}<input className="field mt-1" type="number" inputMode={per > 1 ? "decimal" : "numeric"} min={0} step={per > 1 ? 0.1 : 1} value={draft[k] ? draft[k] / per : ""} onChange={(e) => d({ [k]: Number(e.target.value) > 0 ? Math.round(Number(e.target.value) * per) : undefined })} /></label>; };
   const group = (title: string, body: React.ReactNode) => <fieldset className="border-b border-line py-5 first:pt-0 last:border-0"><legend className="mb-3 float-left w-full text-base font-bold">{title}</legend><div className="clear-both">{body}</div></fieldset>;
   const checks = (opts: Opt[], on: (s: string) => boolean, change: (s: string) => void) => <div className="flex flex-wrap gap-2">{opts.map((o) => <label key={o.slug} className={pill}><input type="checkbox" className="sr-only" checked={on(o.slug)} onChange={() => change(o.slug)} />{o.name}</label>)}</div>;
   const steps = (k: "beds" | "baths") => <div className="flex flex-wrap gap-2">{[0, 1, 2, 3, 4, 5].map((n) => <label key={n} className={cn(pill, "min-w-12 justify-center px-3")}><input type="radio" name={k} className="sr-only" checked={(draft[k] ?? 0) === n} onChange={() => d({ [k]: n || undefined })} />{n ? `${n}+` : t.any}</label>)}</div>;
@@ -53,14 +54,14 @@ export function FilterBar({ lang, filters, total, chips, regions, areas, lifesty
           <select aria-label={t.where} className={sel} value={filters.area.length === 1 ? filters.area[0] : filters.area.length ? "*" : filters.region ? `all-${filters.region}` : ""} onChange={(e) => { const x = e.target.value; if (x !== "*") quick(x.startsWith("all-") ? { region: x.slice(4), area: [] } : { region: undefined, area: x ? [x] : [] }); }}>
             <option value="">{regions.length > 1 ? t.everywhere : t.allAreas}</option>{filters.area.length > 1 && <option value="*">{filters.area.length} areas</option>}{regions.map((r) => <optgroup key={r.slug} label={r.name}><option value={`all-${r.slug}`}>{t.allOf(r.name)}</option>{areas.filter((a) => a.region === r.slug).map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</optgroup>)}</select>
           <select aria-label={t.type} className={sel} value={filters.type.length === 1 ? filters.type[0] : filters.type.length ? "*" : ""} onChange={(e) => e.target.value !== "*" && quick({ type: e.target.value ? [e.target.value] : [] })}>
-            <option value="">{t.allTypes}</option>{filters.type.length > 1 && <option value="*">{filters.type.length} types</option>}{Object.entries(TYPES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            <option value="">{t.allTypes}</option>{filters.type.length > 1 && <option value="*">{filters.type.length} types</option>}{Object.entries(types).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
           {priceSelect(filters.maxPrice, (n) => quick({ maxPrice: n }), t.noMax, t.maxPrice)}
           <select aria-label={t.beds} className={sel} value={filters.beds ?? ""} onChange={(e) => quick({ beds: Number(e.target.value) || undefined })}><option value="">{t.beds}: {t.any.toLowerCase()}</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+ {t.beds.toLowerCase()}</option>)}</select>
         </div>
         <Button variant="outline" size="sm" className="max-lg:flex-1" onClick={show}><SlidersHorizontal size={18} strokeWidth={1.75} aria-hidden /><span className="lg:hidden">{t.filters}</span><span className="max-lg:hidden">{t.more}</span>{chips.length > 0 && <span className="grid size-6 place-items-center rounded-full bg-primary text-xs text-white">{chips.length}<span className="sr-only"> active</span></span>}</Button>
-        <div className="flex rounded-brand border border-[#8fa1a9] p-0.5" role="group" aria-label="View">
+        <div className="flex rounded-button border border-control p-0.5" role="group" aria-label="View">
           {([["grid", t.grid, LayoutGrid], ["map", t.map, MapIcon]] as const).map(([v, label, Icon]) => (
-            <button key={v} type="button" aria-pressed={filters.view === v} onClick={() => filters.view !== v && go({ ...filters, view: v, page: 1 })} className={cn("flex min-h-10 items-center gap-1.5 rounded-lg px-3 text-[15px] font-semibold transition-colors", filters.view === v ? "bg-primary text-white" : "hover:bg-pale")}><Icon size={17} strokeWidth={1.75} aria-hidden />{label}</button>
+            <button key={v} type="button" aria-pressed={filters.view === v} onClick={() => filters.view !== v && go({ ...filters, view: v, page: 1 })} className={cn("flex min-h-10 items-center gap-1.5 rounded-segment px-3 text-[15px] font-semibold transition-colors", filters.view === v ? "bg-primary text-white" : "hover:bg-pale")}><Icon size={17} strokeWidth={1.75} aria-hidden />{label}</button>
           ))}
         </div>
       </div>
@@ -70,11 +71,11 @@ export function FilterBar({ lang, filters, total, chips, regions, areas, lifesty
         {regions.length > 1 && group(t.region, <select aria-label={t.region} className="field" value={draft.region ?? ""} onChange={(e) => d({ region: e.target.value || undefined, area: [] })}><option value="">{t.any}</option>{regions.map((r) => <option key={r.slug} value={r.slug}>{r.name}</option>)}</select>)}
         {group(t.area, <div className="grid gap-4">{regions.filter((r) => !draft.region || r.slug === draft.region).map((r) => <div key={r.slug}>{!draft.region && regions.length > 1 && <p className="mb-2 text-sm text-muted">{r.name}</p>}{checks(areas.filter((a) => a.region === r.slug), (s) => draft.area.includes(s), (s) => d({ area: toggle(draft.area, s) }))}</div>)}</div>)}
         {group(t.price, <div className="grid grid-cols-2 gap-3">{priceSelect(draft.minPrice, (n) => d({ minPrice: n }), "No minimum", "Minimum price")}{priceSelect(draft.maxPrice, (n) => d({ maxPrice: n }), t.noMax, t.maxPrice)}</div>)}
-        {group(t.type, checks(Object.entries(TYPES).map(([slug, name]) => ({ slug, name })), (s) => draft.type.includes(s), (s) => d({ type: toggle(draft.type, s) })))}
+        {group(t.type, checks(Object.entries(types).map(([slug, name]) => ({ slug, name })), (s) => draft.type.includes(s), (s) => d({ type: toggle(draft.type, s) })))}
         {group(t.beds, steps("beds"))}{group(t.baths, steps("baths"))}
         {group(t.living, <div className="grid grid-cols-2 gap-3">{numberInput("minLiving", t.from)}{numberInput("maxLiving", t.to)}</div>)}
         {group(t.land, <div className="grid grid-cols-2 gap-3">{numberInput("minLand", t.from)}{numberInput("maxLand", t.to)}</div>)}
-        {group(t.condition, checks(Object.entries(CONDITIONS).map(([slug, name]) => ({ slug, name })), (s) => draft.condition.includes(s), (s) => d({ condition: toggle(draft.condition, s) })))}
+        {group(t.condition, checks(Object.entries(conditions).map(([slug, name]) => ({ slug, name })), (s) => draft.condition.includes(s), (s) => d({ condition: toggle(draft.condition, s) })))}
         {group(t.features, checks(Object.entries(FEATURE_KEYS).map(([k, slug]) => ({ slug: k, name: features.find((f) => f.slug === slug)?.name ?? slug })), (k) => !!draft[k as keyof typeof FEATURE_KEYS], (k) => d({ [k]: draft[k as keyof typeof FEATURE_KEYS] ? undefined : true })))}
         {lifestyles.length > 0 && group(t.lifestyle, <select aria-label={t.lifestyle} className="field" value={draft.lifestyle ?? ""} onChange={(e) => d({ lifestyle: e.target.value || undefined })}><option value="">{t.any}</option>{lifestyles.map((l) => <option key={l.slug} value={l.slug}>{l.name}</option>)}</select>)}
       </Sheet>

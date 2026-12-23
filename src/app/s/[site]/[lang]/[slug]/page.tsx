@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { AreaGrid } from "@/brands/spain/area-grid";
-import { spain } from "@/brands/spain/guard";
+import { anySite } from "@/brands";
 import { Island } from "@/brands/spain/island";
 import { CARD_SIZES, GRID, PropertyCard } from "@/brands/spain/property-card";
 import { SearchBar } from "@/brands/spain/search-bar";
@@ -15,7 +15,7 @@ import type { Page, Region } from "@/lib/types";
 
 type P = Params<{ slug: string }>;
 async function load(params: P["params"]) {
-  const { slug } = await params, c = await spain(params);
+  const { slug } = await params, c = await anySite(params);
   if (LEGAL.includes(slug)) { const page = await getPage(c.site.id, slug); if (!page) notFound(); return { c, page }; }
   const region = (await getRegions(c.site.id)).find((r) => r.slug === slug);
   if (!region) notFound();
@@ -24,11 +24,14 @@ async function load(params: P["params"]) {
 export async function generateMetadata({ params }: P) {
   const { c, page, region } = await load(params);
   if (page) return meta(c, `/${page.slug}/`, { title: page.title, description: clip(plainText(page.content.main?.body ?? ""), 155), seo: page.seo });
+  if (c.site.id === "italy") return (await import("@/brands/italy/pages/region")).regionMeta(c, region!);
   return meta(c, `/${region!.slug}/`, { title: `Property for sale in ${region!.name}`, description: region!.content.lead, seo: region!.seo, image: region!.hero });
 }
 export default async function OneSegment({ params }: P) {
   const { c, page, region } = await load(params);
-  return page ? <Legal c={c} page={page} /> : <RegionPage c={c} r={region!} />;
+  if (page) return <Legal c={c} page={page} />;
+  if (c.site.id === "italy") { const { RegionPage: Italian } = await import("@/brands/italy/pages/region"); return <Italian c={c} r={region!} />; }
+  return <RegionPage c={c} r={region!} />;
 }
 function Legal({ c, page }: { c: Ctx; page: Page }) {
   return <div className="wrap pb-24 pt-6 md:pt-8"><Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: page.title, href: `${c.base}/${page.slug}/` }]} /><h1 className="t-page mt-8">{page.title}</h1><p className="mt-3 text-muted">{c.t.guides.updated} {date(page.updated_at)}</p><Prose html={page.content.main?.body ?? ""} className="mt-10" /></div>;

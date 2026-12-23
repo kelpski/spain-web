@@ -15,7 +15,7 @@ export const context = cache(async (site: string, lang: string) => {
   const s = await getSite(site);
   if (!s || !s.published_locales.includes(lang) || !hasDictionary(lang)) notFound();
   const slugs = await getPublishedPageSlugs(site);
-  return { site: s, lang, base: `/${lang}`, t: dict(lang), privacyHref: slugs.some((p) => p.slug === "privacy") ? `/${lang}/privacy/` : null, legal: LEGAL.filter((l) => slugs.some((p) => p.slug === l)) };
+  return { site: s, lang, base: `/${lang}`, t: dict(lang, site), privacyHref: slugs.some((p) => p.slug === "privacy") ? `/${lang}/privacy/` : null, legal: LEGAL.filter((l) => slugs.some((p) => p.slug === l)) };
 });
 export type Ctx = Awaited<ReturnType<typeof context>>;
 

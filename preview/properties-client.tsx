@@ -2,9 +2,9 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { RememberSearch } from "@/brands/spain/back-link";
-import { FilterBar, RemoveIcon, SortSelect } from "@/brands/spain/filters";
-import { MapResults } from "@/brands/spain/map-results";
+import { RememberSearch } from "@/components/shared/back-link";
+import { FilterBar, RemoveIcon, SortSelect } from "@/components/shared/filters";
+import { MapResults } from "@/components/shared/map-results";
 import { CARD_SIZES, GRID, PropertyCard } from "@/brands/spain/property-card";
 import { dict } from "@/lib/i18n";
 import { activeChips, parseFilters, toQuery, type Names } from "@/lib/search";
@@ -26,6 +26,6 @@ export function PreviewSearch({ lang, homes, regions, areas, lifestyles, feature
       {chips.map((x) => <Link key={x.key} {...go(toQuery(x.without))} className="inline-flex min-h-10 items-center gap-1.5 rounded-brand bg-pale pl-3 pr-2 text-[15px] font-medium hover:bg-line"><span className="sr-only">Remove filter: </span>{x.label}<RemoveIcon size={16} aria-hidden /></Link>)}
       {chips.length > 0 && <Link {...go(toQuery({ view: f.view, sort: f.sort }))} className="link inline-flex min-h-10 items-center px-2 text-[15px]">{t.clear}</Link>}</div>{items.length > 1 && <SortSelect lang={lang} filters={f} />}</div>
     {!items.length ? <section className="wrap pb-20"><div className="rounded-brand bg-pale p-6 md:p-12"><h2 className="t-section max-w-[22ch]">{t.empty}</h2><p className="t-body mt-4 text-muted">{t.emptyHelp}</p></div></section>
-      : map ? <MapResults lang={lang} items={items.flatMap((p) => { const a = areas.find((x) => x.id === p.area_id), lat = Number(p.approx_lat ?? a?.lat), lng = Number(p.approx_lng ?? a?.lng); return lat && lng ? [{ ...p, place: a?.name ?? "", lat, lng }] : []; })} />
+      : map ? <MapResults lang={lang} items={items.flatMap((p) => { const a = areas.find((x) => x.id === p.area_id), lat = Number(p.approx_lat ?? a?.lat), lng = Number(p.approx_lng ?? a?.lng); return lat && lng ? [{ ...p, place: a?.name ?? "", lat, lng, card: <PropertyCard p={p} place={a?.name ?? ""} lang={lang} sizes="(min-width: 1024px) 400px, 100vw" as="h2" /> }] : []; })} />
       : <section className="wrap pb-24 pt-2"><div className={GRID}>{items.map((p, i) => <PropertyCard key={p.id} p={p} lang={lang} place={place(p.area_id)} sizes={CARD_SIZES} priority={i < 1} as="h2" />)}</div></section>}</>;
 }

@@ -8,10 +8,12 @@ import { getFaqs, getPage } from "@/lib/data";
 import { notFound } from "next/navigation";
 
 export async function generateMetadata({ params }: Params) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/how-it-works")).generateMetadata({ params });
   const c = await spain(params), p = await getPage(c.site.id, "how-it-works");
   return meta(c, "/how-it-works/", { title: "How buying through us works", description: p?.content.main?.intro, seo: p?.seo, index: !!p });
 }
 export default async function How({ params }: Params) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/how-it-works")).default({ params });
   const c = await spain(params), [p, faqs] = await Promise.all([getPage(c.site.id, "how-it-works"), getFaqs(c.site.id, "how-it-works")]);
   if (!p) notFound();
   const { main, journey, roles } = p.content;

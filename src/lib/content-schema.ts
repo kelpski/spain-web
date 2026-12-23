@@ -1,3 +1,4 @@
+import { ITALY_AREA_FIELDS, ITALY_DEFAULTS, ITALY_HOME, ITALY_REGION_FIELDS } from "./content-schema-italy";
 import type { Json } from "./types";
 
 /** Describes every editable page once. The admin builds its form from this, and the website falls back to these defaults. */
@@ -71,8 +72,12 @@ export const DEFAULTS: Record<string, Json> = {
   blog: { main: { headline: "Your guide to buying in Spain", intro: "Plain answers to the questions international buyers ask first." } },
   areas: { main: { headline: "Where to live in Spain", intro: "Every city district and stretch of coast has its own pace. Start with the place, then look for the home." } },
 };
-export function withDefaults(slug: string, content: Json | null | undefined): Json {
-  const base = DEFAULTS[slug] ?? {};
+/** Each website has its own homepage and place fields; the other pages have the same shape everywhere. */
+const ITALY_SCHEMAS = { ...PAGE_SCHEMAS, home: ITALY_HOME };
+export const schemasFor = (site: string): typeof PAGE_SCHEMAS => (site === "italy" ? ITALY_SCHEMAS : PAGE_SCHEMAS);
+export const placeFields = (site: string, kind: "region" | "area") => (site === "italy" ? { region: ITALY_REGION_FIELDS, area: ITALY_AREA_FIELDS } : { region: REGION_FIELDS, area: AREA_FIELDS })[kind];
+export function withDefaults(slug: string, content: Json | null | undefined, site = "spain"): Json {
+  const base = (site === "italy" ? ITALY_DEFAULTS : DEFAULTS)[slug] ?? {};
   const out: Json = { ...base, ...(content ?? {}) };
   for (const k of Object.keys(base)) out[k] = { ...base[k], ...(content?.[k] ?? {}) };
   return out;

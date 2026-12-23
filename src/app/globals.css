@@ -1,11 +1,10 @@
 @import "tailwindcss";
+@import "../brands/italy/italy.css";
 
 /* Brand tokens. Each website sets its own values on <html data-site>; components only ever use the names. */
 :root, [data-site="spain"] {
   --c-primary: #0f4c5c; --c-primary-dark: #0a3a47; --c-accent: #f2b84b; --c-bg: #ffffff; --c-pale: #e4f0f3; --c-sand: #f4ede1; --c-ink: #1c2b33; --c-muted: #526670; --c-line: #d9e3e6; --c-danger: #a32a1c;
-}
-[data-site="italy"] {
-  --c-primary: #3d4a2e; --c-primary-dark: #2e3823; --c-accent: #c9a26a; --c-bg: #ffffff; --c-pale: #eef0e8; --c-sand: #f3efe7; --c-ink: #23271d; --c-muted: #5c6353; --c-line: #dfe2d8; --c-danger: #a32a1c;
+  --c-action: var(--c-primary); --c-action-dark: var(--c-primary-dark); --c-control: #8fa1a9; --c-shade: #0c1f26; --r-brand: 10px; --r-button: 10px; --r-segment: 8px; --f-sans: var(--font-manrope);
 }
 [data-site="admin"] {
   --c-primary: #0f4c5c; --c-primary-dark: #0a3a47; --c-accent: #f2b84b; --c-bg: #ffffff; --c-pale: #e4f0f3; --c-sand: #f6f8f9; --c-ink: #1c2b33; --c-muted: #526670; --c-line: #dde4e7; --c-danger: #a32a1c;
@@ -14,8 +13,9 @@
 @theme inline {
   --color-primary: var(--c-primary); --color-primary-dark: var(--c-primary-dark); --color-accent: var(--c-accent); --color-bg: var(--c-bg); --color-pale: var(--c-pale); --color-sand: var(--c-sand);
   --color-night: #072c37; --color-ink: var(--c-ink); --color-muted: var(--c-muted); --color-line: var(--c-line); --color-danger: var(--c-danger);
-  --font-sans: var(--font-manrope), system-ui, sans-serif;
-  --radius-brand: 10px;
+  --color-action: var(--c-action); --color-action-dark: var(--c-action-dark); --color-control: var(--c-control); --color-shade: var(--c-shade);
+  --font-sans: var(--f-sans), system-ui, sans-serif;
+  --radius-brand: var(--r-brand); --radius-button: var(--r-button); --radius-segment: var(--r-segment);
 }
 
 @layer base {
@@ -40,7 +40,7 @@
   .t-label { font-size: .875rem; letter-spacing: .08em; font-weight: 600; }
   .link { color: var(--c-primary); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-decoration-thickness .15s; }
   .link:hover { text-decoration-thickness: 2px; }
-  .field { width: 100%; min-height: 3rem; border: 1px solid #8fa1a9; border-radius: var(--radius-brand); background: #fff; padding: .625rem .875rem; font-size: 1rem; color: var(--c-ink); transition: border-color .15s, box-shadow .15s; }
+  .field { width: 100%; min-height: 3rem; border: 1px solid var(--c-control); border-radius: var(--radius-brand); background: #fff; padding: .625rem .875rem; font-size: 1rem; color: var(--c-ink); transition: border-color .15s, box-shadow .15s; }
   .field:hover { border-color: var(--c-muted); }
   .field:focus-visible { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-primary) 22%, transparent); }
   .field[aria-invalid="true"] { border-color: var(--c-danger); }
@@ -74,7 +74,7 @@
 @keyframes atlas-pulse { to { box-shadow: 0 0 0 22px rgb(242 184 75 / 0); } }
 .atlas-wave { animation: fade .45s ease-out both; }
 .atlas-more { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s ease-out, visibility .35s; } .atlas-more[data-open="true"] { grid-template-rows: 1fr; visibility: visible; }
-.range { appearance: none; width: 100%; height: 2.75rem; background: transparent; cursor: pointer; --track: linear-gradient(to right, var(--c-primary) var(--at), #8fa1a9 var(--at)); }
+.range { appearance: none; width: 100%; height: 2.75rem; background: transparent; cursor: pointer; --track: linear-gradient(to right, var(--c-primary) var(--at), var(--c-control) var(--at)); }
 .range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); } .range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
 .range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--c-accent); border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--c-primary); } .range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--c-accent); border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--c-primary); }
 

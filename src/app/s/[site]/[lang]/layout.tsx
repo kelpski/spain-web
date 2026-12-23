@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@/app/globals.css";
+import { ItalyLayout } from "@/brands/italy/layout";
 import { Footer } from "@/brands/spain/footer";
 import { Header } from "@/brands/spain/header";
 import { Consent } from "@/components/shared/consent";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function SiteLayout({ params, children }: Params & { children: React.ReactNode }) {
   const { site, lang } = await params;
   const c = await context(site, lang);
-  if (c.site.id !== "spain") return <html lang={lang} data-scroll-behavior="smooth" data-site={site} className={manrope.variable}><body>{children}</body></html>;
+  if (c.site.id === "italy") return <ItalyLayout c={c}>{children}</ItalyLayout>;
   const [regions, areas, guides, preview] = await Promise.all([getRegions(site), getPublicAreas(site), getGuides(site), isPreview()]);
   const live = regions.filter((r) => r.status === "published");
   const { settings } = c.site;

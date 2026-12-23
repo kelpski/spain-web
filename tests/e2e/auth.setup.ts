@@ -18,8 +18,8 @@ setup("owner signs in with two steps", async ({ page }) => {
   await code.fill(new TOTP({ secret: readFileSync(KEY, "utf8") }).generate()); await page.getByRole("button", { name: /Verify|Turn on/ }).click();
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible(); await page.context().storageState({ path: ".auth/owner.json" });
 });
-setup("editor signs in", async ({ page }) => {
+for (const who of ["editor", "editor-italy"]) setup(`${who} signs in`, async ({ page }) => {
   mkdirSync(".auth", { recursive: true }); await page.goto("/admin/");
-  await page.getByLabel("Email").fill("editor@example.test"); await page.getByLabel("Password").fill("local-test-password-1"); await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible(); await page.context().storageState({ path: ".auth/editor.json" });
+  await page.getByLabel("Email").fill(`${who}@example.test`); await page.getByLabel("Password").fill("local-test-password-1"); await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible(); await page.context().storageState({ path: `.auth/${who}.json` });
 });

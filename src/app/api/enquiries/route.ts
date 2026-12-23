@@ -1,10 +1,10 @@
 import { createHmac } from "node:crypto";
-import { after, NextResponse } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { sendDueEmails } from "@/lib/email";
-import { envelope, forms, sourceOf } from "@/lib/enquiry";
+import { envelope, formsFor, sourceOf } from "@/lib/enquiry";
 import { IS_PRODUCTION } from "@/lib/env";
 import { secrets } from "@/lib/env.server";
-import { routingTable, siteForHost } from "@/lib/site-host";
+import { routingTable, siteForRequest } from "@/lib/site-host";
 import { serviceClient } from "@/lib/supabase/service";
 
 const no = (status: number, error: string, extra: object = {}) => NextResponse.json({ error, ...extra }, { status });
@@ -18,10 +18,10 @@ async function human(token: string | undefined, ip: string) {
   } catch { return false; }
 }
 
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
   const origin = req.headers.get("origin"), host = req.headers.get("host") ?? "";
   if (origin && new URL(origin).host !== host) return no(403, "This request came from another website.");
-  const site = siteForHost(host, (await routingTable()).domains);
+  const site = siteForRequest(host, (await routingTable()).domains, (n) => req.cookies.get(n)?.value);
   if (!site) return no(404, "Unknown website.");
   const raw = await req.text();
   if (raw.length > 30_000) return no(413, "That message is too long.");
@@ -32,7 +32,7 @@ export async function POST(req: Request) {
   const input = env.data;
   if (input.website) return NextResponse.json({ ok: true }); // a bot filled the hidden field: accept quietly, save nothing
   if (input.type === "property" && !input.property_id) return no(400, "This form is missing its property. Reload the page and try again.");
-  const parsed = forms[input.type].safeParse(input.fields);
+  const parsed = formsFor(site)[input.type].safeParse(input.fields);
   if (!parsed.success) {
     const fields: Record<string, string> = {};
     for (const i of parsed.error.issues) fields[String(i.path[0])] ??= i.message;

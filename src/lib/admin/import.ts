@@ -2,7 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { slugify } from "../format";
 import { cleanHtml } from "../sanitize";
-import { COLUMNS, readRow, type Refs } from "./import-map";
+import { columnsFor, readRow, type Refs } from "./import-map";
 import { PRIVATE_KEYS } from "./property-input";
 import { fail, type Result } from "./result";
 import { requireStaff } from "./session";
@@ -13,12 +13,12 @@ export type Checked = { row: number; title: string; summary: string; errors: str
 const MAX = 500;
 async function check(site: string, rows: Record<string, string>[], mapping: Record<string, string>) {
   const s = await requireStaff(); if (!s.sites.some((x) => x.id === site)) throw new Error("Not allowed");
-  const [regions, areas, agencies, features, existing, refs] = await Promise.all([s.db.from("regions").select("id,name").eq("site_id", site), s.db.from("areas").select("id,name,region_id").eq("site_id", site), s.db.rpc("agency_options"), s.db.from("features").select("slug,name"),
+  const [regions, areas, agencies, features, existing, refs] = await Promise.all([s.db.from("regions").select("id,name").eq("site_id", site), s.db.from("areas").select("id,name,region_id").eq("site_id", site), s.db.rpc("agency_options"), s.db.from("features").select("slug,name").contains("site_ids", [site]),
     allRows<{ id: string; reference: string; title: string; area_id: string | null }>((a, b) => s.db.from("properties").select("id,reference,title,area_id").eq("site_id", site).is("deleted_at", null).order("id").range(a, b)), allRows<{ property_id: string; agency_reference: string }>((a, b) => s.db.from("property_private").select("property_id,agency_reference").eq("site_id", site).not("agency_reference", "is", null).order("property_id").range(a, b))]);
   const known: Refs = { regions: regions.data ?? [], areas: areas.data ?? [], agencies: ((agencies.data ?? []) as Json[]).filter((a) => a.site_id === site) as Refs["agencies"], features: features.data ?? [] };
   const byRef = new Map(refs.map((r) => [String(r.agency_reference).toLowerCase(), r.property_id])), live = existing, key = (t: string, a: string | null) => `${slugify(t)}|${a ?? ""}`, byTitle = new Map(live.map((p) => [key(p.title, p.area_id), p.reference])), seen = new Map<string, number>();
   const out = rows.slice(0, MAX).map((r, i) => {
-    const raw = Object.fromEntries(COLUMNS.map((c) => [c.key, mapping[c.key] ? String(r[mapping[c.key]] ?? "") : ""])), x = readRow(raw, known), v = x.value; let duplicate: string | null = null;
+    const raw = Object.fromEntries(columnsFor(site).map((c) => [c.key, mapping[c.key] ? String(r[mapping[c.key]] ?? "") : ""])), x = readRow(raw, known, site), v = x.value; let duplicate: string | null = null;
     if (v) {
       const ref = v.agency_reference?.toLowerCase(), pid = ref && byRef.get(ref), k = key(v.title, v.area_id), k2 = ref ? `ref:${ref}` : k;
       if (pid) duplicate = `Agency reference already used by ${live.find((p) => p.id === pid)?.reference ?? "another property"}`; else if (byTitle.has(k)) duplicate = `Same title and area as ${byTitle.get(k)}`; else if (seen.has(k2)) duplicate = `Same as row ${seen.get(k2)} in this file`;

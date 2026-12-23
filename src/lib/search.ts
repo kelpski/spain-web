@@ -1,4 +1,5 @@
-import { CONDITIONS, SORTS, TYPES } from "./options";
+import { hectares } from "./format";
+import { SORTS, vocabulary } from "./options";
 
 export const FEATURE_KEYS = { pool: "pool", seaView: "sea-view", terrace: "terrace", parking: "parking", lift: "lift" } as const;
 type FeatureKey = keyof typeof FEATURE_KEYS;
@@ -12,9 +13,10 @@ const slugs = (v: string | undefined, allowed?: object) =>
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v.join(",") : v);
 
 /** URL → filters. Anything malformed is ignored, never guessed. */
-export function parseFilters(q: Query): Filters {
+export function parseFilters(q: Query, site = "spain"): Filters {
+  const { types, conditions } = vocabulary(site);
   const f: Filters = {
-    region: slugs(one(q.region))[0], area: slugs(one(q.area)), type: slugs(one(q.type), TYPES), condition: slugs(one(q.condition), CONDITIONS),
+    region: slugs(one(q.region))[0], area: slugs(one(q.area)), type: slugs(one(q.type), types), condition: slugs(one(q.condition), conditions),
     lifestyle: slugs(one(q.lifestyle))[0], sort: "newest", page: 1, view: one(q.view) === "map" ? "map" : "grid",
   };
   for (const k of NUMBERS) {
@@ -49,22 +51,23 @@ export type Chip = { key: string; label: string; without: Filters };
 export type Names = { regions: Record<string, string>; areas: Record<string, string>; lifestyles: Record<string, string>; features: Record<string, string> };
 
 /** One removable chip per active filter. */
-export function activeChips(f: Filters, names: Names): Chip[] {
+export function activeChips(f: Filters, names: Names, site = "spain"): Chip[] {
+  const { types, conditions } = vocabulary(site), land = (n: number) => (site === "italy" ? hectares(n) : `${n} m²`);
   const euro = (n: number) => "€" + n.toLocaleString("en-IE");
   const out: Chip[] = [];
   const add = (key: string, label: string, patch: Partial<Filters>) => out.push({ key, label, without: { ...f, page: 1, ...patch } });
   if (f.region) add("region", names.regions[f.region] ?? f.region, { region: undefined });
   for (const a of f.area) add(`area-${a}`, names.areas[a] ?? a, { area: f.area.filter((x) => x !== a) });
-  for (const t of f.type) add(`type-${t}`, TYPES[t as keyof typeof TYPES], { type: f.type.filter((x) => x !== t) });
+  for (const t of f.type) add(`type-${t}`, types[t], { type: f.type.filter((x) => x !== t) });
   if (f.minPrice) add("minPrice", `From ${euro(f.minPrice)}`, { minPrice: undefined });
   if (f.maxPrice) add("maxPrice", `Up to ${euro(f.maxPrice)}`, { maxPrice: undefined });
   if (f.beds) add("beds", `${f.beds}+ bedrooms`, { beds: undefined });
   if (f.baths) add("baths", `${f.baths}+ bathrooms`, { baths: undefined });
   if (f.minLiving) add("minLiving", `Living area from ${f.minLiving} m²`, { minLiving: undefined });
   if (f.maxLiving) add("maxLiving", `Living area to ${f.maxLiving} m²`, { maxLiving: undefined });
-  if (f.minLand) add("minLand", `Land from ${f.minLand} m²`, { minLand: undefined });
-  if (f.maxLand) add("maxLand", `Land to ${f.maxLand} m²`, { maxLand: undefined });
-  for (const c of f.condition) add(`condition-${c}`, CONDITIONS[c as keyof typeof CONDITIONS], { condition: f.condition.filter((x) => x !== c) });
+  if (f.minLand) add("minLand", `Land from ${land(f.minLand)}`, { minLand: undefined });
+  if (f.maxLand) add("maxLand", `Land to ${land(f.maxLand)}`, { maxLand: undefined });
+  for (const c of f.condition) add(`condition-${c}`, conditions[c], { condition: f.condition.filter((x) => x !== c) });
   for (const k of Object.keys(FEATURE_KEYS) as FeatureKey[]) if (f[k]) add(k, names.features[FEATURE_KEYS[k]] ?? k, { [k]: undefined });
   if (f.lifestyle) add("lifestyle", names.lifestyles[f.lifestyle] ?? f.lifestyle, { lifestyle: undefined });
   return out;

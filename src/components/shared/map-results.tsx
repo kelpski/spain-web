@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { List, Map as MapIcon, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Photo } from "@/components/shared/photo";
@@ -10,13 +10,13 @@ import { cn } from "@/lib/cn";
 import { MAP_STYLE_URL } from "@/lib/env";
 import { area as m2, money } from "@/lib/format";
 import type { Property } from "@/lib/types";
-import { PropertyCard } from "./property-card";
 
 const MapView = dynamic(() => import("@/components/shared/map-view"), { ssr: false, loading: () => <div className="grid size-full place-items-center bg-pale text-muted">Loading the map…</div> });
-type Item = Property & { place: string; lat: number; lng: number };
+/** The card is drawn by the brand, so each website keeps its own look. */
+type Item = Property & { place: string; lat: number; lng: number; card: ReactNode };
 const short = (p: Property) => (p.price ? (p.price >= 1e6 ? `€${(p.price / 1e6).toFixed(p.price % 1e6 ? (p.price % 1e5 ? 2 : 1) : 0)}M` : money(p.price, p.currency)) : "On request");
 
-export function MapResults({ items, lang }: { items: Item[]; lang: string }) {
+export function MapResults({ items, lang, site = "spain" }: { items: Item[]; lang: string; site?: string }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const [hover, setHover] = useState<string | null>(null);
   const [list, setList] = useState(false);
@@ -27,10 +27,10 @@ export function MapResults({ items, lang }: { items: Item[]; lang: string }) {
   return (
     <div className="relative lg:grid lg:h-[max(34rem,calc(100dvh-21rem))] lg:grid-cols-[minmax(22rem,28rem)_1fr]">
       <ul className={cn("space-y-8 px-5 py-6 lg:block lg:overflow-y-auto lg:border-r lg:border-line", !list && "max-lg:hidden")} aria-label="Homes on the map">
-        {items.map((p) => <li key={p.id} ref={(el) => { refs.current[p.id] = el; }} onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(p.id)} className={cn("rounded-brand", chosen.includes(p.id) && "outline-3 outline-offset-8 outline-pale")}><PropertyCard p={p} place={p.place} lang={lang} sizes="(min-width: 1024px) 400px, 100vw" as="h2" /></li>)}
+        {items.map((p) => <li key={p.id} ref={(el) => { refs.current[p.id] = el; }} onMouseEnter={() => setHover(p.id)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(p.id)} className={cn("rounded-brand", chosen.includes(p.id) && "outline-3 outline-offset-8 outline-pale")}>{p.card}</li>)}
       </ul>
       <div className={cn("relative h-[max(26rem,calc(100dvh-20rem))] lg:h-auto", list && "max-lg:hidden")}>
-        <MapView pins={items.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, label: short(p) }))} active={hover ?? chosen[0]} onSelect={select} tiles={!!consent?.embeds} className="absolute inset-0" />
+        <MapView site={site} pins={items.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, label: short(p) }))} active={hover ?? chosen[0]} onSelect={select} tiles={!!consent?.embeds} className="absolute inset-0" />
         {MAP_STYLE_URL && consent !== undefined && !consent?.embeds && <button type="button" className="absolute left-3 top-3 rounded-brand border border-line bg-white px-3 py-2 text-left text-sm" onClick={() => saveConsent(!!consent?.analytics, true)}><strong className="text-primary">Show streets and towns</strong><br />Loads map images from another company</button>}
         {preview.length > 0 && (
           <div className="fade-in absolute inset-x-3 bottom-4 z-10 max-h-[60%] overflow-y-auto rounded-brand border border-line bg-white p-2 pl-3 shadow-[0_4px_24px_rgb(28_43_51/.12)] sm:right-auto sm:w-96">

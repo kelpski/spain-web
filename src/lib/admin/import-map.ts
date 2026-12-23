@@ -1,6 +1,6 @@
-import { CONDITIONS, TYPES } from "../options";
+import { HEATING, LISTED, ROADS, vocabulary, WATER } from "../options";
 import { slugify } from "../format";
-import { propertyInput, issuesOf } from "./property-input";
+import { propertyInputFor, issuesOf } from "./property-input";
 
 /** Every column the import understands: key, what it is called, and other names agencies use for it. */
 export const COLUMNS: { key: string; label: string; also?: string[] }[] = [
@@ -14,10 +14,20 @@ export const COLUMNS: { key: string; label: string; also?: string[] }[] = [
   { key: "features", label: "Features", also: ["amenities"] }, { key: "agency", label: "Agency", also: ["agent"] }, { key: "agency_reference", label: "Agency reference", also: ["ref", "reference", "referencia", "id"] },
   { key: "exact_address", label: "Exact address", also: ["address", "direccion"] }, { key: "exact_lat", label: "Exact latitude", also: ["latitude", "lat"] }, { key: "exact_lng", label: "Exact longitude", also: ["longitude", "lng", "lon"] }, { key: "internal_notes", label: "Internal notes", also: ["notes"] },
 ];
+/** Italy: more names agencies use, yearly fees, and the details only an Italian home has. */
+const ALSO_ITALY: Record<string, string[]> = { title: ["titolo"], type: ["tipologia"], region: ["regione"], area: ["zona", "comune"], price: ["prezzo"], description: ["descrizione"], bedrooms: ["camere", "camere da letto"], bathrooms: ["bagni"], living_area: ["superficie", "mq"], terrace_area: ["terrazza", "terrazzo"], land_area: ["terreno"], floor: ["piano"], year_built: ["anno"], condition: ["stato"], energy_rating: ["classe energetica"], community_fees: ["spese condominiali", "condominium fees"], property_tax: ["imu"], agency: ["agenzia"], agency_reference: ["riferimento", "rif"], exact_address: ["indirizzo"], internal_notes: ["note"] };
+const LABEL_ITALY: Record<string, string> = { community_fees: "Condominium fees per year", property_tax: "Property tax (IMU) per year" };
+const ONLY_ITALY: { key: string; label: string; also?: string[] }[] = [
+  { key: "olive_grove_area", label: "Olive grove m2", also: ["olive grove", "oliveto"] }, { key: "olive_trees", label: "Olive trees", also: ["olivi", "ulivi"] }, { key: "vineyard_area", label: "Vineyard m2", also: ["vineyard", "vigneto"] }, { key: "woodland_area", label: "Woodland m2", also: ["woodland", "bosco"] },
+  { key: "outbuildings", label: "Outbuildings", also: ["annessi", "annexes"] }, { key: "water_source", label: "Water", also: ["acqua"] }, { key: "heating", label: "Heating", also: ["riscaldamento"] }, { key: "access_road", label: "Access road", also: ["access", "strada"] }, { key: "unpaved_metres", label: "Unpaved road m", also: ["unpaved road"] },
+  { key: "listed_status", label: "Historic protection", also: ["listed", "vincolo"] }, { key: "energy_index", label: "Energy index kWh", also: ["ipe", "epgl"] },
+];
+const COLUMNS_ITALY = [...COLUMNS.map((c) => ({ ...c, label: LABEL_ITALY[c.key] ?? c.label, also: [...(c.key === "property_tax" ? ["property tax"] : c.key === "community_fees" ? ["community fees"] : (c.also ?? [])), ...(ALSO_ITALY[c.key] ?? [])] })), ...ONLY_ITALY];
+export const columnsFor = (site: string) => (site === "italy" ? COLUMNS_ITALY : COLUMNS);
 const norm = (s: string) => slugify(s).replace(/-/g, " ");
-export function guessMapping(headers: string[]): Record<string, string> {
+export function guessMapping(headers: string[], site = "spain"): Record<string, string> {
   const map: Record<string, string> = {}, used = new Set<string>();
-  for (const c of COLUMNS) { const names = [c.label, c.key, ...(c.also ?? [])].map(norm), hit = names.map((n) => headers.find((h) => !used.has(h) && norm(h) === n)).find(Boolean); if (hit) { map[c.key] = hit; used.add(hit); } }
+  for (const c of columnsFor(site)) { const names = [c.label, c.key, ...(c.also ?? [])].map(norm), hit = names.map((n) => headers.find((h) => !used.has(h) && norm(h) === n)).find(Boolean); if (hit) { map[c.key] = hit; used.add(hit); } }
   return map;
 }
 /** CSV with quotes, line breaks inside quotes, and comma, semicolon or tab between values. */
@@ -37,23 +47,27 @@ export function parseCsv(text: string): string[][] {
 }
 export type Refs = { regions: { id: string; name: string }[]; areas: { id: string; name: string; region_id: string }[]; agencies: { id: string; name: string }[]; features: { slug: string; name: string }[] };
 const TYPE_WORDS: Record<string, string> = { flat: "apartment", apartamento: "apartment", piso: "apartment", atico: "penthouse", chalet: "villa", house: "villa", finca: "country-house", "country house": "country-house", "country home": "country-house", "town house": "townhouse", adosado: "townhouse", "new build": "new-development", "new development": "new-development", plot: "land", terreno: "land" };
+const TYPE_WORDS_ITALY: Record<string, string> = { casale: "farmhouse", colonica: "farmhouse", rustico: "farmhouse", podere: "farmhouse", "country house": "farmhouse", farmhouse: "farmhouse", "casa di paese": "village-house", "casa indipendente": "village-house", "town house": "townhouse", palazzetto: "townhouse", appartamento: "apartment", flat: "apartment", attico: "penthouse", tenuta: "estate", estate: "estate", terreno: "land", plot: "land", "new build": "new-development" };
 const esc = (s: string) => s.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]!);
 /** One spreadsheet row → checked values, blocking errors and things worth a look. */
-export function readRow(raw: Record<string, string>, refs: Refs) {
-  const errors: string[] = [], warnings: string[] = [], g = (k: string) => (raw[k] ?? "").trim();
+export function readRow(raw: Record<string, string>, refs: Refs, site = "spain") {
+  const errors: string[] = [], warnings: string[] = [], g = (k: string) => (raw[k] ?? "").trim(), italy = site === "italy", { types, conditions, energy: classes } = vocabulary(site);
   const find = <T extends { name: string }>(l: T[], v: string) => l.find((x) => norm(x.name) === norm(v));
   const option = (o: Record<string, string>, v: string) => Object.keys(o).find((k) => norm(k) === norm(v) || norm(o[k]) === norm(v));
-  const type = g("type") ? (option(TYPES, g("type")) ?? TYPE_WORDS[norm(g("type"))]) : ""; if (type === undefined) warnings.push(`Type “${g("type")}” isn't known and stays empty`);
-  const cond = g("condition") ? option(CONDITIONS, g("condition")) : ""; if (cond === undefined) warnings.push(`Condition “${g("condition")}” isn't known and stays empty`);
+  const type = g("type") ? (option(types, g("type")) ?? (italy ? TYPE_WORDS_ITALY : TYPE_WORDS)[norm(g("type"))]) : ""; if (type === undefined) warnings.push(`Type “${g("type")}” isn't known and stays empty`);
+  const cond = g("condition") ? option(conditions, g("condition")) : ""; if (cond === undefined) warnings.push(`Condition “${g("condition")}” isn't known and stays empty`);
   const area = g("area") ? find(refs.areas, g("area")) : undefined; if (g("area") && !area) warnings.push(`Area “${g("area")}” isn't on this website`);
   const region = area ? refs.regions.find((r) => r.id === area.region_id) : g("region") ? find(refs.regions, g("region")) : undefined; if (g("region") && !region) warnings.push(`Region “${g("region")}” isn't on this website`);
   const agency = g("agency") ? find(refs.agencies, g("agency")) : undefined; if (g("agency") && !agency) warnings.push(`Agency “${g("agency")}” isn't in your list`);
   const features: string[] = []; for (const w of g("features").split(/[;,|]/).map((x) => x.trim()).filter(Boolean)) { const f = find(refs.features, w); if (f) features.push(f.slug); else warnings.push(`Feature “${w}” isn't in the list`); }
-  const por = /^(y|yes|true|1|si|sí|x)$/i.test(g("price_on_request")) || /request|consult/i.test(g("price")), energy = g("energy_rating").toUpperCase(), okEnergy = !energy || /^[A-G]$/.test(energy); if (!okEnergy) warnings.push(`Energy rating “${energy}” isn't A to G and stays empty`);
+  const por = /^(y|yes|true|1|si|sí|x)$/i.test(g("price_on_request")) || /request|consult/i.test(g("price")), energy = g("energy_rating").toUpperCase(), okEnergy = !energy || classes.includes(energy); if (!okEnergy) warnings.push(`Energy rating “${energy}” isn't ${italy ? "a known class" : "A to G"} and stays empty`);
+  const pickOne = (k: string, o: Record<string, string>) => { const v = g(k); if (!v) return ""; const x = option(o, v); if (!x) warnings.push(`${ONLY_ITALY.find((c) => c.key === k)!.label} “${v}” isn't known and stays empty`); return x ?? ""; };
+  const pickMany = (k: string, o: Record<string, string>) => g(k).split(/[;,|]/).map((x) => x.trim()).filter(Boolean).flatMap((v) => { const x = option(o, v); if (!x) warnings.push(`${ONLY_ITALY.find((c) => c.key === k)!.label} “${v}” isn't known`); return x ? [x] : []; });
+  const own = italy ? { ...Object.fromEntries(["olive_grove_area", "olive_trees", "vineyard_area", "woodland_area", "unpaved_metres", "energy_index"].map((k) => [k, g(k)])), outbuildings: g("outbuildings").split(";").map((x) => x.trim()).filter(Boolean).map((name) => ({ name })), water_source: pickMany("water_source", WATER), heating: pickMany("heating", HEATING), access_road: pickOne("access_road", ROADS), listed_status: pickOne("listed_status", LISTED) } : {};
   const html = /<(p|br|ul|h\d)\b/i.test(g("description")) ? g("description") : g("description").split(/\n\s*\n/).filter((x) => x.trim()).map((x) => `<p>${esc(x.trim()).replace(/\n/g, "<br>")}</p>`).join("");
   if (!g("title")) errors.push("Title is missing");
-  const v = propertyInput.safeParse({ title: g("title"), type: type ?? "", region_id: region?.id, area_id: area?.id, description: html, price: por ? "" : g("price"), price_on_request: por, condition: cond ?? "", energy_rating: okEnergy ? energy : "",
+  const v = propertyInputFor(site).safeParse({ ...own, title: g("title"), type: type ?? "", region_id: region?.id, area_id: area?.id, description: html, price: por ? "" : g("price"), price_on_request: por, condition: cond ?? "", energy_rating: okEnergy ? energy : "",
     ...Object.fromEntries(["bedrooms", "bathrooms", "living_area", "terrace_area", "land_area", "parking_spaces", "floor", "year_built", "community_fees", "property_tax", "other_costs", "agency_reference", "exact_address", "exact_lat", "exact_lng", "internal_notes"].map((k) => [k, g(k)])), agency_id: agency?.id, features: [...new Set(features)] });
-  if (!v.success) for (const [k, m] of Object.entries(issuesOf(v.error))) errors.push(`${COLUMNS.find((c) => c.key === k)?.label ?? k}: ${m.toLowerCase()} (“${raw[k] ?? ""}”)`);
+  if (!v.success) for (const [k, m] of Object.entries(issuesOf(v.error))) errors.push(`${columnsFor(site).find((c) => c.key === k)?.label ?? k}: ${m.toLowerCase()} (“${raw[k] ?? ""}”)`);
   return { value: v.success ? v.data : null, errors, warnings };
 }

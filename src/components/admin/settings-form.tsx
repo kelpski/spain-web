@@ -20,6 +20,6 @@ const GROUPS: { key: string; title: string; note?: string; fields: FieldDef[] }[
 ];
 function Group({ site, g, value }: { site: string; g: (typeof GROUPS)[number]; value: Json }) {
   const [v, setV] = useState(value), [dirty, setDirty] = useState(false), { run, busy } = useAct(); useLeaveGuard(dirty);
-  return <Card title={g.title}>{g.note && <p className="mb-4 text-muted">{g.note}</p>}<SchemaFields fields={g.fields} site={site} value={v} onChange={(x) => { setV(x); setDirty(true); }} /><Button className="mt-4" size="sm" disabled={!dirty || busy} onClick={() => run(() => saveSettings(site, g.key, v), () => setDirty(false))}>Save {g.title.toLowerCase()}</Button></Card>;
+  return <Card title={g.title}>{g.note && <p className="mb-4 text-muted">{g.note}</p>}<SchemaFields fields={site === "italy" ? g.fields.map((f) => (f.hint?.includes("+34") ? { ...f, hint: f.hint.replace("+34 600 000 000", "+39 055 000 0000") } : f)) : g.fields} site={site} value={v} onChange={(x) => { setV(x); setDirty(true); }} /><Button className="mt-4" size="sm" disabled={!dirty || busy} onClick={() => run(() => saveSettings(site, g.key, v), () => setDirty(false))}>Save {g.title.toLowerCase()}</Button></Card>;
 }
 export const SettingsForms = ({ site, values }: { site: string; values: Record<string, Json> }) => <div className="max-w-3xl space-y-5">{GROUPS.map((g) => <Group key={g.key} site={site} g={g} value={values[g.key] ?? {}} />)}</div>;

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BUDGETS, TIMEFRAMES, TYPES } from "./options";
+import { BUDGETS, TIMEFRAMES, vocabulary } from "./options";
 
 const text = (max: number) => z.string().trim().max(max);
 const opt = (max: number) => text(max).optional().transform((v) => v || undefined);
@@ -13,7 +13,7 @@ const person = {
 const phone = opt(40).refine((v) => !v || /^\+?[\d\s().-]{6,}$/.test(v), "Enter a phone number, including the country code");
 const requiredPhone = text(40).regex(/^\+?[\d\s().-]{6,}$/, "Enter a phone number, including the country code");
 
-export const forms = {
+export const formsFor = (site: string) => { const TYPES = vocabulary(site).types; return {
   property: z.object({ ...person, phone, preferred_contact: z.enum(["email", "phone", "whatsapp"]), message: text(4000).min(1, "Write a short message") })
     .superRefine((v, ctx) => {
       if (v.preferred_contact !== "email" && !v.phone) ctx.addIssue({ code: "custom", path: ["phone"], message: `Add your number so we can reach you by ${v.preferred_contact === "phone" ? "phone" : "WhatsApp"}` });
@@ -21,7 +21,8 @@ export const forms = {
   requirements: z.object({ ...person, phone, area: opt(60), property_type: optKey(TYPES), budget: optKey(BUDGETS), timeframe: optKey(TIMEFRAMES), message: opt(4000) }),
   seller: z.object({ ...person, phone: requiredPhone, location: text(200).min(2, "Tell us where the property is"), property_type: keyOf(TYPES), asking_price: opt(40), message: opt(4000) }),
   contact: z.object({ ...person, message: text(4000).min(1, "Write a short message") }),
-} as const;
+} as const; };
+export const forms = formsFor("spain");
 export type FormType = keyof typeof forms;
 
 const attribution = z.object({

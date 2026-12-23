@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 import { waLink } from "@/lib/format";
 import { track } from "@/lib/track";
 import { Logo } from "./logo";
-import { InstagramIcon } from "./icons";
+import { InstagramIcon } from "@/components/shared/icons";
 
 type Item = { label: string; href: string };
 export type HeaderProps = { lang: string; nav: Item[]; regions: (Item & { areas: Item[] })[]; whatsapp?: string; social: { label: string; url: string }[]; labels: { menu: string; close: string; enquire: string } };

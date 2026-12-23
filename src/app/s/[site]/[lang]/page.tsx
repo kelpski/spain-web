@@ -1,16 +1,16 @@
-import { HoldingPage } from "@/brands/italy/holding-page";
-import { SpainHome } from "@/brands/spain/home";
-import { context, meta, type Params } from "@/lib/context";
+import { anySite } from "@/brands";
+import { meta, type Params } from "@/lib/context";
 import { withDefaults } from "@/lib/content-schema";
 import { getPage } from "@/lib/data";
 
+const TITLES: Record<string, string> = { spain: "Buy property in Spain: homes in Barcelona, Madrid and Mallorca", italy: "Buy property in Italy: homes for sale, starting in Tuscany" };
 export async function generateMetadata({ params }: Params) {
-  const { site, lang } = await params;
-  const c = await context(site, lang), page = await getPage(site, "home"), h = withDefaults(site === "spain" ? "home" : "", page?.content);
-  return meta(c, "/", { title: site === "spain" ? "Buy property in Spain: homes in Barcelona, Madrid and Mallorca" : c.site.name, absolute: true, seo: page?.seo, image: h.hero?.image, index: c.site.is_live });
+  const c = await anySite(params), page = await getPage(c.site.id, "home"), h = withDefaults("home", page?.content, c.site.id);
+  return meta(c, "/", { title: TITLES[c.site.id], absolute: true, seo: page?.seo, image: h.hero?.image, index: c.site.is_live });
 }
 export default async function Home({ params }: Params) {
-  const { site, lang } = await params;
-  const c = await context(site, lang);
-  return c.site.id === "spain" ? <SpainHome c={c} /> : <HoldingPage name={c.site.name} />;
+  const c = await anySite(params);
+  if (c.site.id === "italy") { const { ItalyHome } = await import("@/brands/italy/home"); return <ItalyHome c={c} />; }
+  const { SpainHome } = await import("@/brands/spain/home");
+  return <SpainHome c={c} />;
 }
