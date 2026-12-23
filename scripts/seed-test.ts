@@ -84,13 +84,13 @@ async function main() {
     if (is_featured) ok(await db.from("properties").update({ is_featured: true, featured_order: i }).eq("id", p.id).select("id"));
     if (reserved || sold) ok(await db.from("properties").update({ status: sold ? "sold" : "reserved" }).eq("id", p.id).select("id"));
   }
-  ok(await db.from("site_settings").update({ value: { email: "info@buypropertyinspain.eu", phone: "+371 2827 2328", whatsapp: "+371 2827 2328", person_name: "TEST contact person", person_role: "Sample role", person_bio: "Sample text. The real name, photograph and introduction are added in Settings.", person_photo: null } }).eq("site_id", site).eq("key", "contact").select("key"));
   ok(await db.from("site_settings").update({ value: { notify_email: "owner@example.test", from_email: "hello@example.test", reply_to: "" } }).eq("site_id", site).eq("key", "notifications").select("key"));
   // The real addresses are not known yet: these open the front page of each platform, and the first test website of the Italian site.
   ok(await db.from("site_settings").update({ value: { accounts: [["Instagram", "https://www.instagram.com/"], ["Facebook", "https://www.facebook.com/"], ["X (Twitter)", "https://x.com/"]].map(([label, url]) => ({ label: `TEST ${label}`, url })) } }).eq("site_id", site).eq("key", "social").select("key"));
   const nav = (ok(await db.from("site_settings").select("value").eq("site_id", site).eq("key", "navigation").single()) as { value: object }).value;
   ok(await db.from("site_settings").update({ value: { ...nav, sister_url: "https://kelpski.github.io/spain-web/italy/", sister_label: "Buy Property in Italy" } }).eq("site_id", site).eq("key", "navigation").select("key"));
-  ok(await db.from("pages").update({ status: "published", content: { main: { body: "<h2>Sample legal text for testing</h2><p>This is not a real policy. The approved text is added in Website content.</p>" } } }).eq("site_id", site).in("slug", ["privacy", "cookies", "terms"]).select("id"));
+  // The drafts, each with a notice that no lawyer has checked it yet.
+  ok(await db.from("pages").update({ status: "published" }).eq("site_id", site).in("slug", ["privacy", "cookies", "terms"]).select("id"));
   for (const [email, name, role] of [["owner@example.test", "TEST Owner", "owner"], ["editor@example.test", "TEST Editor", "editor"]]) {
     const { data, error } = await db.auth.admin.createUser({ email, password: process.env.TEST_PASSWORD ?? "local-test-password-1", email_confirm: true }); if (error) throw error;
     ok(await db.from("profiles").insert({ id: data.user!.id, email, full_name: name, role }).select("id"));

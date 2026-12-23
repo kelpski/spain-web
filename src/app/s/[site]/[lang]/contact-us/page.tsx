@@ -23,7 +23,7 @@ export default async function Contact({ params }: Params) {
       <section className="wrap grid gap-12 pb-[clamp(3.5rem,8.5vw,7.5rem)] lg:grid-cols-12">
         <div className="lg:col-span-7"><EnquiryForm site={c.site.id} type="contact" lang={c.lang} cta={c._("Send message")} privacyHref={c.privacyHref} /></div>
         {(k.person_name || k.email || k.phone || k.whatsapp || company.legal_name || !!social.accounts?.length) && <aside className="h-fit rounded-brand bg-sand p-6 md:p-8 lg:col-span-4 lg:col-start-9">
-          {k.person_name && <div className="mb-5 flex items-center gap-4">{k.person_photo && <div className="relative size-20 shrink-0 overflow-hidden rounded-brand"><Photo img={k.person_photo} alt="" sizes="80px" /></div>}<div><p className="text-lg font-bold">{k.person_name}</p><p className="text-muted">{k.person_role}</p></div></div>}
+          {k.person_name && <div className="mb-5 flex items-center gap-4">{k.person_photo && <div className="relative size-20 shrink-0 overflow-hidden rounded-brand"><Photo img={k.person_photo} alt="" sizes="80px" /></div>}<div><p className="text-lg font-bold">{k.person_name}</p><p className="text-muted">{c._(k.person_role ?? "")}</p></div></div>}
           <ul>
             {k.email && <li><a className={row} href={`mailto:${k.email}`}><Mail size={20} strokeWidth={1.6} aria-hidden /><span className="break-all">{k.email}</span></a></li>}
             {k.phone && <li><TrackedLink event="Telephone" className={row} href={`tel:${k.phone.replace(/[^\d+]/g, "")}`}><Phone size={20} strokeWidth={1.6} aria-hidden />{k.phone}</TrackedLink></li>}

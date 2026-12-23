@@ -1,4 +1,6 @@
-/** Launch content for Buy Property in Spain. Facts about places are general and stable; nothing here states prices, laws or tax rates. */
+/** Launch content for Buy Property in Spain. Facts about places are general and stable. Laws and tax rates are only in spain-reviewed.ts. */
+import { guideTexts } from "./spain-reviewed";
+export { legalTexts } from "./spain-reviewed";
 const ul = (...x: string[]) => `<ul>${x.map((t) => `<li>${t}</li>`).join("")}</ul>`;
 const cmp = (landscape: string, homes: string, sea: string, airport: string, winter: string, car: string) => ({ compare_landscape: landscape, compare_homes: homes, compare_sea: sea, compare_airport: airport, compare_winter: winter, compare_car: car });
 export const areas: Record<string, { summary: string; photo: string; gallery: string[]; content: Record<string, string> }> = {
@@ -247,6 +249,8 @@ export const pages: Record<string, { title: string; photo?: [string, string]; co
   sell: { title: "Sell a home", photo: ["main", "valldemossa"], content: { main: { headline: "Selling a home in Spain?", intro: "Add it here with photographs. We read every home that is sent in, and publish it once it has been approved." }, points: { heading: "What happens next", steps: [{ title: "You send the home", text: "Fill in the form and add photographs. Only we can see them." }, { title: "We read it and reply", text: "We tell you whether we can help, and which agency we'd suggest." }, { title: "It goes online", text: "Once everything is agreed we publish the home. The agency arranges the visits and the sale, and you agree the terms directly with them." }] } } },
   contact: { title: "Contact", content: {} }, blog: { title: "Guides", content: {} }, areas: { title: "Areas", content: {} },
 };
+/** The person visitors reach. Shown with a photograph on the contact, about and region pages. */
+export const contact = { email: "info@buypropertyinspain.eu", phone: "+371 2827 2328", whatsapp: "+371 2827 2328", person_name: "Kristofers Ķelpis", person_role: "Your contact person", person_bio: "I answer every message myself, and I'm with you from the first question to the viewing. I'm based near Riga, Latvia, and speak English and Latvian.", photo: "contact-person" };
 export const legal = { privacy: "Privacy policy", cookies: "Cookie policy", terms: "Terms and conditions", "company-details": "Company details" };
 
 export const faqs: [string, string, string][] = [
@@ -287,7 +291,7 @@ export const guides: { slug: string; title: string; excerpt: string; category: s
 <h2>Apartments</h2><ul><li>What are the community fees, and what do they cover?</li><li>Are any major works planned or already agreed?</li><li>Are there rules about pets, renovation or letting?</li><li>Does the parking space or storage room belong to the apartment on paper?</li></ul>
 <h2>Villas</h2><ul><li>How old are the roof, the pool equipment and the heating system?</li><li>Who maintains the garden, and what does it cost?</li><li>Could something be built on the plots nearby?</li></ul>
 <h2>Country houses</h2><ul><li>Are all the buildings registered, including the pool and any guest house?</li><li>Where does the water come from, and where does it go?</li><li>Is it connected to the electricity grid?</li><li>Who owns and maintains the access track?</li></ul>` },
-  { slug: "buying-process-in-spain", title: "How buying a home in Spain works", category: "buying", photo: "palma-cathedral", review: true, excerpt: "Draft outline for legal review.", body: "<h2>Draft for a qualified lawyer to complete</h2><p>Outline: tax identification number; reservation; checks on ownership, debts and planning; private purchase contract and deposit; signing before a notary; registration. Each step needs current wording, sources and dates from a qualified adviser before publication.</p>" },
-  { slug: "costs-of-buying-in-spain", title: "The costs of buying a home in Spain", category: "costs-tax", photo: "palma-harbour", review: true, excerpt: "Draft outline for tax review.", body: "<h2>Draft for a qualified tax adviser to complete</h2><p>Outline: transfer tax on resale homes; VAT and stamp duty on new homes; notary, registry and legal fees; mortgage costs. Rates vary by region and change over time, so no figures are given in this draft.</p>" },
-  { slug: "owning-a-home-in-spain-taxes", title: "Taxes when you own a home in Spain", category: "costs-tax", photo: "barcelona-2", review: true, excerpt: "Draft outline for tax review.", body: "<h2>Draft for a qualified tax adviser to complete</h2><p>Outline: local property tax; non-resident income tax; wealth tax; rental income; selling. To be written and dated by a qualified adviser.</p>" },
+  { slug: "buying-process-in-spain", title: "How buying a home in Spain works", category: "buying", photo: "palma-cathedral", review: true, ...guideTexts["buying-process-in-spain"] },
+  { slug: "costs-of-buying-in-spain", title: "The costs of buying a home in Spain", category: "costs-tax", photo: "palma-harbour", review: true, ...guideTexts["costs-of-buying-in-spain"] },
+  { slug: "owning-a-home-in-spain-taxes", title: "Taxes when you own a home in Spain", category: "costs-tax", photo: "barcelona-2", review: true, ...guideTexts["owning-a-home-in-spain-taxes"] },
 ];

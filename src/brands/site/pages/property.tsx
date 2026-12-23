@@ -69,7 +69,7 @@ export default async function PropertyPage({ params }: P) {
         </div>
         {open && (
           <StickyCard id="enquire" className="mb-16 h-fit scroll-mt-20 bg-pale p-5 md:p-7 lg:sticky lg:mb-20">
-            {contact.person_name && <div className="mb-5 flex items-center gap-4">{contact.person_photo && <div className="relative size-16 shrink-0 overflow-hidden"><Photo img={contact.person_photo} alt="" sizes="64px" /></div>}<div><p className="font-semibold">{contact.person_name}</p><p className="text-[15px] text-muted">{contact.person_role}</p></div></div>}
+            {contact.person_name && <div className="mb-5 flex items-center gap-4">{contact.person_photo && <div className="relative size-16 shrink-0 overflow-hidden"><Photo img={contact.person_photo} alt="" sizes="64px" /></div>}<div><p className="font-semibold">{contact.person_name}</p><p className="text-[15px] text-muted">{_(contact.person_role ?? "")}</p></div></div>}
             <h2 className="t-sub">{t.enquire}</h2><p className="mb-4 text-[15px] text-muted">{t.reference} {p.reference}</p>
             {contact.whatsapp && <Button asChild variant="outline" className="mb-5 w-full max-lg:hidden"><TrackedLink event="WhatsApp" detail={{ reference: p.reference }} href={waLink(contact.whatsapp, text)} target="_blank" rel="noopener noreferrer"><MessageCircle size={19} strokeWidth={1.75} aria-hidden />{_("Ask on WhatsApp")}</TrackedLink></Button>}
             <EnquiryForm site={site} type="property" compact lang={c.lang} cta={t.enquire} propertyId={p.id} privacyHref={c.privacyHref} defaults={{ message: _("I'd like to know more about {title} ({reference}).", { title: p.title, reference: p.reference }) }} />

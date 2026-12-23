@@ -42,10 +42,10 @@ Last updated 23 December 2026. "Tested" means tested automatically on the build 
 - [ ] Hosting, Supabase, Resend and Cloudflare accounts, in the business's name
 - [ ] Access to the domain, DNS, current hosting and Search Console
 - [x] Phone and WhatsApp: +371 2827 2328, confirmed by the owner
-- [ ] Contact person: name, role, short text, photograph
+- [x] Contact person: name, role, short text, photograph
 - [ ] Company details: legal name, registration, address, VAT number
 - [ ] 10–15 real homes with prices, energy ratings, photographs and the agencies' written permission
-- [ ] Legal review of the privacy and cookie pages before launch; terms and company page are unpublished drafts
+- [ ] Lawyer checks the privacy policy, cookie policy, terms and the three guides on buying, costs and taxes (`content/spain-reviewed.ts`). They are written, in English, and unpublished on the live website until then; translate them after approval
 - [ ] Review by a Spanish lawyer or tax adviser of three guides: buying process, costs, taxes. The system won't publish them without a reviewer's name
 - [ ] Italy: domain name confirmed; contact person with photograph; social accounts; partner agencies; whether the company details are the same
 - [ ] Italy: 10–15 real homes with energy certificates, and review of the three draft guides by an Italian adviser

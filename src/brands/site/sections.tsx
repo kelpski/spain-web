@@ -40,7 +40,7 @@ export function ContactPerson({ settings, heading, lang }: { settings: Settings;
     <section className="on-dark bg-primary text-white"><div className="wrap grid gap-x-16 lg:grid-cols-12">
       {c.person_photo && <div className="relative aspect-square w-full overflow-hidden max-lg:-mx-5 max-lg:w-[calc(100%+2.5rem)] md:max-lg:mx-0 md:max-lg:mt-14 md:max-lg:w-96 lg:col-span-5 lg:aspect-auto lg:min-h-[34rem]"><Photo img={c.person_photo} alt={c.person_name} sizes="(min-width: 1024px) 40vw, 100vw" /></div>}
       <div className={`py-14 md:py-24 ${c.person_photo ? "lg:col-span-7" : "lg:col-span-8"}`}><h2 className="t-section">{heading}</h2>
-        {c.person_name && <><p className="t-sub mt-8">{c.person_name}</p>{c.person_role && <p className="text-white/85">{c.person_role}</p>}</>}{c.person_bio && <p className="mt-4 max-w-xl text-lg">{c.person_bio}</p>}
+        {c.person_name && <><p className="t-sub mt-8">{c.person_name}</p>{c.person_role && <p className="text-white/85">{_(c.person_role)}</p>}</>}{c.person_bio && <p className="mt-4 max-w-xl text-lg">{_(c.person_bio)}</p>}
         <ul className="mt-6 flex flex-wrap gap-x-10">
           {c.email && <li><a className={row} href={`mailto:${c.email}`}><Mail size={20} strokeWidth={1.6} aria-hidden />{c.email}</a></li>}
           {c.phone && <li><TrackedLink event="Telephone" className={row} href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Phone size={20} strokeWidth={1.6} aria-hidden />{c.phone}</TrackedLink></li>}
