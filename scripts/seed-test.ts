@@ -52,7 +52,7 @@ async function main() {
     if (is_featured) ok(await db.from("properties").update({ is_featured: true, featured_order: i }).eq("id", p.id).select("id"));
     if (reserved || sold) ok(await db.from("properties").update({ status: sold ? "sold" : "reserved" }).eq("id", p.id).select("id"));
   }
-  ok(await db.from("site_settings").update({ value: { email: "info@buypropertyinspain.eu", phone: "+34 600 000 000", whatsapp: "+34 600 000 000", person_name: "TEST contact person", person_role: "Sample role", person_bio: "Sample text. The real name, photograph and introduction are added in Settings.", person_photo: null } }).eq("site_id", site).eq("key", "contact").select("key"));
+  ok(await db.from("site_settings").update({ value: { email: "info@buypropertyinspain.eu", phone: "+371 2827 2328", whatsapp: "+371 2827 2328", person_name: "TEST contact person", person_role: "Sample role", person_bio: "Sample text. The real name, photograph and introduction are added in Settings.", person_photo: null } }).eq("site_id", site).eq("key", "contact").select("key"));
   ok(await db.from("site_settings").update({ value: { notify_email: "owner@example.test", from_email: "hello@example.test", reply_to: "" } }).eq("site_id", site).eq("key", "notifications").select("key"));
   ok(await db.from("pages").update({ status: "published", content: { main: { body: "<h2>Sample legal text for testing</h2><p>This is not a real policy. The approved text is added in Website content.</p>" } } }).eq("site_id", site).in("slug", ["privacy", "cookies"]).select("id"));
   for (const [email, name, role] of [["owner@example.test", "TEST Owner", "owner"], ["editor@example.test", "TEST Editor", "editor"]]) {

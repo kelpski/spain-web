@@ -5,7 +5,7 @@ insert into public.site_domains (host, site_id, is_primary) values
   ('buypropertyinspain.eu', 'spain', true), ('www.buypropertyinspain.eu', 'spain', false);
 
 insert into public.site_settings (site_id, key, value, is_public) values
-  ('spain', 'contact', '{"email":"info@buypropertyinspain.eu","phone":"","whatsapp":"","person_name":"","person_role":"","person_bio":"","person_photo":null}', true),
+  ('spain', 'contact', '{"email":"info@buypropertyinspain.eu","phone":"+371 2827 2328","whatsapp":"+371 2827 2328","person_name":"","person_role":"","person_bio":"","person_photo":null}', true),
   ('spain', 'social', '{"accounts":[{"label":"Property in Mallorca","url":"https://www.instagram.com/propertyinmallorca/"},{"label":"Property in Barcelona","url":"https://www.instagram.com/propertyinbarcelona/"}]}', true),
   ('spain', 'company', '{"legal_name":"","registration":"","vat":"","address":""}', true),
   ('spain', 'navigation', '{"header":[{"label":"Properties","href":"/properties/"},{"label":"Areas","href":"/areas/"},{"label":"How it works","href":"/how-it-works/"},{"label":"Guides","href":"/blog/"},{"label":"About","href":"/about-us/"},{"label":"Contact","href":"/contact-us/"}],"sister_url":"","sister_label":"Buy Property in Italy"}', true),
