@@ -25,5 +25,3 @@ html[data-site="italy"] { --m-land: #c4c6d2; --m-hover: #a4a7ba; --m-quiet: #e0e
 .it-choice { field-sizing: content; appearance: none; background: none; border: 0; border-bottom: 2px solid currentColor; color: inherit; font: inherit; min-height: 2.75rem; padding: .25rem .25rem .375rem; max-width: 100%; text-overflow: ellipsis; cursor: pointer; }
 .it-choice option { color: var(--c-ink); background: #fff; font: 1rem var(--font-body), sans-serif; }
 .it-row { scrollbar-width: none; } .it-row::-webkit-scrollbar { display: none; }
-/* House drawings */
-.it-house { stroke: var(--c-primary); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; fill: none; } .it-house .w { fill: #fff; } .it-house .s { fill: #dfe0e7; } .it-house .r { fill: #c4c6d2; } .it-house .d { fill: var(--c-primary); }

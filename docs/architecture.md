@@ -142,7 +142,7 @@ Tokens are in `src/app/globals.css`. Target: WCAG 2.2 AA; touch targets of at le
 - **Base** (`ui`): button, field with label, hint and error, dialog and sheet.
 - **Shared**: photograph, enquiry form, filters, gallery, property actions, map, consent, breadcrumbs.
 - **Spain**: header, footer, search bar, property card, page sections.
-- **Italy**: header, footer, two-level map, sentence search, comparison, finder, drawings of house types, page sections; `italy.css` holds what only this brand has.
+- **Italy**: header, footer, two-level map, sentence search, comparison, finder, page sections; `italy.css` holds what only this brand has.
 - **Admin**: navigation, record form, page editor, photo manager, importer, board, charts, confirm buttons, messages.
 
 ## 9. Enquiries

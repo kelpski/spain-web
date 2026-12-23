@@ -31,9 +31,9 @@ test("Italy: the finder counts exactly what the search page shows", async ({ pag
     expect(href, `${life}, ${kind}`).toBeTruthy(); expect(await total(page, href!.split("properties/")[1]), href!).toBe(shown);
   }
 });
-test("Italy: two areas side by side, and the drawing answers", async ({ page }) => {
+test("Italy: two areas side by side", async ({ page }) => {
   await page.goto("/en/"); await page.getByLabel("Second area").selectOption({ label: "Lucca" }); await expect(page.getByRole("link", { name: "More about Lucca" })).toBeVisible();
-  await page.getByRole("tab", { name: "Villa" }).or(page.getByRole("button", { name: "Villa", exact: true })).first().click(); await page.getByRole("switch", { name: "Show it unrestored" }).check({ force: true }); await expect(page.getByRole("img", { name: "Drawing of a unrestored villa" }).or(page.getByRole("img", { name: /unrestored villa/ })).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What kind of house?" })).toHaveCount(0);
 });
 test("Italy: a home shows what matters here, and an enquiry is answered in the right name", async ({ page, isMobile }) => {
   const email = `it-${uid()}@example.test`; await page.goto(HOME); const main = page.locator("main"); for (const t of ["Olive grove", "0.9 ha", "Private well", "Gravel road, 900 m unpaved", "Bread oven", "Energy class"]) await expect(main).toContainText(t);
