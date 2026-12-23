@@ -33,7 +33,7 @@ export default async function Properties({ params, searchParams }: P) {
       <FilterBar site={site} key={toQuery(f)} lang={c.lang} filters={f} total={result.total} chips={chips} features={features} lifestyles={lifestyles} regions={live} areas={areas.map((a) => ({ slug: a.slug, name: a.name, region: regions.find((r) => r.id === a.region_id)?.slug ?? "" }))} />
       <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
         <div className="flex flex-wrap items-center gap-2"><p className="mr-2 text-lg font-bold" role="status">{t.results(result.total)}</p>
-          {chips.map((x) => <Link key={x.key} href={base + toQuery(x.without)} scroll={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-button bg-pale pl-3 pr-2 text-[15px] font-medium transition-colors hover:bg-line"><span className="sr-only">Remove filter: </span>{x.label}<RemoveIcon size={16} aria-hidden /></Link>)}
+          {chips.map((x) => <Link key={x.key} href={base + toQuery(x.without)} scroll={false} className="inline-flex min-h-10 items-center gap-1.5 rounded-brand bg-pale pl-3 pr-2 text-[15px] font-medium transition-colors hover:bg-line"><span className="sr-only">Remove filter: </span>{x.label}<RemoveIcon size={16} aria-hidden /></Link>)}
           {chips.length > 0 && <Link href={base + toQuery({ view: f.view, sort: f.sort })} scroll={false} className="link inline-flex min-h-10 items-center px-2 text-[15px]">{t.clear}</Link>}</div>
         {result.total > 1 && <SortSelect lang={c.lang} filters={f} />}
       </div>
@@ -52,7 +52,7 @@ export default async function Properties({ params, searchParams }: P) {
           <div className={B.GRID}>{result.items.map((p, i) => <B.PropertyCard key={p.id} p={p} lang={c.lang} place={place(p.area_id)} sizes={B.CARD_SIZES} priority={i < 1} as="h2" />)}</div>
           {pages > 1 && <nav aria-label="Pages" className="mt-16 flex flex-wrap items-center justify-center gap-2">
             {f.page > 1 && <Button asChild variant="outline" size="sm"><Link href={base + toQuery({ ...f, page: f.page - 1 })} rel="prev">Previous</Link></Button>}
-            {Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - f.page) < 2).map((n) => <Link key={n} href={base + toQuery({ ...f, page: n })} aria-label={`Page ${n}`} aria-current={n === f.page ? "page" : undefined} className="grid size-11 place-items-center rounded-button font-semibold hover:bg-pale aria-[current]:bg-primary aria-[current]:text-white">{n}</Link>)}
+            {Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - f.page) < 2).map((n) => <Link key={n} href={base + toQuery({ ...f, page: n })} aria-label={`Page ${n}`} aria-current={n === f.page ? "page" : undefined} className="grid size-11 place-items-center rounded-brand font-semibold hover:bg-pale aria-[current]:bg-primary aria-[current]:text-white">{n}</Link>)}
             {f.page < pages && <Button asChild variant="outline" size="sm"><Link href={base + toQuery({ ...f, page: f.page + 1 })} rel="next">Next</Link></Button>}
           </nav>}
         </section>

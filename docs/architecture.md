@@ -98,6 +98,12 @@ Rules that must never be broken live in the database, not only in forms: what a 
 4. Each brand has its own components, settings, sitemap, robots file and metadata.
 5. Pages of Spain return "not found" on the Italian domain (covered by tests).
 
+Each brand also has its own words: property types, conditions, features and extra fields come from `vocabulary(site)` in `src/lib/options.ts`, page texts from `schemasFor(site)`. A field that belongs to one country never appears on the other's website or forms.
+
+### Italy: regions and areas
+
+All 20 regions exist from the start and are drawn from open boundary data (openpolis, ISTAT, CC BY 4.0, credited on the site). Staff decide in **Admin, Regions and areas** which regions have homes; the others stay pale on the map. The first region in the list is the main one. An area is a list of municipalities, so the server can draw its outline: `scripts` or code are never needed for a new region or area. Shapes are in `src/lib/geo/italy*`.
+
 To add a brand: a row in `sites` and `site_domains`, a folder in `src/brands`, its content.
 
 ## 6. Sign-in and permissions
@@ -119,22 +125,24 @@ These limits are row level security policies, so they hold even if a page had a 
 
 | | |
 |---|---|
-| Primary | `#0F4C5C` |
-| Accent | `#F2B84B`, sparingly, always with dark text |
-| Surfaces | `#FFFFFF`, `#E4F0F3`, `#F4EDE1` |
-| Text | `#1C2B33`, secondary `#526670` |
-| Type | Manrope only, stored with the site |
-| Shape | 10 px radius, no gradients, practically no shadows |
+| Shared | The Spanish and Italian websites use the same colours, type and shapes; layouts, places, photographs and texts differ |
+| Navy | `#1F223E`: headings, dark bands, footer, the search sentence |
+| Crimson | `#A71C22`: main buttons and the thing that is chosen, nothing else |
+| Surfaces | `#FFFFFF`, light grey `#F4F4F6` |
+| Text | `#1F223E`, secondary `#555454` |
+| Type | Ysabeau for headings and place names, Hanken Grotesk for the rest, stored with the site |
+| Shape | Square photographs and boxes, round-ended buttons, practically no shadows. The admin panel keeps 10 px corners |
 | Width | 1440 px at most |
-| Motion | 150–350 ms, only in answer to an action, off with "reduce motion" |
+| Motion | 150–600 ms, only in answer to an action, off with "reduce motion" |
 
 Tokens are in `src/app/globals.css`. Target: WCAG 2.2 AA; touch targets of at least 44 px on phones.
 
 ## 8. Components
 
 - **Base** (`ui`): button, field with label, hint and error, dialog and sheet.
-- **Shared**: photograph, enquiry form, map, consent, breadcrumbs.
-- **Spain**: header, footer, search bar, filters, property card, gallery, property actions, page sections.
+- **Shared**: photograph, enquiry form, filters, gallery, property actions, map, consent, breadcrumbs.
+- **Spain**: header, footer, search bar, property card, page sections.
+- **Italy**: header, footer, two-level map, sentence search, comparison, finder, drawings of house types, page sections; `italy.css` holds what only this brand has.
 - **Admin**: navigation, record form, page editor, photo manager, importer, board, charts, confirm buttons, messages.
 
 ## 9. Enquiries

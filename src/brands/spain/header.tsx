@@ -31,22 +31,24 @@ export function Header({ lang, nav, regions, whatsapp, social, labels }: HeaderP
   }, [areas]);
   const regionPaths = regions.map((r) => r.href);
   const current = (h: string) => path.startsWith(base + h) || (h === "/areas/" && regionPaths.some((p) => path.startsWith(base + p)));
-  const linkClass = (on: boolean) => cn("flex min-h-11 items-center gap-1 border-b-2 border-transparent text-[15px] font-medium transition-colors hover:text-primary", on && "border-primary text-primary");
+  // On a wide homepage the header lies over the opening: the wordmark on the light half, the menu on the photograph.
+  const over = path === `${base}/`;
+  const linkClass = (on: boolean) => cn("flex min-h-11 items-center gap-1 border-b-2 border-transparent font-medium transition-colors hover:border-current", on && "border-current", over && "xl:text-white");
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-white">
-      <div className="wrap flex h-16 items-center justify-between gap-4 lg:h-20">
-        <Link href={`${base}/`} className="text-primary"><Logo className="hidden sm:inline" /><Logo compact className="sm:hidden" /></Link>
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-7 xl:gap-9">
+    <header className={cn("sticky top-0 z-30 border-b border-line bg-white", over && "xl:relative xl:h-0 xl:border-0 xl:bg-transparent")}>
+      <div className="wrap flex h-16 items-center justify-between gap-4 lg:h-22">
+        <Link href={`${base}/`} className="text-primary"><Logo className="hidden sm:block" /><Logo compact className="sm:hidden" /></Link>
+        <nav aria-label="Main" className="ml-auto mr-3 hidden lg:block">
+          <ul className={cn("flex items-center gap-6 text-ink", over ? "xl:gap-5 min-[90rem]:gap-6" : "xl:gap-8")}>
             {nav.map((n) => n.href === "/areas/" && regions.length ? (
               <li key={n.href} ref={box} className="relative">
                 <button type="button" aria-expanded={areas} aria-controls="areas-menu" onClick={() => setAreas(!areas)} className={linkClass(current(n.href))}>{n.label}<ChevronDown size={16} aria-hidden className={cn("transition-transform duration-200", areas && "rotate-180")} /></button>
                 {areas && (
-                  <div id="areas-menu" className="fade-in absolute left-1/2 top-full mt-4 w-max -translate-x-1/2 rounded-brand border border-line bg-white p-6">
+                  <div id="areas-menu" className="fade-in absolute left-1/2 top-full mt-4 w-max -translate-x-1/2 rounded-brand border border-line bg-white p-6 text-ink">
                     <div className="flex gap-10">
                       {regions.map((r) => (
                         <div key={r.href}>
-                          <Link href={base + r.href} className="text-lg font-bold text-primary hover:underline">{r.label}</Link>
+                          <Link href={base + r.href} className="font-head text-xl text-primary hover:underline">{r.label}</Link>
                           {r.areas.length > 0 && <ul className="mt-2 grid grid-cols-2 gap-x-8">{r.areas.map((a) => <li key={a.href}><Link href={base + a.href} className="block py-1.5 text-[15px] hover:text-primary hover:underline">{a.label}</Link></li>)}</ul>}
                         </div>
                       ))}
@@ -59,7 +61,7 @@ export function Header({ lang, nav, regions, whatsapp, social, labels }: HeaderP
           </ul>
         </nav>
         <div className="flex items-center gap-1">
-          <Button asChild size="sm"><Link href={`${base}/#enquire`}>{labels.enquire}</Link></Button>
+          <Button asChild size="sm" className={cn(over && "xl:bg-white xl:text-primary xl:hover:bg-pale")}><Link href={`${base}/#enquire`}>{labels.enquire}</Link></Button>
           <Dialog.Root open={menu} onOpenChange={setMenu}>
             <Dialog.Trigger className="grid size-11 place-items-center rounded-brand lg:hidden" aria-label={labels.menu}><Menu size={24} strokeWidth={1.75} /></Dialog.Trigger>
             <Dialog.Portal>
@@ -72,7 +74,7 @@ export function Header({ lang, nav, regions, whatsapp, social, labels }: HeaderP
                   <ul className="divide-y divide-line">
                     {nav.map((n) => (
                       <li key={n.href}>
-                        <Link href={base + n.href} onClick={() => setMenu(false)} className="flex min-h-14 items-center text-xl font-semibold tracking-[-0.02em]">{n.label}</Link>
+                        <Link href={base + n.href} onClick={() => setMenu(false)} className="flex min-h-14 items-center font-head text-2xl">{n.label}</Link>
                         {n.href === "/areas/" && regions.map((r) => (
                           <ul key={r.href} className="grid grid-cols-2 pb-3">
                             <li className="col-span-2"><Link href={base + r.href} onClick={() => setMenu(false)} className="flex min-h-11 items-center font-semibold text-primary">{r.label}</Link></li>

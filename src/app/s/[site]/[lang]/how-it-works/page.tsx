@@ -22,7 +22,7 @@ export default async function How({ params }: Params) {
       <PageHero title={main?.headline ?? p.title} intro={main?.intro} image={main?.image}><Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: "How it works", href: `${c.base}/how-it-works/` }]} /></PageHero>
       <section className="wrap"><ol className="border-t border-line">
         {((journey?.steps ?? []) as { title: string; text: string }[]).map((s, i) => (
-          <li key={i} className="grid gap-x-8 gap-y-2 border-b border-line py-8 md:grid-cols-12 md:py-10"><span className="text-4xl font-light tracking-[-0.04em] text-primary md:col-span-2 md:text-5xl" aria-hidden>{String(i + 1).padStart(2, "0")}</span><h2 className="t-sub md:col-span-4">{s.title}</h2><p className="t-body whitespace-pre-line text-muted md:col-span-6">{s.text}</p></li>
+          <li key={i} className="grid gap-x-8 gap-y-2 border-b border-line py-8 md:grid-cols-12 md:py-10"><span className="font-head text-4xl text-action md:col-span-2 md:text-5xl" aria-hidden>{i + 1}</span><h2 className="t-sub md:col-span-4">{s.title}</h2><p className="t-body whitespace-pre-line text-muted md:col-span-6">{s.text}</p></li>
         ))}
       </ol></section>
       {roles?.columns?.length > 0 && (

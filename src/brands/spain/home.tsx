@@ -16,10 +16,10 @@ export async function SpainHome({ c }: { c: Ctx }) {
   const live = regions.filter((r) => r.status === "published" && r.lat && r.lng);
   // One home from each place in turn, so the first cards show all of Spain and not only the place with the most homes.
   const turn = new Map<string, number>(), mixed = homes.map((p) => { const k = p.region_id ?? "", n = turn.get(k) ?? 0; turn.set(k, n + 1); return { p, n, r: live.findIndex((r) => r.id === k) }; }).sort((x, y) => x.n - y.n || x.r - y.r).map((x) => x.p);
-  const options = areas.map((a) => ({ slug: a.slug, name: a.name, region: regions.find((r) => r.id === a.region_id)?.slug ?? "" }));
+  const options = areas.map((a) => ({ id: a.id, slug: a.slug, name: a.name, region: regions.find((r) => r.id === a.region_id)?.slug ?? "" }));
   return (
     <>
-      <Atlas lang={lang} copy={h.hero} image={h.hero.image} areas={options}
+      <Atlas lang={lang} copy={h.hero} image={h.hero.image} areas={options} homes={homes.map((p) => ({ region: regions.find((r) => r.id === p.region_id)?.slug ?? "", area_id: p.area_id, price: p.price, type: p.type }))}
         places={live.map((r) => { const prices = homes.filter((p) => p.region_id === r.id && p.price).map((p) => p.price!); return { slug: r.slug, name: r.name, lead: r.content.lead ?? "", hero: r.hero, count: counts[r.id] ?? 0, from: prices.length ? Math.min(...prices) : null, lat: Number(r.lat), lng: Number(r.lng) }; })} />
 
       <section className="section"><div className="wrap grid gap-x-12 gap-y-5 lg:grid-cols-12">
@@ -46,7 +46,7 @@ export async function SpainHome({ c }: { c: Ctx }) {
         <h2 className="t-section max-w-[18ch]">{h.how.heading}</h2>
         <ol className="mt-10 grid gap-10 md:mt-14 md:grid-cols-3 md:gap-8">
           {(h.how.steps as { title: string; text: string }[]).map((s, i) => (
-            <li key={i} className="md:border-l md:border-line md:pl-8"><span className="block text-5xl font-light tracking-[-0.04em] text-primary" aria-hidden>{String(i + 1).padStart(2, "0")}</span><h3 className="mt-4 text-[1.375rem] font-bold leading-snug tracking-[-0.015em]">{s.title}</h3><p className="mt-2 max-w-[38ch] text-muted">{s.text}</p></li>
+            <li key={i} className="md:border-l md:border-line md:pl-8"><span className="font-head block text-5xl text-action" aria-hidden>{i + 1}</span><h3 className="mt-4 text-[1.625rem] leading-snug">{s.title}</h3><p className="mt-2 max-w-[38ch] text-muted">{s.text}</p></li>
           ))}
         </ol>
         <div className="mt-12"><Button asChild variant="outline"><Link href={`${base}/how-it-works/`}>{h.how.cta}</Link></Button></div>

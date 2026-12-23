@@ -20,7 +20,7 @@ export function LifestyleRow({ items, lang, heading, region }: { items: Lifestyl
           <li key={l.id} className="group relative flex h-52 items-end overflow-hidden rounded-brand bg-primary text-white sm:h-80 lg:h-[27rem]">
             {l.image && <Photo img={l.image} alt="" sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="transition-transform duration-350 group-hover:scale-[1.02]" />}
             <div className="relative w-full bg-linear-to-t from-ink/85 via-ink/55 to-transparent p-5 pt-16">
-              <h3 className="text-xl font-bold tracking-[-0.015em]"><Link href={`/${lang}/properties/?${region ? `region=${region}&` : ""}lifestyle=${l.slug}`} className="after:absolute after:inset-0 underline-offset-4 group-hover:underline focus-visible:outline-none focus-visible:after:rounded-brand focus-visible:after:outline-3 focus-visible:after:-outline-offset-4 focus-visible:after:outline-accent">{l.name}</Link></h3>
+              <h3 className="text-xl font-bold tracking-[-0.015em]"><Link href={`/${lang}/properties/?${region ? `region=${region}&` : ""}lifestyle=${l.slug}`} className="after:absolute after:inset-0 underline-offset-4 group-hover:underline focus-visible:outline-none focus-visible:after:rounded-brand focus-visible:after:outline-3 focus-visible:after:-outline-offset-4 focus-visible:after:outline-white">{l.name}</Link></h3>
               <p className="mt-1 text-[15px] leading-snug text-white/95">{l.description}</p>
             </div>
           </li>

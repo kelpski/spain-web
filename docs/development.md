@@ -12,11 +12,13 @@ cp .env.example .env.local
 npm run gateway        # keep running
 npm run db:reset       # rebuilds the LOCAL database; refuses any other
 npm run seed:content   # launch texts and photographs
-npm run seed:test      # sample homes marked TEST, and two accounts
+npm run seed:test      # sample homes marked TEST, and three accounts
 npm run dev
 ```
 
-Accounts from `seed:test`: `owner@example.test` and `editor@example.test`, password `local-test-password-1`. Caught emails: http://127.0.0.1:54321/_dev/mail
+The Italian website is at http://italy.localhost:3000/en/. Browsers know that address by themselves; for command-line tools send the header `Host: italy.localhost:3000` to `localhost:3000`. The seed commands load both countries.
+
+Accounts from `seed:test`: `owner@example.test`, `editor@example.test` (Spain only) and `editor-italy@example.test` (Italy only), password `local-test-password-1`. Caught emails: http://127.0.0.1:54321/_dev/mail
 
 ## Checks
 

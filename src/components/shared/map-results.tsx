@@ -33,10 +33,10 @@ export function MapResults({ items, lang, site = "spain" }: { items: Item[]; lan
         <MapView site={site} pins={items.map((p) => ({ id: p.id, lat: p.lat, lng: p.lng, label: short(p) }))} active={hover ?? chosen[0]} onSelect={select} tiles={!!consent?.embeds} className="absolute inset-0" />
         {MAP_STYLE_URL && consent !== undefined && !consent?.embeds && <button type="button" className="absolute left-3 top-3 rounded-brand border border-line bg-white px-3 py-2 text-left text-sm" onClick={() => saveConsent(!!consent?.analytics, true)}><strong className="text-primary">Show streets and towns</strong><br />Loads map images from another company</button>}
         {preview.length > 0 && (
-          <div className="fade-in absolute inset-x-3 bottom-4 z-10 max-h-[60%] overflow-y-auto rounded-brand border border-line bg-white p-2 pl-3 shadow-[0_4px_24px_rgb(28_43_51/.12)] sm:right-auto sm:w-96">
+          <div className="fade-in absolute inset-x-3 bottom-4 z-10 max-h-[60%] overflow-y-auto rounded-brand border border-line bg-white p-2 pl-3 shadow-[0_4px_24px_rgb(31_34_62/.12)] sm:right-auto sm:w-96">
             <div className="flex items-center justify-between"><p className="font-semibold">{preview.length > 1 ? `${preview.length} homes here` : preview[0].place}</p><button type="button" className="grid size-11 place-items-center rounded-brand hover:bg-pale" aria-label="Close" onClick={() => setChosen([])}><X size={18} /></button></div>
             <ul className="divide-y divide-line">{preview.map((p) => (
-              <li key={p.id} className="group relative flex gap-3 py-2.5 pr-2"><div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-lg"><Photo img={p.cover} alt="" sizes="112px" /></div>
+              <li key={p.id} className="group relative flex gap-3 py-2.5 pr-2"><div className="relative h-20 w-28 shrink-0 overflow-hidden"><Photo img={p.cover} alt="" sizes="112px" /></div>
                 <div className="min-w-0"><p className="font-bold text-primary">{p.price ? money(p.price, p.currency) : "Price on request"}</p><Link href={`/${lang}/properties/${p.slug}/`} className="block font-semibold leading-snug underline-offset-4 after:absolute after:inset-0 group-hover:underline">{p.title}</Link><p className="mt-0.5 text-sm text-muted">{[p.bedrooms != null && `${p.bedrooms} bed`, p.living_area && m2(p.living_area)].filter(Boolean).join(", ")}</p></div></li>))}</ul>
           </div>)}
       </div>

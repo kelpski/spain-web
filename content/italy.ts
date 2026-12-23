@@ -4,7 +4,7 @@ const p = (...x: string[]) => x.map((t) => `<p>${t}</p>`).join(""), ul = (...x: 
 const cmp = (landscape: string, homes: string, sea: string, airport: string, winter: string, car: string) => ({ compare_landscape: landscape, compare_homes: homes, compare_sea: sea, compare_airport: airport, compare_winter: winter, compare_car: car });
 
 export const region = {
-  photo: "asciano-cypresses",
+  photo: "pienza-hills",
   content: {
     headline: "Tuscany", lead: "Stone farmhouses, walled towns and a long coast, between Florence and the sea.",
     introduction: p("Tuscany is several places at once. In the north, mountains rise behind long sandy beaches. In the middle are Florence, Siena and the vineyards between them. In the south the land opens out into wheat, pasture and an almost empty coast.", "People live here all year. Bakeries open early, markets move from town to town, and most villages have a bar where everyone knows who has just bought the house on the hill. Summers are hot inland. Winters are colder than many visitors expect, especially in the hills.", "The question is rarely whether you would like Tuscany. It is which part of it you want outside the window in February."),
@@ -35,7 +35,7 @@ export const areas: Record<string, Area> = {
     },
   },
   "siena-and-the-crete-senesi": {
-    photo: "crete-asciano", gallery: ["siena-morning", "asciano-cypresses"], content: {
+    photo: "asciano-cypresses", gallery: ["farmhouse-ponte-darbia"], content: {
       introduction: p("Siena is built of warm brick on three ridges, with a shell-shaped square in the middle. Its old centre has kept its medieval plan and has been largely free of cars for decades. To the south-east begin the Crete Senesi, bare clay hills that turn green, gold and then grey as the year goes round.", "Choose the city if you want to walk everywhere. Choose the Crete if you want space, sky and very few neighbours."),
       lifestyle: p("Siena is proud, and organised by neighbourhoods. The seventeen contrade are part of daily life all year, not only during the Palio horse race on 2 July and 16 August. In the Crete, the towns of Asciano, Buonconvento and Rapolano Terme are working places with butchers, hardware shops and hot springs."),
       characteristics: ul("Brick and stone apartments inside Siena's walls, many with a view and many stairs", "Houses and small villas just outside the walls", "Isolated brick farmhouses on the ridges of the Crete", "Village houses in Asciano, Buonconvento and Murlo") + p("The clay soil moves as it dries and swells. Look for cracks, and ask a surveyor what they mean."),
@@ -57,7 +57,7 @@ export const areas: Record<string, Area> = {
     },
   },
   lucca: {
-    photo: "lucca-roofs", gallery: ["lucca-old-town", "gugliano"], content: {
+    photo: "lucca-old-town", gallery: ["gugliano"], content: {
       introduction: p("Lucca is a flat, lived-in city inside a complete ring of Renaissance walls. The top of the walls is a tree-lined path of about four kilometres, and half the town seems to walk or cycle it before supper.", "Outside are villas on the hills to the north and east. Beyond them the valley of the Serchio climbs into the Garfagnana, where prices, temperatures and voices all drop."),
       lifestyle: p("Everything happens by bicycle. There are concerts, a well-known summer music festival, and a comics and games fair that fills the city in autumn. In the hills, neighbours swap olive oil and advice about roofs."),
       characteristics: ul("Apartments and town houses inside the walls", "Country villas with gardens on the surrounding hills", "Farmhouses among olives and vines", "Stone village houses in the Garfagnana, around Barga and Castelnuovo") + p("The plain can be humid. Look for damp on the ground floor, and see the house after a wet week if you can."),
@@ -68,7 +68,7 @@ export const areas: Record<string, Area> = {
     },
   },
   "versilia-and-the-coast": {
-    photo: "forte-dei-marmi", gallery: ["torre-mozza", "viareggio-beach"], content: {
+    photo: "torre-mozza", gallery: [], content: {
       introduction: p("The Tuscan coast changes completely as you go south. Versilia has wide sand, rows of beach clubs and the white peaks of the Apuan Alps behind. Around Livorno the shore turns rocky, and further south are pine woods, small sandy bays and the ferry to Elba.", "It suits people who want to swim before breakfast, and who like a place that is lively in summer and calm for the rest of the year."),
       lifestyle: p("Viareggio is a proper town, with a seafront promenade and a famous carnival. Forte dei Marmi is smaller, greener and more formal. Pietrasanta, a little inland, is full of sculptors and galleries because the marble quarries are close by. On Elba, daily life follows the ferry timetable."),
       characteristics: ul("Villas with gardens in the pine-shaded streets behind the beach", "Apartments near the seafront", "Village houses in the hills above, many with a view of the sea", "Country houses and small farms south of Livorno, around Bolgheri and Castagneto Carducci") + p("Salt air is hard on metal and plaster. Ask when the shutters, railings and roof were last renewed."),
@@ -79,7 +79,7 @@ export const areas: Record<string, Area> = {
     },
   },
   "pisa-and-the-pisan-hills": {
-    photo: "volterra", gallery: ["pisa-lungarno"], content: {
+    photo: "volterra", gallery: ["tuscan-field"], content: {
       introduction: p("Most visitors see one square in Pisa and leave. They miss a relaxed university city on the Arno, and behind it some of the least-known countryside in Tuscany: soft hills of wheat and olives, rising to Volterra on its high ridge.", "It is a good area for people who want a country house, an airport nearby and fewer tour buses."),
       lifestyle: p("Pisa has the energy of a student town, with full riverside bars on a weekday. In the hills, Peccioli, Lari and Casciana Terme are small places with real shops. San Miniato is known for its white truffles in autumn. Volterra, with its Etruscan walls and alabaster workshops, feels like a city in miniature."),
       characteristics: ul("Farmhouses with land, often in brick or a mix of brick and stone", "Village houses in the hill towns", "Apartments in Pisa, near the river and the university", "Houses divided into two or three homes, with a shared garden"),
@@ -90,7 +90,7 @@ export const areas: Record<string, Area> = {
     },
   },
   "arezzo-and-the-valdichiana": {
-    photo: "cortona", gallery: ["villa-near-arezzo", "raggiolo-house"], content: {
+    photo: "cortona", gallery: ["villa-near-arezzo"], content: {
       introduction: p("East of Siena, the broad Valdichiana lies between two lines of hill towns: Cortona, Castiglion Fiorentino and Lucignano on one side, Montepulciano on the other. Arezzo stands at its northern end, a working city with an antiques fair that fills the centre every month.", "North of Arezzo, the wooded Casentino is one of the quietest valleys in Tuscany."),
       lifestyle: p("Cortona has an established international community and a summer full of concerts. Arezzo is less of a show: people live there, work there and go out on foot in the evening. The Casentino is for walkers, mushroom hunters and people who like a wood stove."),
       characteristics: ul("Stone farmhouses on the hillsides, many already restored", "Houses and apartments inside the walls of Cortona and Montepulciano", "Farmhouses on the valley floor, larger and flatter", "Mountain village houses in the Casentino") + p("On the hillsides, ask how much sun the house gets in December."),
@@ -101,7 +101,7 @@ export const areas: Record<string, Area> = {
     },
   },
   maremma: {
-    photo: "pitigliano", gallery: ["maremma-park", "castiglione"], content: {
+    photo: "pitigliano", gallery: ["maremma-park"], content: {
       introduction: p("The Maremma is the south of Tuscany: a long, open coast, wide plains where long-horned cattle graze, and inland towns that seem to grow out of the rock. It was marshland until it was drained, and it still feels less finished than the rest of the region.", "People come here for space. There is more of it, and more sky, than anywhere else in Tuscany."),
       lifestyle: p("On the coast, Castiglione della Pescaia and Monte Argentario are busy in summer. Between them is a regional park, where most of the coast is reached on foot. Inland, Pitigliano, Sorano and Sovana stand on cliffs of volcanic tufa, and hot springs run into open pools near Saturnia."),
       characteristics: ul("Farmhouses with several hectares, often with olives", "Plain, square farmhouses on the plain, built when the land was reclaimed", "Stone houses in the hill towns, some with cellars cut into the tufa", "Apartments and villas near the sea") + p("Distances are long. Drive the route to the sea and to a supermarket before you fall for the view."),

@@ -1,5 +1,5 @@
-import { Hanken_Grotesk, Manrope, Ysabeau } from "next/font/google";
-export const manrope = Manrope({ subsets: ["latin", "latin-ext"], variable: "--font-manrope", display: "swap" });
-/** Italy: a humanist face for headlines and place names, and a plain one for everything people read or fill in. */
-export const hanken = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-hanken", display: "swap", preload: false });
-export const ysabeau = Ysabeau({ subsets: ["latin", "latin-ext"], variable: "--font-ysabeau", display: "swap", preload: false });
+import { Hanken_Grotesk, Ysabeau } from "next/font/google";
+/** One pair for both websites: Ysabeau for headings and place names, Hanken Grotesk for everything people read or fill in. */
+const body = Hanken_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-body", display: "swap" });
+const display = Ysabeau({ subsets: ["latin", "latin-ext"], variable: "--font-display", display: "swap" });
+export const fonts = `${body.variable} ${display.variable}`;

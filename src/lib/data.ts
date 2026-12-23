@@ -83,7 +83,7 @@ export async function getFeatured(site: string, limit = 6, regionId?: string) {
 }
 /** What the homepage finder filters in the browser: only the fields a card needs, featured homes first. */
 export async function getFinderHomes(site: string, limit = 300) {
-  return must(await publicClient(site).from("properties").select("id,slug,title,price,currency,status,type,is_featured,area_id,region_id,bedrooms,bathrooms,living_area,cover,lifestyle_slugs" as "*").eq("site_id", site).in("is_test", TEST).in("status", LIVE)
+  return must(await publicClient(site).from("properties").select("id,slug,title,price,currency,status,is_featured,area_id,region_id,bedrooms,bathrooms,living_area,cover,type,lifestyle_slugs" as "*").eq("site_id", site).in("is_test", TEST).in("status", LIVE)
     .order("is_featured", { ascending: false }).order("published_at", { ascending: false }).limit(limit)) as Property[];
 }
 export async function getLatest(site: string, where: { area_id?: string; region_id?: string }, limit = 6) {

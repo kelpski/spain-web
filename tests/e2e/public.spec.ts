@@ -17,10 +17,19 @@ test("searching from the homepage", async ({ page }) => {
   await page.goto("/en/"); const form = page.locator("form").filter({ has: page.getByRole("button", { name: /search|show|see/i }) }).first(); await form.getByRole("button", { name: /search|show|see/i }).last().click(); await expect(page).toHaveURL(/\/en\/properties\//);
 });
 test("choosing a place on the homepage sets the photograph, the details and the search", async ({ page }) => {
-  await page.goto("/en/"); const madrid = page.locator("button[aria-controls='place-madrid']"); await expect(page.getByRole("link", { name: "Explore Madrid" })).toBeHidden();
-  await madrid.click(); await expect(madrid).toHaveAttribute("aria-expanded", "true"); await expect(page.getByRole("link", { name: "Explore Madrid" })).toBeVisible(); await expect(page.getByRole("search").getByLabel("Where")).toHaveValue("all-madrid");
-  await page.locator("button[aria-controls='place-barcelona']").click(); await expect(madrid).toHaveAttribute("aria-expanded", "false"); await page.getByRole("button", { name: "Search properties" }).click();
+  await page.goto("/en/"); const places = page.getByRole("group", { name: "Places" }), pick = (n: string) => places.getByRole("button", { name: n }), card = page.locator("#place"), where = page.getByRole("search").getByLabel("Where");
+  await expect(pick("Barcelona")).toHaveAttribute("aria-pressed", "true"); await expect(where).toHaveValue("all-barcelona");
+  await pick("Madrid").click(); await expect(pick("Barcelona")).toHaveAttribute("aria-pressed", "false"); await expect(card.getByRole("heading")).toHaveText("Madrid"); await expect(card.getByRole("link", { name: "Explore Madrid" })).toBeVisible(); await expect(where).toHaveValue("all-madrid");
+  // The other way round: the sentence moves the map.
+  await where.selectOption("soller"); await expect(pick("Mallorca")).toHaveAttribute("aria-pressed", "true"); await expect(where).toHaveValue("soller"); await where.selectOption(""); await expect(card.getByRole("heading")).toHaveText("Spain");
+  await where.selectOption("all-barcelona"); await page.getByRole("search").getByRole("button").click();
   await expect(page).toHaveURL(/region=barcelona/); await expect(page.getByRole("heading", { level: 1 })).toHaveText("Homes for sale in Barcelona");
+});
+test("the search sentence promises the number the search page shows", async ({ page }) => {
+  for (const [url, area, type, max, query] of [["/en/", "all-mallorca", "villa", "2000000", "region=mallorca&type=villa&maxPrice=2000000"], ["/en/", "", "apartment", "", "type=apartment"], ["/en/", "eixample", "", "", "area=eixample"], ["/en/madrid/", "", "", "1000000", "region=madrid&maxPrice=1000000"], ["/en/", "", "land", "250000", "type=land&maxPrice=250000"]]) {
+    await page.goto(url); const f = page.getByRole("search"); await f.locator("[name=area]").selectOption(area); await f.locator("[name=type]").selectOption(type); await f.locator("[name=maxPrice]").selectOption(max);
+    const total = (await (await page.request.get(`/api/properties/count/?${query}`)).json()).total; await expect(f.getByRole("button"), query).toHaveText(total === 1 ? "Show 1 home" : `Show ${total} homes`);
+  }
 });
 test("the home finder counts exactly what the search page shows", async ({ page }) => {
   await page.goto("/en/"); const status = page.locator("main [role=status]").first(), slider = page.getByLabel("Up to what price?"); const pick = (name: string) => page.locator("main label", { hasText: new RegExp(`^${name}$`) }).click();

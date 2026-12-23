@@ -75,7 +75,7 @@ export function EnquiryForm({ type, lang, cta, propertyId, region, areas = [], d
           <legend className="mb-1.5 text-[15px] font-semibold">{t.contactBy}</legend>
           <div className="grid grid-cols-3 gap-2">
             {(["email", "phone", "whatsapp"] as const).map((v) => (
-              <label key={v} className="flex min-h-11 cursor-pointer items-center justify-center rounded-button border border-control text-[15px] transition-colors has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
+              <label key={v} className="flex min-h-11 cursor-pointer items-center justify-center rounded-button border border-field text-[15px] transition-colors has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
                 <input type="radio" value={v} className="sr-only" {...register("preferred_contact")} />{{ email: "Email", phone: "Phone", whatsapp: "WhatsApp" }[v]}
               </label>
             ))}

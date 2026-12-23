@@ -13,7 +13,7 @@ import { track } from "@/lib/track";
 
 type Opt = { slug: string; name: string };
 type Props = { site?: string; lang: string; filters: Filters; total: number; chips: Chip[]; regions: Opt[]; areas: (Opt & { region: string })[]; lifestyles: Opt[]; features: Opt[] };
-const pill = "flex min-h-11 cursor-pointer select-none items-center rounded-button border border-control px-4 text-[15px] font-medium transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+const pill = "flex min-h-11 cursor-pointer select-none items-center rounded-button border border-field px-4 text-[15px] font-medium transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
 
 export function FilterBar({ site = "spain", lang, filters, total, chips, regions, areas, lifestyles, features }: Props) {
   const t = dict(lang, site).search, { types, conditions, prices: PRICE_STEPS } = vocabulary(site), router = useRouter();
@@ -59,9 +59,9 @@ export function FilterBar({ site = "spain", lang, filters, total, chips, regions
           <select aria-label={t.beds} className={sel} value={filters.beds ?? ""} onChange={(e) => quick({ beds: Number(e.target.value) || undefined })}><option value="">{t.beds}: {t.any.toLowerCase()}</option>{[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}+ {t.beds.toLowerCase()}</option>)}</select>
         </div>
         <Button variant="outline" size="sm" className="max-lg:flex-1" onClick={show}><SlidersHorizontal size={18} strokeWidth={1.75} aria-hidden /><span className="lg:hidden">{t.filters}</span><span className="max-lg:hidden">{t.more}</span>{chips.length > 0 && <span className="grid size-6 place-items-center rounded-full bg-primary text-xs text-white">{chips.length}<span className="sr-only"> active</span></span>}</Button>
-        <div className="flex rounded-button border border-control p-0.5" role="group" aria-label="View">
+        <div className="flex rounded-button border border-field p-0.5" role="group" aria-label="View">
           {([["grid", t.grid, LayoutGrid], ["map", t.map, MapIcon]] as const).map(([v, label, Icon]) => (
-            <button key={v} type="button" aria-pressed={filters.view === v} onClick={() => filters.view !== v && go({ ...filters, view: v, page: 1 })} className={cn("flex min-h-10 items-center gap-1.5 rounded-segment px-3 text-[15px] font-semibold transition-colors", filters.view === v ? "bg-primary text-white" : "hover:bg-pale")}><Icon size={17} strokeWidth={1.75} aria-hidden />{label}</button>
+            <button key={v} type="button" aria-pressed={filters.view === v} onClick={() => filters.view !== v && go({ ...filters, view: v, page: 1 })} className={cn("flex min-h-10 items-center gap-1.5 rounded-button px-3 text-[15px] font-semibold transition-colors", filters.view === v ? "bg-primary text-white" : "hover:bg-pale")}><Icon size={17} strokeWidth={1.75} aria-hidden />{label}</button>
           ))}
         </div>
       </div>

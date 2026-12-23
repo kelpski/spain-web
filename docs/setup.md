@@ -23,6 +23,7 @@ Variables beginning `NEXT_PUBLIC_` are visible to visitors and are fixed when th
 | `NEXT_PUBLIC_APP_ENV` | `production` on the live site only, otherwise `staging`. Production allows search engines and hides test records |
 | `NEXT_PUBLIC_BASE_URL` | `https://buypropertyinspain.eu` |
 | `ADMIN_URL` | Address of the admin, if different from the base address |
+| `NEXT_PUBLIC_BASE_URL_ITALY` | Staging only: the address of the Italian website, if it has its own. In production the domain table decides |
 | `DEFAULT_SITE` | `spain` on staging; **empty in production** |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase, project settings, API keys |
 | `SUPABASE_SECRET_KEY` | Same place. Full access: hosting settings only |
@@ -58,7 +59,12 @@ Variables beginning `NEXT_PUBLIC_` are visible to visitors and are fixed when th
    Never run `seed:test` on production; it refuses anyway.
 6. **First sign-in.** Open the invitation, choose a password, scan the two-factor code. Keep the backup of the authenticator app: only another Owner, or someone with access to Supabase, can reset it.
 7. **Admin, Settings.** Contact details, sender and notification address, company details, how long to keep enquiries. Nothing is deleted automatically until that period is set.
-8. **Check on the real services**: send each form, receive both emails, invite an Editor, reset a password, upload a photograph from a phone, publish and hide a home, open `/robots.txt` and `/sitemap.xml`.
+8. **The Italian website**, once its domain is chosen. It uses the same hosting, database and admin panel:
+   - Add the domain in the hosting, and its records at Resend and Turnstile.
+   - In Supabase, SQL editor: `insert into site_domains (host, site_id, is_primary) values ('<domain>', 'italy', true), ('www.<domain>', 'italy', false);`
+   - In the admin choose "Italy": fill in Settings, add homes, publish.
+   - When it may appear in search engines: `update sites set is_live = true where id = 'italy';`
+9. **Check on the real services**: send each form, receive both emails, invite an Editor, reset a password, upload a photograph from a phone, publish and hide a home, open `/robots.txt` and `/sitemap.xml`.
 
 ## Looking after it
 

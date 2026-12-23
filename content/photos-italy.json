@@ -24,7 +24,7 @@
   "license": "https://creativecommons.org/licenses/by-sa/4.0/"
  },
  "brolio-castle": {
-  "alt": "At Castello di Brolio, Chianti",
+  "alt": "Decorated ceiling at Castello di Brolio, Chianti",
   "credit": "Photo: Argentieri.Andrea, CC BY-SA 4.0",
   "author": "Argentieri.Andrea",
   "source": "https://commons.wikimedia.org/wiki/File:Gaiole_in_Chianti_-_Castello_di_Brolio_-_2025-09-15_13-42-25_004.jpg",
@@ -88,7 +88,7 @@
   "license": "https://creativecommons.org/licenses/by-sa/3.0/"
  },
  "cortona": {
-  "alt": "View over the Valdichiana from Cortona",
+  "alt": "Cortona on its hillside above the Valdichiana",
   "credit": "Photo: LigaDue, CC BY-SA 4.0",
   "author": "LigaDue",
   "source": "https://commons.wikimedia.org/wiki/File:CortonaPanorama3.jpg",
@@ -167,6 +167,14 @@
   "licence": "CC BY-SA 4.0",
   "license": "https://creativecommons.org/licenses/by-sa/4.0/"
  },
+ "lucignano": {
+  "alt": "Corner with flowers in Lucignano",
+  "credit": "Photo: Anna.Massini, CC BY 4.0",
+  "author": "Anna.Massini",
+  "source": "https://commons.wikimedia.org/wiki/File:Lucignano_-_Angolo_fiorito.jpg",
+  "licence": "CC BY 4.0",
+  "license": "https://creativecommons.org/licenses/by/4.0/"
+ },
  "tuscan-field": {
   "alt": "Trees and fields in Tuscany",
   "credit": "Photo: Martin Falbisoner, CC BY-SA 3.0",
@@ -175,124 +183,12 @@
   "licence": "CC BY-SA 3.0",
   "license": "https://creativecommons.org/licenses/by-sa/3.0/"
  },
- "crete-asciano": {
-  "alt": "PLACEHOLDER crete-asciano",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "siena-morning": {
-  "alt": "PLACEHOLDER siena-morning",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "lucca-roofs": {
-  "alt": "PLACEHOLDER lucca-roofs",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "forte-dei-marmi": {
-  "alt": "PLACEHOLDER forte-dei-marmi",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "viareggio-beach": {
-  "alt": "PLACEHOLDER viareggio-beach",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "pisa-lungarno": {
-  "alt": "PLACEHOLDER pisa-lungarno",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "raggiolo-house": {
-  "alt": "PLACEHOLDER raggiolo-house",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "castiglione": {
-  "alt": "PLACEHOLDER castiglione",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "old-interior": {
-  "alt": "PLACEHOLDER old-interior",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "raggiolo-lane": {
-  "alt": "PLACEHOLDER raggiolo-lane",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "raggiolo-street": {
-  "alt": "PLACEHOLDER raggiolo-street",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "lucignano": {
-  "alt": "PLACEHOLDER lucignano",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "elba": {
-  "alt": "PLACEHOLDER elba",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
  "florence-hills": {
-  "alt": "PLACEHOLDER florence-hills",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
- },
- "pienza-bench": {
-  "alt": "PLACEHOLDER pienza-bench",
-  "credit": "Photo: Eric Kilby, CC BY-SA 2.0",
-  "author": "Eric Kilby",
-  "source": "https://commons.wikimedia.org/wiki/File:Cypress_tree_alley_at_sunset_in_Asciano%2C_Tuscany.jpg",
-  "licence": "CC BY-SA 2.0",
-  "license": "https://creativecommons.org/licenses/by-sa/2.0/"
+  "alt": "Florence seen from the Rampe del Poggi",
+  "credit": "Photo: PROPOLI87, CC BY-SA 4.0",
+  "author": "PROPOLI87",
+  "source": "https://commons.wikimedia.org/wiki/File:Firenze_-_Vista_dalle_Rampe_del_Poggi.jpg",
+  "licence": "CC BY-SA 4.0",
+  "license": "https://creativecommons.org/licenses/by-sa/4.0/"
  }
 }

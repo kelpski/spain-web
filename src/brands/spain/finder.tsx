@@ -11,7 +11,7 @@ import { CARD_SIZES, GRID, PropertyCard } from "./property-card";
 
 type Opt = { slug: string; name: string };
 export type FinderHome = Pick<Property, "id" | "region_id" | "area_id" | "price" | "lifestyle_slugs">;
-const pill = "inline-flex min-h-11 cursor-pointer items-center rounded-brand border border-[#8fa1a9] px-4 text-[15px] font-semibold transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+const pill = "inline-flex min-h-11 cursor-pointer items-center rounded-button border border-field px-4 text-[15px] font-semibold transition-colors hover:border-primary has-checked:border-action has-checked:bg-action has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
 
 /** Answers three questions and shows the matching homes at once. Every answer uses the same rules as the search page it links to. */
 export function Finder({ lang, homes, total, places, lifestyles, areaNames }: { lang: string; homes: Property[]; total: number; places: (Opt & { id: string })[]; lifestyles: Opt[]; areaNames: Record<string, string> }) {
@@ -29,7 +29,7 @@ export function Finder({ lang, homes, total, places, lifestyles, areaNames }: { 
           <input id="finder-max" type="range" min={0} max={PRICE_STEPS.length} step={1} value={step} onChange={(e) => setStep(Number(e.target.value))} aria-valuetext={max === undefined ? "No limit" : money(max)} className="range mt-3" style={{ "--at": `${(step / PRICE_STEPS.length) * 100}%` } as React.CSSProperties} /></div>
         <div className="lg:col-span-2">{choice("finder-life", "What kind of life?", life, setLife, "Any", lifestyles)}</div>
       </div>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4"><p role="status" className="text-xl font-bold tracking-[-0.02em]">{n === 0 ? "No homes match yet" : touched ? `${n} ${n === 1 ? "home matches" : "homes match"}` : `${n} homes for sale`}</p>
+      <div className="mt-8 flex flex-wrap items-center justify-between gap-4"><p role="status" className="font-head text-2xl">{n === 0 ? "No homes match yet" : touched ? `${n} ${n === 1 ? "home matches" : "homes match"}` : `${n} homes for sale`}</p>
         {touched && <button type="button" onClick={() => { setRegion(""); setLife(""); setStep(PRICE_STEPS.length); }} className="link min-h-11">Start again</button>}</div>
       {n === 0 ? <div className="mt-4 rounded-brand border border-line p-6 md:p-10"><p className="t-body max-w-2xl">Try a higher price or another place. You can also tell us what you want, and we&apos;ll ask our local agencies.</p><Button asChild className="mt-6"><Link href="#enquire">Tell us what you want</Link></Button></div>
         : <div className={cn("mt-6", GRID)}>{found.slice(0, 6).map((p, i) => <div key={p.id} className={cn("fade-in", i > 2 && "max-sm:hidden")}><PropertyCard p={p} place={[areaNames[p.area_id ?? ""], places.find((x) => x.id === p.region_id)?.name].filter(Boolean).join(", ")} lang={lang} sizes={CARD_SIZES} /></div>)}</div>}

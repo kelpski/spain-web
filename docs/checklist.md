@@ -1,6 +1,6 @@
 # Project checklist
 
-Last updated 22 December 2026. "Tested" means tested automatically on the build machine, in a real browser on desktop and phone sizes, **against a local stand-in for Supabase and the email service**. Nothing has been connected to a real account yet.
+Last updated 23 December 2026. "Tested" means tested automatically on the build machine, in a real browser on desktop and phone sizes, **against a local stand-in for Supabase and the email service**. Nothing has been connected to a real account yet.
 
 ## Built and tested
 
@@ -15,7 +15,8 @@ Last updated 22 December 2026. "Tested" means tested automatically on the build 
 - [x] Personal data: export and erase one person, retention period
 - [x] All 89 old addresses redirect or answer "removed"
 - [x] Accessibility: automatic WCAG 2.2 AA check without findings on public and admin pages
-- [x] Italian brand separated: holding page only, no Spanish content
+- [x] Italian website: map of Italy with regions and areas, search, finder, comparison, homes with Italian details, guides, all forms; no Spanish content
+- [x] Italian admin: switch regions on and off, choose the main region, areas made of towns, Italian fields, photograph licences, import; an editor for one country sees nothing of the other
 
 ## Built, needs a real account to confirm
 
@@ -33,7 +34,6 @@ Last updated 22 December 2026. "Tested" means tested automatically on the build 
 - [ ] Speed measured on the real hosting with real photographs
 - [ ] A check with a screen reader by a person
 - [ ] Latvian (the structure is ready)
-- [ ] The Italian website (needs its own brief)
 
 ## Waiting for the owner
 
@@ -44,12 +44,14 @@ Last updated 22 December 2026. "Tested" means tested automatically on the build 
 - [ ] 10–15 real homes with prices, energy ratings, photographs and the agencies' written permission
 - [ ] Legal review of the privacy and cookie pages before launch; terms and company page are unpublished drafts
 - [ ] Review by a Spanish lawyer or tax adviser of three guides: buying process, costs, taxes. The system won't publish them without a reviewer's name
+- [ ] Italy: domain name; email, phone, WhatsApp; contact person with photograph; social accounts; partner agencies; whether the company details are the same
+- [ ] Italy: 10–15 real homes with energy certificates, and review of the three draft guides by an Italian adviser
 - [ ] How long to keep enquiries
 - [ ] Better launch photographs. The present ones are free ones from Flickr, only 1024 pixels wide, so they look soft on large screens
 
 ## Acceptance before launch
 
-- [ ] Every item in step 8 of [setup.md](setup.md)
+- [ ] Every item in step 9 of [setup.md](setup.md)
 - [ ] The owner has added a home and answered an enquiry from a phone, without help
 - [ ] No text, home or photograph marked TEST on the live site
 - [ ] A backup has been restored once

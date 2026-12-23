@@ -7,7 +7,7 @@ import type { Property } from "@/lib/types";
 import { homesText, matching, searchHref, useChoice, type PlaceRef } from "./choice";
 import { PropertyCard } from "./property-card";
 
-const pill = "inline-flex min-h-11 cursor-pointer items-center rounded-button border border-control bg-white px-4 text-[15px] font-medium transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
+const pill = "inline-flex min-h-11 cursor-pointer items-center rounded-button border border-field bg-white px-4 text-[15px] font-medium transition-colors hover:border-primary has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary";
 /** Three questions with the answers beside them. The rules are the search page's own, so the link always leads to the same homes. */
 export function Finder({ lang, homes, complete, regions, areas, settings }: { lang: string; homes: Property[]; complete: boolean; regions: PlaceRef[]; areas: PlaceRef[]; settings: { slug: string; name: string }[] }) {
   const { choice, choose } = useChoice(), { types, prices } = vocabulary("italy"), found = matching(homes, choice, regions, areas), n = found.length;

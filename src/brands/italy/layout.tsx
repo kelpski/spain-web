@@ -4,7 +4,7 @@ import { schemasFor } from "@/lib/content-schema";
 import type { Ctx } from "@/lib/context";
 import { getGuides, getPublishedPageSlugs, getRegions, isPreview } from "@/lib/data";
 import { IS_PRODUCTION } from "@/lib/env";
-import { hanken, ysabeau } from "@/lib/fonts";
+import { fonts } from "@/lib/fonts";
 import { Footer } from "./footer";
 import { Header } from "./header";
 
@@ -14,7 +14,7 @@ export async function ItalyLayout({ c, children }: { c: Ctx; children: React.Rea
   const live = regions.filter((r) => r.status === "published"), slugs = pages.map((p) => p.slug), bar = !IS_PRODUCTION || preview;
   const nav = (settings.navigation.header ?? []).filter((n) => (n.href !== "/blog/" || guides.length) && (n.href !== "/how-it-works/" || slugs.includes("how-it-works")));
   return (
-    <html lang={lang} data-site={site} className={`${hanken.variable} ${ysabeau.variable}`} data-scroll-behavior="smooth">
+    <html lang={lang} data-site={site} className={fonts} data-scroll-behavior="smooth">
       <body className="relative flex min-h-dvh flex-col" style={{ "--bar": bar ? "2rem" : "0px" } as React.CSSProperties}>
         <a href="#main" className="sr-only z-50 bg-white px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:left-2 focus:top-2">{c.t.skip}</a>
         {bar && <p className="bg-primary px-4 py-1 text-center text-sm font-medium leading-6 text-white lg:h-8">{preview ? <>Preview: you may be looking at unpublished content. <a className="underline" href={`/api/preview/?off=1&to=/${lang}/`}>Leave preview</a></> : "Test version. The homes shown here are samples, not real offers."}</p>}
