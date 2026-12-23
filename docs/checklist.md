@@ -39,7 +39,9 @@ Last updated 22 December 2026. "Tested" means tested automatically on the build 
 
 - [ ] Hosting, Supabase, Resend and Cloudflare accounts, in the business's name
 - [ ] Access to the domain, DNS, current hosting and Search Console
-- [ ] Contact person: name, role, short text, photograph, phone, WhatsApp. The old site shows +371 67 240 090; it was **not** copied because it needs confirming
+- [x] Phone: +371 2827 2328, given by the owner on 23 December 2026
+- [ ] Confirm that the same number is on WhatsApp; the website uses it for both
+- [ ] Contact person: name, role, short text, photograph
 - [ ] Company details: legal name, registration, address, VAT number
 - [ ] 10–15 real homes with prices, energy ratings, photographs and the agencies' written permission
 - [ ] Legal review of the privacy and cookie pages before launch; terms and company page are unpublished drafts
