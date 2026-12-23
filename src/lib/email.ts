@@ -108,7 +108,7 @@ async function compose(db: ReturnType<typeof serviceClient>, job: Json, about: A
     if (!homes?.length) return null;
     const ids = [...homes.map((h) => h.id), ...homes.map((h) => h.area_id).filter(Boolean)], { data: words } = s.locale === "en" ? { data: [] } : await db.from("translations").select("entity_id,fields").eq("locale", s.locale).eq("status", "published").in("entity_id", ids);
     const local = (x: string, text: string) => (words?.find((w) => w.entity_id === x)?.fields as Json | undefined)?.[text] ?? text;
-    return { mail: newsletterEmail(job.template, { ...mail, homes: homes.map((h) => { const a = areas?.find((x) => x.id === h.area_id); return { title: local(h.id, h.title), slug: h.slug, price: h.price, currency: h.currency, place: a ? _(local(a.id, a.name)) : "", image: h.cover?.path ? mediaUrl(h.cover.path) : null }; }) }), reply: fallback };
+    return { mail: newsletterEmail(job.template, { ...mail, homes: homes.map((h) => { const a = areas?.find((x) => x.id === h.area_id); return { title: local(h.id, h.title), slug: h.slug, price: h.price, currency: h.currency, place: a ? mail._(local(a.id, a.name)) : "", image: h.cover?.path ? mediaUrl(h.cover.path) : null }; }) }), reply: fallback };
   }
   const { data: enquiry } = await db.from("enquiries").select("*").eq("id", job.enquiry_id).single();
   const { data: property } = enquiry!.property_id ? await db.from("properties").select("title,reference,slug").eq("id", enquiry!.property_id).maybeSingle() : { data: null };
