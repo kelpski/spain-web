@@ -1,4 +1,5 @@
 "use client";
+import { useSay } from "./words";
 import "maplibre-gl/dist/maplibre-gl.css";
 import type { GeoJSONSource, Map as MapLibre } from "maplibre-gl";
 import { useEffect, useRef } from "react";
@@ -10,17 +11,19 @@ export type Pin = { id: string; lat: number; lng: number; label: string };
 const DRAWN: Record<string, () => Promise<{ default: DrawnMap }>> = { spain: () => import("@/lib/geo/map-spain"), italy: () => import("@/lib/geo/map-italy") };
 
 export default function MapView({ pins, active, onSelect, tiles, radiusKm, className, site = "spain" }: { site?: string; pins: Pin[]; active?: string | null; onSelect?: (ids: string[]) => void; tiles: boolean; radiusKm?: number; className?: string }) {
+  const _ = useSay(), words = useRef(_);
   const box = useRef<HTMLDivElement>(null), map = useRef<MapLibre | null>(null), select = useRef(onSelect), redraw = useRef<(() => void) | null>(null), current = useRef(active);
   useEffect(() => { select.current = onSelect; });
   useEffect(() => { current.current = active; redraw.current?.(); }, [active]);
   const key = JSON.stringify(pins);
   useEffect(() => {
-    let gone = false, m: MapLibre;
+    let gone = false, m: MapLibre; const _ = words.current;
     void Promise.all([import("maplibre-gl"), DRAWN[site]()]).then(([lib, { default: drawn }]) => {
       if (gone || !box.current) return;
       lib.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
       const list = JSON.parse(key) as Pin[];
-      m = map.current = new lib.Map({ container: box.current, style: tiles && MAP_STYLE_URL ? MAP_STYLE_URL : structuredClone(drawn.style), center: drawn.center, zoom: 5, minZoom: 4, maxZoom: 13.5, attributionControl: tiles && MAP_STYLE_URL ? { compact: true } : false, cooperativeGestures: !!radiusKm, dragRotate: false });
+      m = map.current = new lib.Map({ container: box.current, style: tiles && MAP_STYLE_URL ? MAP_STYLE_URL : structuredClone(drawn.style), center: drawn.center, zoom: 5, minZoom: 4, maxZoom: 13.5, attributionControl: tiles && MAP_STYLE_URL ? { compact: true } : false, cooperativeGestures: !!radiusKm, dragRotate: false,
+        locale: { "Map.Title": _("Map"), "NavigationControl.ZoomIn": _("Zoom in"), "NavigationControl.ZoomOut": _("Zoom out"), "CooperativeGesturesHandler.MobileHelpText": _("Use two fingers to move the map"), "CooperativeGesturesHandler.WindowsHelpText": _("Use Ctrl + scroll to zoom the map"), "CooperativeGesturesHandler.MacHelpText": _("Use ⌘ + scroll to zoom the map") } });
       m.addControl(new lib.NavigationControl({ showCompass: false }), "top-right");
       m.touchZoomRotate.disableRotation();
       if (radiusKm && list[0]) { m.jumpTo({ center: [list[0].lng, list[0].lat], zoom: 9 }); }
@@ -46,7 +49,7 @@ export default function MapView({ pins, active, onSelect, tiles, radiusKm, class
             seen.add(k);
             if (!markers.has(k)) {
               const at = (f.geometry as GeoJSON.Point).coordinates as [number, number], el = document.createElement("button");
-              el.type = "button"; el.className = "map-pin"; el.textContent = pr.cluster ? `${pr.point_count} homes` : pr.label; el.dataset.id = pr.cluster ? "" : pr.id;
+              el.type = "button"; el.className = "map-pin"; el.textContent = pr.cluster ? _.n("{n} home|{n} homes", pr.point_count) : pr.label; el.dataset.id = pr.cluster ? "" : pr.id;
               el.addEventListener("click", async (e) => {
                 e.stopPropagation();
                 if (!pr.cluster) return select.current?.([pr.id]);
@@ -65,5 +68,5 @@ export default function MapView({ pins, active, onSelect, tiles, radiusKm, class
     });
     return () => { gone = true; redraw.current = null; m?.remove(); };
   }, [key, tiles, radiusKm, site]);
-  return <div className={className} role="region" aria-label="Map"><div ref={box} className="size-full" /></div>;
+  return <div className={className} role="region" aria-label={_("Map")}><div ref={box} className="size-full" /></div>;
 }

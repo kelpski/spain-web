@@ -23,7 +23,7 @@ async function load(params: P["params"]) {
 }
 export async function generateMetadata({ params }: P) {
   const { c, page, region } = await load(params);
-  if (page) return meta(c, `/${page.slug}/`, { title: page.title, description: clip(plainText(page.content.main?.body ?? ""), 155), seo: page.seo });
+  if (page) return meta(c, `/${page.slug}/`, { title: c._(page.title), description: clip(plainText(page.content.main?.body ?? ""), 155), seo: page.seo });
   if (c.site.id === "italy") return (await import("@/brands/italy/pages/region")).regionMeta(c, region!);
   return meta(c, `/${region!.slug}/`, { title: `Property for sale in ${region!.name}`, description: region!.content.lead, seo: region!.seo, image: region!.hero });
 }
@@ -34,7 +34,7 @@ export default async function OneSegment({ params }: P) {
   return <RegionPage c={c} r={region!} />;
 }
 function Legal({ c, page }: { c: Ctx; page: Page }) {
-  return <div className="wrap pb-24 pt-6 md:pt-8"><Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: page.title, href: `${c.base}/${page.slug}/` }]} /><h1 className="t-page mt-8">{page.title}</h1><p className="mt-3 text-muted">{c.t.guides.updated} {date(page.updated_at)}</p><Prose html={page.content.main?.body ?? ""} className="mt-10" /></div>;
+  return <div className="wrap pb-24 pt-6 md:pt-8"><Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: c._(page.title), href: `${c.base}/${page.slug}/` }]} /><h1 className="t-page mt-8">{c._(page.title)}</h1><p className="mt-3 text-muted">{c.t.guides.updated} {date(page.updated_at, undefined, c.lang)}</p><Prose html={page.content.main?.body ?? ""} className="mt-10" /></div>;
 }
 async function RegionPage({ c, r }: { c: Ctx; r: Region }) {
   const site = c.site.id;

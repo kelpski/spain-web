@@ -1,5 +1,6 @@
 /** Twelve clearly labelled sample homes for the Italian website. Refuses to run against a live website. */
 import { randomUUID } from "node:crypto";
+import { pages } from "../src/lib/i18n/words-pages";
 import { db, isLocal, isProduction, ok, photos } from "./lib";
 if (isProduction || (!isLocal && process.env.ALLOW_TEST_DATA !== "yes")) { console.error("Refusing: sample data is only for local or staging projects (set ALLOW_TEST_DATA=yes on staging)."); process.exit(1); }
 const photo = photos("content/photos-italy", "content/photos-italy.json", "italy"), site = "italy";
@@ -20,23 +21,53 @@ const list = [
   H("Country estate with olives and woodland", "maremma", [42.72, 11.35], "open-countryside", { type: "estate", price: null, price_on_request: true, bedrooms: 8, bathrooms: 7, living_area: 780, land_area: 340000, olive_grove_area: 60000, olive_trees: 900, woodland_area: 150000, year_built: 1890, condition: "restored", energy_rating: "D", energy_index: 132, ...country, water_source: ["well", "shared"], unpaved_metres: 2500, outbuildings: [{ name: "Olive store", size: "160", state: "usable" }, { name: "Farm manager's house", size: "110", state: "restored" }] }, ["pool", "guest-house", "stables", "wine-cellar", "countryside-view"], ["tuscan-road", "farmhouses-ponte-darbia", "maremma-park"]),
   H("Sold: house on the tufa", "maremma", [42.634, 11.67], "hill-towns", { type: "village-house", price: 210000, bedrooms: 3, bathrooms: 1, living_area: 120, year_built: 1650, condition: "restored", energy_rating: "G", heating: ["wood"], listed_status: "not-listed", water_source: ["mains"] }, ["wine-cellar"], ["pitigliano", "lucignano"], { status: "sold" }),
 ];
+/** The sample texts in Russian, French and Spanish: they show how the translations of a home look, and test them. */
+const TITLES: Record<string, [string, string, string]> = {
+  "Restored farmhouse with olive grove": ["Отреставрированная ферма с оливковой рощей", "Ferme restaurée avec oliveraie", "Casa de campo restaurada con olivar"],
+  "Farmhouse on a ridge": ["Ферма на гребне холма", "Ferme sur une crête", "Casa de campo en una loma"],
+  "Unrestored stone farmhouse": ["Неотреставрированная каменная ферма", "Ferme en pierre non restaurée", "Casa de campo de piedra sin restaurar"],
+  "Village house with small terrace": ["Деревенский дом с небольшой террасой", "Maison de village avec petite terrasse", "Casa de pueblo con pequeña terraza"],
+  "Apartment on the ridge of Siena": ["Квартира на холме Сиены", "Appartement sur la crête de Sienne", "Piso en la loma de Siena"],
+  "Farmhouse in the clay hills": ["Ферма среди глиняных холмов", "Ferme dans les collines d’argile", "Casa de campo en las colinas de arcilla"],
+  "Apartment near the Arno": ["Квартира рядом с Арно", "Appartement près de l’Arno", "Piso cerca del Arno"],
+  "Town house inside the walls": ["Городской дом внутри стен", "Maison de ville dans les remparts", "Casa urbana dentro de las murallas"],
+  "Villa above the plain of Lucca": ["Вилла над равниной Лукки", "Villa au-dessus de la plaine de Lucques", "Villa sobre la llanura de Lucca"],
+  "Apartment a short walk from the beach": ["Квартира в нескольких шагах от пляжа", "Appartement à quelques pas de la plage", "Piso a un paseo de la playa"],
+  "Brick farmhouse between Pisa and Volterra": ["Кирпичная ферма между Пизой и Вольтеррой", "Ferme en brique entre Pise et Volterra", "Casa de campo de ladrillo entre Pisa y Volterra"],
+  "Country estate with olives and woodland": ["Поместье с оливами и лесом", "Domaine avec oliviers et bois", "Finca con olivos y bosque"],
+  "Sold: house on the tufa": ["Продано: дом на туфе", "Vendue : maison sur le tuf", "Vendida: casa sobre la toba"],
+};
+const SAMPLE: Record<string, [string, string, string]> = {
+  "This is sample text for testing the website. It does not describe a real home, and the photographs show places in Tuscany rather than a house for sale.": ["Это пример текста для проверки сайта. Он не описывает реальный дом, а на фотографиях — места в Тоскане, а не дом на продажу.", "Ceci est un texte d’exemple pour tester le site. Il ne décrit pas une vraie maison, et les photos montrent des lieux de Toscane plutôt qu’une maison à vendre.", "Este es un texto de ejemplo para probar el sitio web. No describe una casa real, y las fotografías muestran lugares de la Toscana y no una casa en venta."],
+  "A real description says what the rooms are like, what has been done to the building and what still needs doing.": ["Настоящее описание расскажет, какие здесь комнаты, что уже сделано в доме и что ещё предстоит.", "Une vraie description dit comment sont les pièces, ce qui a été fait dans le bâtiment et ce qui reste à faire.", "Una descripción real cuenta cómo son las habitaciones, qué se ha hecho en el edificio y qué falta por hacer."],
+  "Layout": ["Планировка", "Disposition", "Distribución"], "Kitchen with room for a table": ["Кухня, где помещается стол", "Cuisine avec place pour une table", "Cocina con espacio para una mesa"],
+  "Living room with a fireplace or wide window": ["Гостиная с камином или широким окном", "Séjour avec cheminée ou large fenêtre", "Salón con chimenea o ventana amplia"], "Main bedroom with its own bathroom": ["Главная спальня со своей ванной", "Chambre principale avec sa salle de bains", "Dormitorio principal con baño propio"],
+  "Sample village": ["Деревня (пример)", "Village (exemple)", "Pueblo (ejemplo)"], "Shops and bar": ["Магазины и бар", "Commerces et bar", "Tiendas y bar"], "Barn": ["Сарай", "Grange", "Granero"], "Bread oven": ["Хлебная печь", "Four à pain", "Horno de pan"], "Guest house": ["Гостевой дом", "Maison d’amis", "Casa de invitados"], "Pigsty": ["Свинарник", "Porcherie", "Pocilga"], "Lemon house": ["Лимонарий", "Limonaia", "Invernadero de limoneros"], "Olive store": ["Склад для олив", "Réserve à olives", "Almacén de aceitunas"], "Farm manager's house": ["Дом управляющего", "Maison du régisseur", "Casa del encargado"],
+  "1st": ["1-й", "1er", "1.ª"], "2nd": ["2-й", "2e", "2.ª"], "3rd": ["3-й", "3e", "3.ª"], "Sample note: changes to the front need permission.": ["Пример примечания: изменения фасада требуют разрешения.", "Exemple de note : toute modification de la façade demande une autorisation.", "Nota de ejemplo: los cambios en la fachada necesitan permiso."],
+};
 async function main() {
   const areas = ok(await db.from("areas").select("id,slug,name,region_id").eq("site_id", site)) as { id: string; slug: string; name: string; region_id: string }[], life = ok(await db.from("lifestyles").select("id,slug").eq("site_id", site)) as { id: string; slug: string }[];
   const agency = (ok(await db.from("agencies").insert({ site_id: site, name: "TEST Agenzia (sample)", status: "active", email: "agenzia@example.test", notes: "Sample record for testing" }).select("id").single()) as { id: string }).id;
   for (const [i, x] of list.entries()) {
     const a = areas.find((q) => q.slug === x.area)!, title = `TEST ${x.t}`, slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
-    const description = `<p>This is sample text for testing the website. It does not describe a real home, and the photographs show places in Tuscany rather than a house for sale.</p><p>${x.t.replace(/^Sold: /, "")} in ${/^the /i.test(a.name) ? "" : "the area of "}${a.name}. A real description says what the rooms are like, what has been done to the building and what still needs doing.</p><h3>Layout</h3><ul><li>Kitchen with room for a table</li><li>Living room with a fireplace or wide window</li><li>Main bedroom with its own bathroom</li></ul>`;
+    const description = `<p>This is sample text for testing the website. It does not describe a real home, and the photographs show places in Tuscany rather than a house for sale.</p><p>A real description says what the rooms are like, what has been done to the building and what still needs doing.</p><h3>Layout</h3><ul><li>Kitchen with room for a table</li><li>Living room with a fireplace or wide window</li><li>Main bedroom with its own bathroom</li></ul>`;
     const p = ok(await db.from("properties").insert({ site_id: site, title, slug, description, region_id: a.region_id, area_id: a.id, is_test: true, approx_lat: x.at[0], approx_lng: x.at[1], nearby: [{ name: "Sample village", kind: "Shops and bar", distance: "3 km" }], ...x.o }).select("id").single()) as { id: string };
     ok(await db.from("property_private").update({ agency_id: agency, publication_permission: true, permission_note: "Sample data", last_confirmed_at: new Date(Date.now() - i * 6 * 864e5).toISOString().slice(0, 10), internal_notes: "Sample record" }).eq("property_id", p.id).select("property_id"));
     ok(await db.from("property_features").insert(x.features.map((feature_slug) => ({ property_id: p.id, feature_slug }))).select("property_id"));
     ok(await db.from("property_lifestyles").insert({ property_id: p.id, lifestyle_id: life.find((l) => l.slug === x.life)!.id }).select("property_id"));
-    for (const [n, name] of x.pics.entries()) { const img = await photo(name); ok(await db.from("property_photos").insert({ property_id: p.id, ...img, alt: `Sample photograph: ${img.alt}`, position: n, is_cover: n === 0 }).select("id")); }
+    const alts: string[] = [];
+    for (const [n, name] of x.pics.entries()) { const img = await photo(name); alts.push(img.alt); ok(await db.from("property_photos").insert({ property_id: p.id, ...img, alt: `Sample photograph: ${img.alt}`, position: n, is_cover: n === 0 }).select("id")); }
+    ok(await db.from("translations").insert(["ru", "fr", "es"].map((locale, n) => ({ site_id: site, entity: "properties", entity_id: p.id, locale, status: "published", fields: { [title]: `TEST ${TITLES[x.t][n]}`, ...Object.fromEntries(Object.entries(SAMPLE).map(([k, v]) => [k, v[n]])), ...Object.fromEntries(alts.map((a) => [`Sample photograph: ${a}`, `${["Пример фотографии: ", "Photo d’exemple : ", "Fotografía de ejemplo: "][n]}${pages[a]?.[n] ?? a}`])) } }))).select("id"));
     ok(await db.from("properties").update({ status: "available", published_at: new Date(Date.now() - i * 864e5).toISOString() }).eq("id", p.id).select("id"));
     if (x.featured) ok(await db.from("properties").update({ is_featured: true, featured_order: i }).eq("id", p.id).select("id"));
     if (x.status) ok(await db.from("properties").update({ status: x.status }).eq("id", p.id).select("id"));
   }
   ok(await db.from("site_settings").update({ value: { email: "info@buypropertyinitaly.eu", phone: "", whatsapp: "+371 28 272 328", person_name: "TEST contact person", person_role: "Sample role", person_bio: "Sample text. The real name, photograph and introduction are added in the admin panel, under Settings.", person_photo: null } }).eq("site_id", site).eq("key", "contact").select("key"));
   ok(await db.from("site_settings").update({ value: { notify_email: "owner@example.test", from_email: "italy@example.test", reply_to: "" } }).eq("site_id", site).eq("key", "notifications").select("key"));
+  // The real addresses are not known yet: these open the front page of each platform, and the first test website of the Spanish site.
+  ok(await db.from("site_settings").update({ value: { accounts: [["Instagram", "https://www.instagram.com/"], ["Instagram, second account", "https://www.instagram.com/?2"], ["Facebook", "https://www.facebook.com/"], ["X (Twitter)", "https://x.com/"]].map(([label, url]) => ({ label: `TEST ${label}`, url })) } }).eq("site_id", site).eq("key", "social").select("key"));
+  const nav = (ok(await db.from("site_settings").select("value").eq("site_id", site).eq("key", "navigation").single()) as { value: object }).value;
+  ok(await db.from("site_settings").update({ value: { ...nav, sister_url: "https://kelpski.github.io/spain-web/", sister_label: "Buy Property in Spain" } }).eq("site_id", site).eq("key", "navigation").select("key"));
   ok(await db.from("pages").update({ status: "published", content: { main: { body: "<h2>Sample legal text for testing</h2><p>This is not a real policy. The approved text is added in Website content.</p>" } } }).eq("site_id", site).in("slug", ["privacy", "cookies", "terms"]).select("slug"));
   const email = "editor-italy@example.test", { data, error } = await db.auth.admin.createUser({ email, password: process.env.TEST_PASSWORD ?? "local-test-password-1", email_confirm: true }); if (error) throw error;
   ok(await db.from("profiles").insert({ id: data.user!.id, email, full_name: "TEST Editor Italy", role: "editor" }).select("id"));

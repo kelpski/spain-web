@@ -25,7 +25,7 @@ export const formsFor = (site: string) => { const TYPES = vocabulary(site).types
 export const forms = formsFor("spain");
 export type FormType = keyof typeof forms;
 
-const attribution = z.object({
+export const attribution = z.object({
   landing_page: opt(500), submission_page: opt(500), referrer: opt(500),
   utm_source: opt(100), utm_medium: opt(100), utm_campaign: opt(100), utm_content: opt(100),
 }).partial();

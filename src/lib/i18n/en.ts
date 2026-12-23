@@ -9,7 +9,7 @@ export const en = {
     similar: "Homes you could consider", tell: "Tell us what you're looking for",
   },
   property: {
-    onRequest: "Price on request", featured: "Featured", reserved: "Reserved", sold: "Sold", beds: "bedrooms", bed: "bedroom", baths: "bathrooms", bath: "bathroom",
+    onRequest: "Price on request", featured: "Featured", reserved: "Reserved", sold: "Sold", beds: "bedrooms", bed: "bedroom", baths: "bathrooms", bath: "bathroom", nBeds: (n: number) => (n === 1 ? "1 bedroom" : `${n} bedrooms`), nBaths: (n: number) => (n === 1 ? "1 bathroom" : `${n} bathrooms`), ofLand: (x: string) => `${x} of land`,
     photos: (n: number) => `View all ${n} photos`, share: "Share", copied: "Link copied", reference: "Reference", about: "About this home", specs: "Details", features: "Features and amenities",
     costs: "Running costs", media: "Plans, video and documents", location: "Location", approx: "The marker shows the general area, not the exact address. The agency shares the address when a viewing is arranged.",
     nearby: "Nearby", similar: "Similar homes", back: "Back to results", enquire: "Enquire about this property",

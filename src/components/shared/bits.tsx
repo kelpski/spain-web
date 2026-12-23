@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { LabelledNav } from "./words";
 import { cleanHtml } from "@/lib/sanitize";
 
 export function JsonLd({ data }: { data: object }) {
@@ -10,7 +11,7 @@ export function Prose({ html, className }: { html: string; className?: string })
 }
 export function Breadcrumbs({ items, origin }: { items: { name: string; href: string }[]; origin: string }) {
   return (
-    <nav aria-label="Breadcrumb" className="text-sm text-muted">
+    <LabelledNav label="Breadcrumb" className="text-sm text-muted">
       <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
         {items.map((c, i) => (
           <li key={c.href} className="flex items-center gap-1.5">
@@ -20,7 +21,7 @@ export function Breadcrumbs({ items, origin }: { items: { name: string; href: st
         ))}
       </ol>
       <JsonLd data={{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: items.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: origin + c.href })) }} />
-    </nav>
+    </LabelledNav>
   );
 }
 export function Credit({ text, top, className }: { text?: string | null; top?: boolean; className?: string }) {

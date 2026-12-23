@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, type KeyboardEvent, type RefObject } from "react";
+import { useSay } from "@/components/shared/words";
 import { cn } from "@/lib/cn";
 import { COUNTRY, frame, type Box } from "@/lib/geo/italy";
 import type { MapData, MapPlace } from "./map-data";
@@ -8,7 +9,7 @@ const key = (act: () => void) => (e: KeyboardEvent) => { if (e.key === "Enter" |
 const still = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 /** Two short lines read better on a small area than one long one. */
 /** “Siena and the Crete Senesi” is “Siena” on the map: short enough to read, and the full name is in the button. */
-const short = (name: string) => name.split(" and ")[0];
+const short = (name: string) => name.split(/ (?:and|et|y|и) /)[0];
 /** Largest places first. A name that would lie over another one moves a line up or down, and is left out when that doesn't help. */
 function readable(list: MapPlace[], size: number) {
   const taken: number[][] = [];
@@ -28,7 +29,7 @@ function readable(list: MapPlace[], size: number) {
 export function ItalyMap({ data, zoom, region, area, onRegion, onArea, onQuiet, onSettled, svg, className }: {
   data: MapData; zoom: string; region: string; area: string; onRegion: (slug: string) => void; onArea: (slug: string) => void; onQuiet?: (name: string) => void; onSettled?: () => void; svg?: RefObject<SVGSVGElement | null>; className?: string;
 }) {
-  const own = useRef<SVGSVGElement>(null), ref = svg ?? own, open = data.regions.find((r) => r.slug === zoom), target = open ? frame(open.box) : COUNTRY;
+  const _ = useSay(), own = useRef<SVGSVGElement>(null), ref = svg ?? own, open = data.regions.find((r) => r.slug === zoom), target = open ? frame(open.box) : COUNTRY;
   const view = useRef<Box>(target), settled = useRef(onSettled), [width, setWidth] = useState(430), [first] = useState(target.join(" "));
   useEffect(() => { settled.current = onSettled; });
   const to = target.join(" ");
@@ -49,13 +50,13 @@ export function ItalyMap({ data, zoom, region, area, onRegion, onArea, onQuiet, 
   const unit = target[2] / width, size = 14.5 * unit;
   const shape = (p: MapPlace, on: boolean, act: () => void, what: string) => <path key={p.id} d={p.d} className={cn("place", on && "is-on")} role="button" tabIndex={0} aria-pressed={on} aria-label={`${p.name}, ${what}`} onClick={act} onKeyDown={key(act)}><title>{p.name}</title></path>;
   const label = (p: MapPlace) => <text key={p.id} x={p.at[0]} y={p.at[1] + size * 0.35} fontSize={size}>{short(p.name)}</text>;
-  const say = (n: number) => (n ? (n === 1 ? "1 home" : `${n} homes`) : "no homes listed yet");
+  const say = (n: number) => (n ? _.n("{n} home|{n} homes", n) : _("no homes listed yet"));
   return (
-    <svg ref={ref} viewBox={first} className={cn("it-map", className)} style={{ aspectRatio: `${COUNTRY[2]} / ${COUNTRY[3]}` }} role="group" aria-label={open ? `Map of ${open.name}` : "Map of Italy"}>
-      {!open && data.quiet.map((q) => <path key={q.name} d={q.d} className="quiet" data-hint={onQuiet ? "" : undefined} onClick={onQuiet && (() => onQuiet(q.name))}><title>{`${q.name}: no homes yet`}</title></path>)}
+    <svg ref={ref} viewBox={first} className={cn("it-map", className)} style={{ aspectRatio: `${COUNTRY[2]} / ${COUNTRY[3]}` }} role="group" aria-label={open ? _("Map: {place}", { place: open.name }) : _("Map of Italy")}>
+      {!open && data.quiet.map((q) => <path key={q.name} d={q.d} className="quiet" data-hint={onQuiet ? "" : undefined} onClick={onQuiet && (() => onQuiet(q.name))}><title>{_("{place}: no homes yet", { place: _(q.name) })}</title></path>)}
       {!open && data.regions.map((r) => shape(r, r.slug === region, () => onRegion(r.slug), say(r.count)))}
       {!open && data.regions.length > 1 && readable(data.regions.filter((r) => r.slug !== region), size).map(label)}
-      {open && <g className="fade-in">{open.rest && <path d={open.rest} className="quiet"><title>{`Elsewhere in ${open.name}`}</title></path>}{open.areas.map((a) => shape(a, a.slug === area, () => onArea(a.slug), say(a.count)))}{readable(open.areas.filter((a) => a.slug !== area), size).map(label)}</g>}
+      {open && <g className="fade-in">{open.rest && <path d={open.rest} className="quiet"><title>{_("Elsewhere in {place}", { place: open.name })}</title></path>}{open.areas.map((a) => shape(a, a.slug === area, () => onArea(a.slug), say(a.count)))}{readable(open.areas.filter((a) => a.slug !== area), size).map(label)}</g>}
     </svg>
   );
 }

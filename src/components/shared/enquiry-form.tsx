@@ -5,20 +5,22 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm, type Resolver } from "react-hook-form";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
+import { useSay } from "./words";
 import { Turnstile } from "./turnstile";
 import { TURNSTILE_SITE_KEY } from "@/lib/env";
 import { formsFor, type FormType } from "@/lib/enquiry";
 import { dict } from "@/lib/i18n";
+import type { Say } from "@/lib/i18n/say";
 import { BUDGETS, TIMEFRAMES, vocabulary } from "@/lib/options";
 import { attribution, track } from "@/lib/track";
 
 type Values = Record<string, string>;
-const options = (o: Record<string, string>) => Object.entries(o).map(([v, l]) => <option key={v} value={v}>{l}</option>);
+const options = (o: Record<string, string>, _: Say) => Object.entries(o).map(([v, l]) => <option key={v} value={v}>{_(l)}</option>);
 
 export function EnquiryForm({ type, lang, cta, propertyId, region, areas = [], defaults = {}, privacyHref, compact, site = "spain" }: {
   type: FormType; lang: string; cta: string; propertyId?: string; region?: string; areas?: { slug: string; name: string }[]; defaults?: Values; privacyHref: string | null; compact?: boolean; site?: string;
 }) {
-  const t = dict(lang, site).form, { types } = vocabulary(site);
+  const _ = useSay(), t = dict(lang, site).form, { types } = vocabulary(site);
   const [state, setState] = useState<"idle" | "sent">("idle");
   const [problem, setProblem] = useState("");
   const [sentTo, setSentTo] = useState("");
@@ -34,7 +36,7 @@ export function EnquiryForm({ type, lang, cta, propertyId, region, areas = [], d
     resolver: zodResolver(formsFor(site)[type] as never) as unknown as Resolver<Values>, defaultValues: { preferred_contact: "email", ...defaults }, shouldFocusError: true,
   });
   const by = watch("preferred_contact");
-  const err = (k: string) => errors[k]?.message as string | undefined;
+  const err = (k: string) => errors[k]?.message ? _(errors[k]!.message as string) : undefined;
   useEffect(() => { if (state === "sent") thanks.current?.focus(); }, [state]);
 
   const submit = handleSubmit(async (values) => {
@@ -49,7 +51,7 @@ export function EnquiryForm({ type, lang, cta, propertyId, region, areas = [], d
       const body = await res.json().catch(() => ({}));
       if (res.ok) { setSentTo(values.email); setState("sent"); key.current = ""; track("Enquiry sent", { type }); reset({ preferred_contact: "email", ...defaults }); setMarketing(false); return; }
       if (body.fields) { const names = Object.keys(body.fields); names.forEach((n) => setError(n, { message: body.fields[n] })); setFocus(names[0]); setProblem(t.check); }
-      else setProblem(body.error ?? t.failed);
+      else setProblem(body.error ? _(body.error) : t.failed);
     } catch { setProblem(t.failed); } finally { token.current = ""; setRound((r) => r + 1); }
   }, () => setProblem(""));
 
@@ -76,7 +78,7 @@ export function EnquiryForm({ type, lang, cta, propertyId, region, areas = [], d
           <div className="grid grid-cols-3 gap-2">
             {(["email", "phone", "whatsapp"] as const).map((v) => (
               <label key={v} className="flex min-h-11 cursor-pointer items-center justify-center rounded-button border border-field text-[15px] transition-colors has-checked:border-primary has-checked:bg-primary has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-primary">
-                <input type="radio" value={v} className="sr-only" {...register("preferred_contact")} />{{ email: "Email", phone: "Phone", whatsapp: "WhatsApp" }[v]}
+                <input type="radio" value={v} className="sr-only" {...register("preferred_contact")} />{{ email: _("Email"), phone: _("Phone"), whatsapp: "WhatsApp" }[v]}
               </label>
             ))}
           </div>
@@ -88,16 +90,16 @@ export function EnquiryForm({ type, lang, cta, propertyId, region, areas = [], d
       {type === "requirements" && (
         <div className={`grid gap-4 ${half}`}>
           <Field label={t.preferredArea}><select className="field" {...register("area")}><option value="">{t.noPreference}</option>{areas.map((a) => <option key={a.slug} value={a.slug}>{a.name}</option>)}</select></Field>
-          <Field label={dict(lang, site).search.type}><select className="field" {...register("property_type")}><option value="">{t.noPreference}</option>{options(types)}</select></Field>
-          <Field label={t.budget}><select className="field" {...register("budget")}><option value="">{t.noPreference}</option>{options(BUDGETS)}</select></Field>
-          <Field label={t.timeframe}><select className="field" {...register("timeframe")}><option value="">{t.noPreference}</option>{options(TIMEFRAMES)}</select></Field>
+          <Field label={dict(lang, site).search.type}><select className="field" {...register("property_type")}><option value="">{t.noPreference}</option>{options(types, _)}</select></Field>
+          <Field label={t.budget}><select className="field" {...register("budget")}><option value="">{t.noPreference}</option>{options(BUDGETS, _)}</select></Field>
+          <Field label={t.timeframe}><select className="field" {...register("timeframe")}><option value="">{t.noPreference}</option>{options(TIMEFRAMES, _)}</select></Field>
         </div>
       )}
       {type === "seller" && (
         <>
           <Field label={t.location} error={err("location")}><input className="field" {...register("location")} /></Field>
           <div className={`grid gap-4 ${half}`}>
-            <Field label={dict(lang, site).search.type} error={err("property_type")}><select className="field" {...register("property_type")}><option value="">Choose a type</option>{options(types)}</select></Field>
+            <Field label={dict(lang, site).search.type} error={err("property_type")}><select className="field" {...register("property_type")}><option value="">{_("Choose a type")}</option>{options(types, _)}</select></Field>
             <Field label={t.askingPrice} optional={t.optional}><input className="field" inputMode="numeric" placeholder="€" {...register("asking_price")} /></Field>
           </div>
         </>

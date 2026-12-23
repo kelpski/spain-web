@@ -1,13 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 import ExcelJS from "exceljs";
 import sharp from "sharp";
-import { ask, noOverflow, uid, watchErrors } from "./helpers";
+import { ask, noOverflow, ownAddress, uid, watchErrors } from "./helpers";
 test.use({ storageState: ".auth/editor-italy.json" });
 const field = (p: Page, label: string) => p.getByLabel(label, { exact: true });
 const said = (p: Page, text: string | RegExp) => expect(p.locator("[aria-live=polite]").getByText(text).first()).toBeVisible();
 const text = async (p: Page, u: string) => (await (await ask(p.request, u)).text());
-for (const u of ["", "properties/", "properties/import/", "places/", "guides/", "guides/new/", "content/", "content/home/", "content/questions/", "content/lifestyles/", "media/", "redirects/"]) test(`/admin/${u} for Italy is sound and shows nothing Spanish`, async ({ page }) => {
+for (const u of ["", "properties/", "properties/import/", "places/", "guides/", "guides/new/", "content/", "content/home/", "content/questions/", "content/lifestyles/", "media/", "redirects/", "translations/"]) test(`/admin/${u} for Italy is sound and shows nothing Spanish`, async ({ page }) => {
   const errors = watchErrors(page), r = await page.goto(`/admin/${u}`); expect(r!.status()).toBe(200); await expect(page.locator("h1")).toHaveCount(1); await page.waitForTimeout(400); await noOverflow(page); expect(errors).toEqual([]);
   expect(await page.locator("body").innerText()).not.toMatch(/ES-\d{4}|Mallorca|Barcelona|Madrid/);
   const a = await new AxeBuilder({ page: page as never }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze(); expect(a.violations.map((v) => `${v.id}: ${v.nodes.slice(0, 3).map((n) => n.html.slice(0, 170)).join(" | ")}`)).toEqual([]);
@@ -65,3 +65,41 @@ test.describe("the owner", () => {
     await page.goto("/admin/enquiries/"); await expect(page.locator("main")).toContainText("Italy"); await page.goto("/admin/places/"); await expect(page.getByRole("heading", { name: "Italy" })).toBeVisible(); await expect(page.getByRole("switch", { name: "Homes available in Tuscany" })).toHaveAttribute("aria-checked", "true");
   });
 });
+
+test.describe("homes sent in, subscribers and translations", () => {
+  test.use({ storageState: ".auth/owner.json" });
+  const jpg = (background: string) => sharp({ create: { width: 1400, height: 1000, channels: 3, background } }).jpeg().toBuffer(), from = ownAddress();
+  /** What the public form does, without the form. */
+  const send = async (r: APIRequestContext, name: string, photos: Buffer[]) => {
+    const headers = { host: "italy.localhost:3000", origin: "http://italy.localhost:3000", cookie: "", ...from }, fields = { property_type: "farmhouse", location: `Near ${name}`, asking_price: "450000", bedrooms: "3", land_area: "9000", features: ["loggia", "no-such-thing"], description: "First part.\n\n<b>Second</b> part of the description.", name, email: `${name}@example.test`.toLowerCase(), phone: "+39 000 000 0000", allowed: true };
+    const a = await r.post("http://localhost:3000/api/submissions/", { headers, data: { fields, photos: photos.length, lang: "ru", idempotency_key: crypto.randomUUID() } }); expect(a.status(), await a.text()).toBe(200); const { uploads } = await a.json() as { uploads: string[] }; expect(uploads).toHaveLength(photos.length);
+    for (const [i, b] of photos.entries()) expect((await r.put(uploads[i], { headers: { "content-type": "image/jpeg" }, data: b })).ok()).toBe(true);
+  };
+  test("a home sent in is accepted and becomes a draft with its photographs", async ({ page, request }) => {
+    test.setTimeout(90_000); const name = `Seller${uid()}`; await send(request, name, [await jpg("#735"), await jpg("#375")]); const errors = watchErrors(page);
+    await page.goto("/admin/submissions/"); await expect(page.getByRole("link", { name: /^Homes sent in/ }).first()).toContainText(/\d/); const a = await new AxeBuilder({ page: page as never }).analyze(); expect(a.violations.map((v) => v.id)).toEqual([]); await page.getByRole("link", { name: new RegExp(`Near ${name}`) }).click();
+    await expect(page.getByRole("img", { name: /^Photograph/ })).toHaveCount(2); await expect.poll(() => page.getByRole("img", { name: "Photograph 1" }).evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(1400); await expect(page.locator("main")).toContainText("Русский"); await expect(page.getByText("Sent", { exact: true })).toHaveCount(2); const b = await new AxeBuilder({ page: page as never }).analyze(); expect(b.violations.map((v) => v.id)).toEqual([]);
+    await page.getByRole("button", { name: "Accept and make a draft" }).click(); await expect(page).toHaveURL(/admin\/properties\/[0-9a-f-]{36}/, { timeout: 30_000 }); await expect(field(page, "Title")).toHaveValue(`Farmhouse (casale), Near ${name}`); await expect(field(page, "Bedrooms")).toHaveValue("3"); await expect(page.getByRole("list", { name: "Photographs" }).getByRole("listitem")).toHaveCount(2); await expect(page.getByRole("textbox", { name: "Description", exact: true })).toContainText("<b>Second</b> part");
+    expect(await text(page, "/en/properties/")).not.toContain(name); expect(errors).toEqual([]);
+    await page.goto(`/admin/submissions/?q=${name}`); await page.getByRole("link", { name: new RegExp(`Near ${name}`) }).click(); await expect(page.getByRole("link", { name: "Open the property" })).toBeVisible(); await expect(page.getByRole("button", { name: /Accept/ })).toHaveCount(0);
+  });
+  test("a home sent in is declined, looked at again and deleted", async ({ page, request }) => {
+    const name = `Seller${uid()}`; await send(request, name, []); await page.goto(`/admin/submissions/?q=${name}`); await page.getByRole("link", { name: new RegExp(`Near ${name}`) }).click(); await page.getByRole("button", { name: "Decline" }).click(); await said(page, /^Declined/); await page.getByRole("button", { name: "Look at it again" }).click(); await said(page, "Back with the new ones"); await expect(page.getByRole("button", { name: "Decline" })).toBeVisible();
+    await page.getByRole("button", { name: "Delete" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click(); await expect(page).toHaveURL(/submissions\/$/); await page.goto(`/admin/submissions/?q=${name}`); await expect(page.getByText("Nothing matches these filters.")).toBeVisible();
+  });
+  test("other websites, bots and the Spanish website can't send homes", async ({ request }) => {
+    const data = { fields: {}, photos: 0, lang: "en", idempotency_key: crypto.randomUUID() }, url = "http://localhost:3000/api/submissions/", host = "italy.localhost:3000", o = `http://${host}`;
+    expect((await request.post(url, { headers: { host, origin: "https://evil.example", ...from }, data })).status()).toBe(403); expect((await request.post(url, { headers: { host, origin: o, ...from }, data })).status()).toBe(422); expect((await request.post(url, { headers: { origin: "http://localhost:3000", ...from }, data })).status()).toBe(404);
+  });
+  test("subscribers are listed and can be removed", async ({ page, request }) => {
+    const email = `list-${uid()}@example.test`; expect((await request.post("http://localhost:3000/api/newsletter/", { headers: { host: "italy.localhost:3000", origin: "http://italy.localhost:3000", cookie: "", ...from }, data: { op: "subscribe", email, lang: "es" } })).status()).toBe(200);
+    await page.goto(`/admin/newsletter/?q=${email}`); await expect(page.getByRole("row", { name: new RegExp(email) })).toContainText("Español"); const a = await new AxeBuilder({ page: page as never }).analyze(); expect(a.violations.map((v) => v.id)).toEqual([]);
+    await page.getByRole("button", { name: "Remove" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click(); await said(page, "Removed"); await expect(page.getByText("Nothing matches these filters.")).toBeVisible();
+  });
+});
+test("a translation is written, shown to visitors, and taken back", async ({ page }) => {
+  const words = `Кьянти ${uid()}`; await page.goto("/admin/translations/"); await page.getByRole("link", { name: "Chianti", exact: true }).first().click(); await page.getByRole("link", { name: "Русский" }).click(); await expect(page).toHaveURL(/lang=ru/); const box = page.getByRole("textbox").first(), before = await box.inputValue();
+  const a = await new AxeBuilder({ page: page as never }).analyze(); expect(a.violations.map((v) => v.id)).toEqual([]); await box.fill(words); await page.getByRole("button", { name: "Save" }).click(); await said(page, /./); await expect.poll(() => text(page, "/ru/tuscany/chianti/")).toContain(words); expect(await text(page, "/en/tuscany/chianti/")).not.toContain(words);
+  await box.fill(before); await page.getByRole("button", { name: "Save" }).click(); await expect.poll(() => text(page, "/ru/tuscany/chianti/")).not.toContain(words);
+});
+test("an editor can't open homes sent in or subscribers", async ({ page }) => { for (const u of ["submissions/", "newsletter/"]) { await page.goto(`/admin/${u}`); await expect(page.getByRole("heading", { name: /Homes sent in|Newsletter/ })).toHaveCount(0); } });

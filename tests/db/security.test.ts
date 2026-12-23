@@ -33,7 +33,7 @@ afterAll(() => c.end()); beforeEach(async () => { await c.query("begin"); }); af
 const enquiry = (o: object = {}) => q("select submit_enquiry($1) r", [{ site_id: "spain", type: "property", property_id: home, name: "Ann", email: "Ann@Example.test", message: "Hi", idempotency_key: crypto.randomUUID(), ...o }]).then((r) => r[0].r as { id: string; duplicate: boolean });
 
 describe("visitors", () => {
-  const secret = ["property_private", "agencies", "agency_contacts", "agency_documents", "contacts", "enquiries", "activities", "reminders", "introductions", "deals", "deal_financials", "email_jobs", "consent_records", "audit_logs", "profiles", "user_site_access", "content_revisions", "media_assets"];
+  const secret = ["property_private", "agencies", "agency_contacts", "agency_documents", "contacts", "enquiries", "activities", "reminders", "introductions", "deals", "deal_financials", "email_jobs", "consent_records", "audit_logs", "profiles", "user_site_access", "content_revisions", "media_assets", "property_submissions", "newsletter_subscribers"];
   it.each(secret)("can't read %s", async (t) => { await enquiry(); await as("anon"); await blocked(`select * from ${t}`); });
   it("see published homes only", async () => {
     await q("insert into properties(site_id,title) values('spain','Draft')"); await as("anon"); expect(await q("select title from properties where site_id='spain'")).toEqual([{ title: "Home" }]);
@@ -107,5 +107,36 @@ describe("two countries", () => {
   it("offer every Italian region, all switched off until staff choose", async () => {
     const r = await q("select istat_code, status from regions where site_id='italy' and istat_code is not null"); expect(new Set(r.map((x) => x.istat_code)).size).toBe(20); expect(r.every((x) => x.status === "draft")).toBe(true);
     expect((await q("select count(*)::int n, count(distinct c)::int d from areas, unnest(municipality_codes) c where site_id='italy'"))[0]).toEqual({ n: 230, d: 230 });
+  });
+});
+
+describe("homes sent in, the newsletter and translations", () => {
+  const send = async (o: object = {}) => (await q("select submit_property($1) r", [{ site_id: "italy", name: "Ann", email: "Ann@Example.test", phone: "+39 000000", photos: 2, details: { property_type: "villa", location: "Lucca" }, idempotency_key: crypto.randomUUID(), ...o }]))[0].r as { id: string; duplicate: boolean };
+  const join = async (email = "ann@example.test", o: object = {}) => (await q("select newsletter_subscribe($1) id", [{ site_id: "italy", email, locale: "fr", ...o }]))[0].id as string | null;
+  const token = async (id: string) => (await q("select token from newsletter_subscribers where id=$1", [id]))[0].token as string;
+  it("are for the Owner only: visitors, editors and an Owner without the second step see nothing", async () => {
+    await send(); await join(); for (const w of ["anon", "editor", "closed", "stranger", "owner-aal1"] as Who[]) { await as(w); for (const t of ["property_submissions", "newsletter_subscribers"]) { await blocked(`select * from ${t}`); await blocked(`delete from ${t}`); } await blocked("insert into property_submissions(site_id,name,email,phone,idempotency_key) values('italy','x','x','x',gen_random_uuid())"); }
+    await as("owner"); expect(await q("select email from property_submissions")).toEqual([{ email: "ann@example.test" }]); expect((await q("select 1 from newsletter_subscribers")).length).toBe(1);
+  });
+  it("visitors can't call the functions behind the forms", async () => { for (const w of ["anon", "editor", "owner"] as Who[]) { await as(w); for (const f of ["submit_property('{}')", "newsletter_subscribe('{}')", "newsletter_answer('italy',gen_random_uuid(),true)", "queue_newsletters(true)", "tidy_forms()", "claim_email_jobs(1,null,null,null)"]) expect(await attempt(`select ${f}`), f).toHaveProperty("error"); } });
+  it("a home sent twice is kept once, writes to both sides, and has an hourly limit", async () => {
+    await q("update site_settings set value = value || '{\"notify_email\":\"o@example.test\"}' where site_id='italy' and key='notifications'");
+    const k = crypto.randomUUID(), a = await send({ idempotency_key: k }), b = await send({ idempotency_key: k }); expect([b.id, b.duplicate]).toEqual([a.id, true]); expect((await q("select template from email_jobs where submission_id=$1 order by 1", [a.id])).map((x) => x.template)).toEqual(["submission_notification", "submission_received"]);
+    for (let i = 0; i < 3; i++) await send({ ip_hash: "z" }); expect(await attempt("select submit_property($1)", [{ site_id: "italy", name: "Ann", email: "a@b.cc", phone: "1", ip_hash: "z", idempotency_key: crypto.randomUUID() }])).toEqual({ error: "RATE_LIMITED" });
+  });
+  it("decided homes are deleted after 60 days, new ones are kept", async () => { const [a, b, d] = [await send(), await send(), await send()]; await q("update property_submissions set status='declined', reviewed_at=now()-interval '61 days' where id=$1", [a.id]); await q("update property_submissions set status='declined', reviewed_at=now()-interval '59 days' where id=$1", [b.id]); expect((await q("select tidy_forms() r"))[0].r).toEqual([a.id]); expect((await q("select id from property_submissions")).map((x) => x.id).sort()).toEqual([b.id, d.id].sort()); });
+  it("nobody gets the newsletter before confirming, then at most once a week, only about new homes, and never after stopping", async () => {
+    const id = (await join())!, t = await token(id), run = async () => (await q("select queue_newsletters(true) n"))[0].n as number, publish = () => q("update properties set published_at=now()+interval '1 second' where id=$1", [italian]);
+    expect(await join()).toBeNull(); await publish(); expect(await run()).toBe(0); expect((await q("select newsletter_answer('spain',$1,true) r", [t]))[0].r).toBe(false); expect((await q("select newsletter_answer('italy',$1,true) r", [t]))[0].r).toBe(true);
+    await q("update properties set published_at=now()-interval '1 day' where site_id='italy'"); expect(await run()).toBe(0); await publish(); expect(await run()).toBe(1); await publish(); expect(await run()).toBe(0);
+    await q("update email_jobs set created_at=now()-interval '7 days' where subscriber_id=$1", [id]); expect(await run()).toBe(1); await q("update email_jobs set created_at=now()-interval '7 days' where subscriber_id=$1", [id]); expect((await q("select newsletter_answer('italy',$1,false) r", [t]))[0].r).toBe(true); expect(await run()).toBe(0);
+    expect((await q("select newsletter_answer('italy',$1,true) r", [t]))[0].r).toBe(false); expect(await join()).toBe(id); expect(await token(id)).not.toBe(t);
+  });
+  it("sample homes are never written about on a live website", async () => { const id = (await join())!; await q("select newsletter_answer('italy',$1,true)", [await token(id)]); await q("update properties set is_test=true, published_at=now()+interval '1 second' where id=$1", [italian]); expect((await q("select queue_newsletters(false) n"))[0].n).toBe(0); });
+  it("an email can be sent for one form alone", async () => { const a = await send(); await send(); const id = await join(); expect((await q("select * from claim_email_jobs(9, null, $1)", [a.id])).every((x) => x.submission_id === a.id)).toBe(true); expect((await q("select template from claim_email_jobs(9, null, null, $1)", [id]))).toEqual([{ template: "newsletter_confirm" }]); });
+  it("a translation is as private as what it translates", async () => {
+    const draft = (await q("insert into properties(site_id,title) values('italy','Draft') returning id"))[0].id; for (const x of [italian, draft]) await q("insert into translations(site_id,entity,entity_id,locale,fields,status) values('italy','properties',$1,'ru','{\"a\":\"b\"}','published')", [x]);
+    await as("anon"); expect(await q("select entity_id from translations")).toEqual([{ entity_id: italian }]); await blocked("update translations set fields='{}'");
+    await as("editor"); await blocked("update translations set fields='{}' where site_id='italy'"); // this editor works for Spain
   });
 });

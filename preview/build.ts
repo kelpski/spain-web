@@ -29,21 +29,20 @@ async function make(site: Site) {
   edit("src/lib/env.ts", ["`${SUPABASE_URL}/storage/v1/object/public/media/${path}`", `\`${BASE}/media/\${path}\``]);
   edit("src/app/s/[site]/[lang]/layout.tsx", ["url: `/brand/", `url: \`${BASE}/brand/`], ["apple: `/brand/", `apple: \`${BASE}/brand/`], ["Test version. Listings and people shown here are sample content, not real offers.", "Design preview. The homes are samples, and forms aren't connected yet."]);
   edit("src/brands/italy/layout.tsx", ["Test version. The homes shown here are samples, not real offers.", "Design preview. The homes are samples, and forms aren't connected yet."]);
-  edit("src/brands/italy/place-map.tsx", ["href={`/${lang}/#enquire`}", `href={\`${BASE}/\${lang}/#enquire\`}`]);
   edit("src/components/shared/consent.tsx", ['fetch("/api/consent/", ', "Promise.resolve({ request: "], ["keepalive: true })", "keepalive: true } })"]);
-  edit("src/components/shared/enquiry-form.tsx", ['await fetch("/api/enquiries/", {', 'await ((_: object) => Promise.resolve(Response.json({ error: "This is a design preview, so nothing was sent. The form works in the full version." }, { status: 503 })))({']);
+  for (const [file, api] of [["enquiry-form", "enquiries"], ["sell-form", "submissions"], ["newsletter", "newsletter"]]) edit(`src/components/shared/${file}.tsx`, [`await fetch("/api/${api}/", {`, 'await ((_: object) => Promise.resolve(Response.json({ error: "This is a design preview, so nothing was sent. The form works in the full version." }, { status: 503 })))({']);
   edit("src/components/shared/filters.tsx", ["fetch(`/api/properties/count/${toQuery({ ...draft, page: 1, view: \"grid\" })}`).then((r) => r.json())", "Promise.resolve({ total: find(draft).length })"], ["router.push(base + toQuery(f), { scroll: false })", `window.history.pushState(null, "", "${BASE}" + base + toQuery(f))`],
-    ["router.push(`/${lang}/properties/${toQuery({ ...filters, page: 1, sort: e.target.value as Filters[\"sort\"] })}`, { scroll: false })", `window.history.pushState(null, "", \`${BASE}/\${lang}/properties/\${toQuery({ ...filters, page: 1, sort: e.target.value as Filters["sort"] })}\`)`], ['import { track } from "@/lib/track";', 'import { find } from "@/lib/preview-search";\nimport { track } from "@/lib/track";']);
+    ["router.push(`/${lang}/properties/${toQuery(f)}`, { scroll: false })", `window.history.pushState(null, "", \`${BASE}/\${lang}/properties/\${toQuery(f)}\`)`], ['import { track } from "@/lib/track";', 'import { find } from "@/lib/preview-search";\nimport { track } from "@/lib/track";']);
   edit("src/components/shared/back-link.tsx", ["lastSearch = location.pathname + location.search", `lastSearch = location.pathname.replace("${BASE}", "") + location.search`], ["<a href={`/${lang}", `<a href={\`${BASE}/\${lang}`]);
   const next = join(process.cwd(), work, "node_modules/next/dist/bin/next");
   await new Promise<void>((ok, no) => spawn("node", [next, "build"], { cwd: work, env, stdio: ["ignore", "ignore", "inherit"] }).on("exit", (code) => (code ? no(new Error(`${site}: the build failed`)) : ok())));
   const server: ChildProcess = spawn("node", [next, "start", "-p", String(PORT)], { cwd: work, env, stdio: "ignore" });
   try {
     for (let i = 0; i < 60; i++) { if (await fetch(`${origin}${BASE}/en/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
-    const save = (p: string, body: string | Uint8Array) => { const f = join(out, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, typeof body === "string" ? body.replaceAll(BASE + BASE, BASE).replaceAll('action="/en/', `action="${BASE}/en/`) : body); };
-    const todo = [`${BASE}/en/`], seen = new Set(todo), media = new Set<string>(), broken: string[] = [];
+    const save = (p: string, body: string | Uint8Array) => { const f = join(out, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, typeof body === "string" ? body.replaceAll(BASE + BASE, BASE).replace(/action="\/([a-z]{2})\//g, `action="${BASE}/$1/`) : body); };
+    const languages = site === "italy" ? ["en", "es", "fr", "ru"] : ["en"], todo = languages.map((l) => `${BASE}/${l}/`), seen = new Set(todo), media = new Set<string>(), broken: string[] = [];
     const scan = (html: string) => {
-      for (const [, h] of html.matchAll(/href="([^"#?]+)/g)) if (h.startsWith(`${BASE}/en/`) && !seen.has(h)) { seen.add(h); todo.push(h); }
+      for (const [, h] of html.matchAll(/href="([^"#?]+)/g)) if (languages.some((l) => h.startsWith(`${BASE}/${l}/`)) && !seen.has(h)) { seen.add(h); todo.push(h); }
       for (const [m] of html.replaceAll('"])</script><script>self.__next_f.push([1,"', "").matchAll(new RegExp(`${BASE}/media/[\\w/.-]+`, "g"))) media.add(m.slice(`${BASE}/media/`.length));
     };
     while (todo.length) await Promise.all(todo.splice(0, 6).map(async (u) => { const r = await fetch(origin + u), html = await r.text(); if (!r.ok || r.redirected) { broken.push(`${r.status} ${u}`); return; } scan(html); save(`${u.slice(BASE.length)}index.html`, html); }));

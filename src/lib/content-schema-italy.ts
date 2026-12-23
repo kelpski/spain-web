@@ -11,35 +11,36 @@ export const COMPARE = [["landscape", "Landscape"], ["homes", "Typical homes"], 
 
 export const ITALY_HOME: { title: string; path: string; groups: Group[] } = { title: "Homepage", path: "/", groups: [
   { key: "hero", label: "Opening map", fields: [t("headline", "Headline"), img("image", "Photograph", "Shown for a place that has no photograph of its own. The places themselves are set in Regions and areas.")] },
-  { key: "finder", label: "Home finder", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
-  { key: "compare", label: "Compare two areas", fields: [t("heading", "Heading", "Leave empty to use “Choose your” and the name of the main region."), a("text", "Supporting text")] },
-  { key: "how", label: "How it works", fields: [t("heading", "Heading"), { key: "steps", label: "Steps", kind: "list", item: "Step", fields: [t("title", "Title"), a("text", "Text")], max: 3 }, t("cta", "Button")] },
-  { key: "enquiry", label: "Personal enquiry", fields: [t("heading", "Heading"), a("text", "Supporting text"), img("image", "Photograph")] },
-  { key: "guides", label: "Guides", fields: [t("heading", "Heading"), t("cta", "Button")] },
-  { key: "contact", label: "Contact person", fields: [t("heading", "Heading")] },
+  { key: "market", label: "All homes", fields: [t("heading", "Heading")] },
+  { key: "offer", label: "What we offer", fields: [t("heading", "Heading"), { key: "items", label: "Services", kind: "list", item: "Service", fields: [t("title", "Title"), a("text", "Text"), t("link", "Link text"), t("href", "Page it opens", "For example /areas/")], max: 4 }] },
+  { key: "enquiry", label: "Enquiry form on area and guide pages", fields: [t("heading", "Heading"), a("text", "Supporting text"), img("image", "Photograph")] },
+  { key: "contact", label: "Contact person on other pages", fields: [t("heading", "Heading")] },
+] };
+export const ITALY_AREAS: { title: string; path: string; groups: Group[] } = { title: "Locations", path: "/areas/", groups: [
+  { key: "main", label: "Introduction", fields: [t("headline", "Headline"), a("intro", "Introduction")] },
+  { key: "compare", label: "Compare two areas", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
 ] };
 export const ITALY_REGION_FIELDS: FieldDef[] = [t("headline", "Headline"), a("lead", "Short introduction", "Also shown beside the map on the homepage. One sentence works best."), rich("introduction", "Living here"),
   { key: "facts", label: "At a glance", kind: "list", item: "Fact", fields: [t("title", "Label"), t("text", "Text")] }];
 export const ITALY_AREA_FIELDS: FieldDef[] = [
   rich("introduction", "Introduction"), rich("lifestyle", "Daily life"), rich("characteristics", "What homes are like"), rich("amenities", "Shops, schools and services"), rich("nearby", "Nearby places"), rich("transport", "Getting around"), rich("questions", "Questions to ask before you buy"),
-  ...COMPARE.map(([k, l]) => t(`compare_${k}`, `Comparison: ${l.toLowerCase()}`, k === "landscape" ? "A few words. The homepage puts two areas side by side." : undefined)),
+  ...COMPARE.map(([k, l]) => t(`compare_${k}`, `Comparison: ${l.toLowerCase()}`, k === "landscape" ? "A few words. The Locations page puts two areas side by side." : undefined)),
   { key: "gallery", label: "Photographs", kind: "list", item: "Photograph", fields: [img("image", "Photograph")], max: 12 },
 ];
 
 export const ITALY_DEFAULTS: Record<string, Json> = {
   home: {
     hero: { headline: "Find your home in Italy", image: null },
-    finder: { heading: "Start with the way you want to live", text: "Three questions. The homes below change with every answer." },
-    compare: { heading: "", text: "Put two areas side by side. Change either one until the choice feels obvious." },
-    how: { heading: "From first question to front door", cta: "See every step", steps: [
-      { title: "Tell us how you want to live", text: "Town or country, all year or a few weeks, ready to move into or a project. You don't need to know the place yet." },
-      { title: "See homes that fit", text: "We ask the agencies we work with, and tell you plainly when something doesn't suit what you told us." },
-      { title: "Visit with the right agency", text: "We introduce you. The agency shows you the homes and handles the sale." }] },
+    market: { heading: "Homes for sale" },
+    offer: { heading: "What we do for you", items: [
+      { title: "Help choosing the area", text: "The map and our guides show what each part of the country is like to live in. If you're not sure, ask us.", link: "See the locations", href: "/areas/" },
+      { title: "Homes in one place", text: "Farmhouses, villas, village houses and apartments, with one filter for place, price, rooms and amenities.", link: "Search all homes", href: "/properties/" },
+      { title: "The right agency", text: "When a home interests you, we introduce you to the agency responsible. It arranges the visit and handles the sale.", link: "Write to us", href: "/contact-us/" },
+      { title: "Sell your property", text: "Send us your home with photographs. We look at every one, and publish it here once it has been approved.", link: "Add your property", href: "/sell/" }] },
     enquiry: { heading: "Tell us what you have in mind", text: "A few lines are enough. A person reads them and writes back.", image: null },
-    guides: { heading: "Read before you travel", cta: "All guides" },
     contact: { heading: "Who you'll be talking to" },
   },
   contact: { main: { headline: "Write to us", intro: "Ask anything about finding a home in Italy. A person reads every message." } },
   blog: { main: { headline: "Read before you travel", intro: "Plain answers to the questions people ask before they look at their first house." } },
-  areas: { main: { headline: "Where in Italy?", intro: "Touch the map to see where we have homes, then open a place to find out what living there is like." } },
+  areas: { main: { headline: "Where in Italy?", intro: "Touch the map to see where we have homes, then open a place to find out what living there is like." }, compare: { heading: "Compare two areas", text: "Put two areas side by side. Change either one until the choice feels obvious." } },
 };

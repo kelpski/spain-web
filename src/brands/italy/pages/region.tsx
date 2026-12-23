@@ -12,11 +12,11 @@ import { PlaceMap } from "../place-map";
 import { CARD_SIZES, GRID, PropertyCard } from "../property-card";
 import { AreaList, ContactPerson, EnquirySection, Faqs, GuideCards } from "../sections";
 
-export const regionMeta = (c: Ctx, r: Region) => meta(c, `/${r.slug}/`, { title: `Homes for sale in ${r.name}`, description: r.content.lead, seo: r.seo, image: r.hero });
+export const regionMeta = (c: Ctx, r: Region) => meta(c, `/${r.slug}/`, { title: c._("Homes for sale: {place}", { place: r.name }), description: r.content.lead, seo: r.seo, image: r.hero });
 export async function RegionPage({ c, r }: { c: Ctx; r: Region }) {
-  const site = c.site.id;
+  const site = c.site.id, { _ } = c;
   const [featured, latest, areas, all, counts, guides, cats, faqs, home, map] = await Promise.all([getFeatured(site, 6, r.id), getLatest(site, { region_id: r.id }), getPublicAreas(site), getAreas(site), getAreaCounts(site), getGuides(site), getGuideCategories(site), getFaqs(site, r.slug), getPage(site, "home"), getMapData(site)]);
-  const homes = [...featured, ...latest.filter((p) => !featured.some((x) => x.id === p.id))].slice(0, 6), mine = areas.filter((a) => a.region_id === r.id), n = counts[r.id] ?? 0, enquiry = withDefaults("home", home?.content, site).enquiry;
+  const homes = [...featured, ...latest.filter((p) => !featured.some((x) => x.id === p.id))].slice(0, 6), mine = areas.filter((a) => a.region_id === r.id), n = counts[r.id] ?? 0, words = c.words(withDefaults("home", home?.content, site)), enquiry = words.enquiry;
   const shapes = (await areaShapes(r.istat_code, mine.map((a) => ({ id: a.id, codes: a.municipality_codes ?? [] })))).areas, drawn = map.regions.some((x) => x.id === r.id), relevant = guides.filter((g) => g.region_id === r.id || (n && !g.region_id)).slice(0, 3);
   return (
     <>
@@ -28,15 +28,15 @@ export async function RegionPage({ c, r }: { c: Ctx; r: Region }) {
         <div className="relative h-80 overflow-hidden bg-primary md:h-[28rem] lg:col-span-6 lg:h-auto"><Photo img={r.hero} priority sizes="(min-width: 1024px) 50vw, 100vw" /><Credit text={r.hero?.credit} /></div>
       </div></section>
       {(r.content.introduction || r.content.facts?.length > 0) && <section className="section"><div className="wrap grid gap-x-16 gap-y-10 lg:grid-cols-12">
-        <div className="lg:col-span-7"><h2 className="t-section">Living in {r.name}</h2><Prose html={r.content.introduction ?? ""} className="mt-6" /></div>
+        <div className="lg:col-span-7"><h2 className="t-section">{_("Living here: {place}", { place: r.name })}</h2><Prose html={r.content.introduction ?? ""} className="mt-6" /></div>
         {r.content.facts?.length > 0 && <dl className="h-fit divide-y divide-line border-y border-line lg:col-span-5">{r.content.facts.map((f: { title: string; text: string }) => <div key={f.title} className="py-4"><dt className="text-[15px] text-muted">{f.title}</dt><dd className="mt-0.5 font-semibold">{f.text}</dd></div>)}</dl>}</div></section>}
-      {homes.length > 0 && <section className="section border-t border-line"><div className="wrap"><h2 className="t-section">Homes in {r.name}</h2><div className={`mt-8 md:mt-12 ${GRID}`}>{homes.map((p) => <PropertyCard key={p.id} p={p} lang={c.lang} place={all.find((a) => a.id === p.area_id)?.name ?? ""} sizes={CARD_SIZES} />)}</div>
-        {n > homes.length && <div className="mt-12"><Button asChild variant="outline"><Link href={`${c.base}/properties/?region=${r.slug}`}>See all {n} homes</Link></Button></div>}</div></section>}
-      {mine.length > 0 && <section className="section border-t border-line"><div className="wrap"><h2 className="t-section">Areas of {r.name}</h2><div className="mt-8 md:mt-10"><AreaList areas={mine} lang={c.lang} region={() => r.slug} outlines={shapes} /></div></div></section>}
-      {relevant.length > 0 && <section className="section"><div className="wrap"><h2 className="t-section">Before you buy</h2><div className="mt-8"><GuideCards guides={relevant} categories={cats} lang={c.lang} /></div></div></section>}
-      <Faqs items={faqs} />
-      <EnquirySection content={n ? enquiry : { ...enquiry, heading: `Looking in ${r.name}?`, text: `We don't have homes in ${r.name} yet. Tell us what you want and we'll write to you when we do.`, image: r.hero ?? enquiry.image }} lang={c.lang} areas={mine} privacyHref={c.privacyHref} region={r.slug} />
-      <ContactPerson settings={c.site.settings} heading={withDefaults("home", home?.content, site).contact.heading} lang={c.lang} />
+      {homes.length > 0 && <section className="section border-t border-line"><div className="wrap"><h2 className="t-section">{_("Homes: {place}", { place: r.name })}</h2><div className={`mt-8 md:mt-12 ${GRID}`}>{homes.map((p) => <PropertyCard key={p.id} p={p} lang={c.lang} place={all.find((a) => a.id === p.area_id)?.name ?? ""} sizes={CARD_SIZES} />)}</div>
+        {n > homes.length && <div className="mt-12"><Button asChild variant="outline"><Link href={`${c.base}/properties/?region=${r.slug}`}>{_.n("See {n} home|See all {n} homes", n)}</Link></Button></div>}</div></section>}
+      {mine.length > 0 && <section className="section border-t border-line"><div className="wrap"><h2 className="t-section">{_("Areas of {place}", { place: r.name })}</h2><div className="mt-8 md:mt-10"><AreaList areas={mine} lang={c.lang} region={() => r.slug} outlines={shapes} /></div></div></section>}
+      {relevant.length > 0 && <section className="section"><div className="wrap"><h2 className="t-section">{_("Before you buy")}</h2><div className="mt-8"><GuideCards guides={relevant} categories={cats} lang={c.lang} /></div></div></section>}
+      <Faqs items={faqs} lang={c.lang} />
+      <EnquirySection content={n ? enquiry : { ...enquiry, heading: _("Looking here? {place}", { place: r.name }), text: _("We don't have homes here yet. Tell us what you want and we'll write to you when we do."), image: r.hero ?? enquiry.image }} lang={c.lang} areas={mine} privacyHref={c.privacyHref} region={r.slug} />
+      <ContactPerson settings={c.site.settings} heading={words.contact.heading} lang={c.lang} />
     </>
   );
 }

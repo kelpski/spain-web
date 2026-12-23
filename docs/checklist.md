@@ -15,7 +15,7 @@ Last updated 23 December 2026. "Tested" means tested automatically on the build 
 - [x] Personal data: export and erase one person, retention period
 - [x] All 89 old addresses redirect or answer "removed"
 - [x] Accessibility: automatic WCAG 2.2 AA check without findings on public and admin pages
-- [x] Italian website: map of Italy with regions and areas, search, finder, comparison, homes with Italian details, guides, all forms; no Spanish content
+- [x] Italian website: map of Italy with regions and areas, one filter for place, price, rooms and amenities, all homes with "show more", four languages, newsletter, "Sell my property", homes with Italian details, guides, all forms; no Spanish content
 - [x] Italian admin: switch regions on and off, choose the main region, areas made of towns, Italian fields, photograph licences, import; an editor for one country sees nothing of the other
 
 ## Built, needs a real account to confirm
@@ -47,6 +47,7 @@ Last updated 23 December 2026. "Tested" means tested automatically on the build 
 - [ ] Review by a Spanish lawyer or tax adviser of three guides: buying process, costs, taxes. The system won't publish them without a reviewer's name
 - [ ] Italy: domain name confirmed; contact person with photograph; social accounts; partner agencies; whether the company details are the same
 - [ ] Italy: 10–15 real homes with energy certificates, and review of the three draft guides by an Italian adviser
+- [ ] Italy: Russian, French and Spanish texts read by a native speaker; addresses of the social accounts in Settings
 - [ ] How long to keep enquiries
 - [ ] Better launch photographs. The present ones are free ones from Flickr, only 1024 pixels wide, so they look soft on large screens
 

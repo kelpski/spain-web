@@ -25,18 +25,18 @@ export default async function GuidePage({ params }: P) {
   return (
     <>
       <article className="wrap pt-6 md:pt-8">
-        <Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: "Guides", href: `${c.base}/blog/` }, { name: g.title, href: `${c.base}/blog/${g.slug}/` }]} />
+        <Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: c._(B.blog), href: `${c.base}/blog/` }, { name: g.title, href: `${c.base}/blog/${g.slug}/` }]} />
         <header className="max-w-4xl pb-10 pt-8 md:pt-12"><h1 className="t-page">{g.title}</h1><p className="t-body mt-5 max-w-2xl text-muted">{g.excerpt}</p>
-          <p className="mt-5 text-[15px] text-muted">{g.author && `${g.author}. `}{c.t.guides.updated} <time dateTime={g.updated_at}>{date(g.updated_at)}</time>, {c.t.guides.read(readingMinutes(g.body))}{g.reviewed_by && `. Reviewed by ${g.reviewed_by}`}</p></header>
+          <p className="mt-5 text-[15px] text-muted">{g.author && `${g.author}. `}{c.t.guides.updated} <time dateTime={g.updated_at}>{date(g.updated_at, undefined, c.lang)}</time>, {c.t.guides.read(readingMinutes(g.body))}{g.reviewed_by && `. ${c._("Reviewed by {name}", { name: g.reviewed_by })}`}</p></header>
         {g.cover && <div className="relative h-64 overflow-hidden rounded-brand md:h-[32rem]"><Photo img={g.cover} priority sizes="(min-width: 1440px) 1312px, 100vw" /><Credit text={g.cover.credit} /></div>}
         <div className="grid gap-10 py-12 md:py-16 lg:grid-cols-12">
           {toc.length > 1 && <nav aria-label={c.t.guides.contents} className="h-fit rounded-brand bg-pale p-6 lg:sticky lg:top-28 lg:col-span-4"><h2 className="font-bold">{c.t.guides.contents}</h2><ol className="mt-2">{toc.map((x) => <li key={x.id}><a href={`#${x.id}`} className="block py-2 leading-snug text-primary underline-offset-4 hover:underline">{x.text}</a></li>)}</ol></nav>}
           <Prose html={body} className="lg:col-span-7 lg:col-start-6" />
         </div>
       </article>
-      {homes.length > 0 && <section className="section border-t border-line"><div className="wrap"><h2 className="t-section">Homes to look at</h2><div className={`mt-8 md:mt-12 ${B.GRID}`}>{homes.map((p) => <B.PropertyCard key={p.id} p={p} lang={c.lang} place={all.find((a) => a.id === p.area_id)?.name ?? ""} sizes={B.CARD_SIZES} />)}</div></div></section>}
+      {homes.length > 0 && <section className="section border-t border-line"><div className="wrap"><h2 className="t-section">{c._("Homes to look at")}</h2><div className={`mt-8 md:mt-12 ${B.GRID}`}>{homes.map((p) => <B.PropertyCard key={p.id} p={p} lang={c.lang} place={all.find((a) => a.id === p.area_id)?.name ?? ""} sizes={B.CARD_SIZES} />)}</div></div></section>}
       {related.length > 0 && <section className="section bg-pale"><div className="wrap"><h2 className="t-section">{c.t.guides.related}</h2><div className="mt-8 md:mt-12"><B.GuideCards guides={related} categories={cats} lang={c.lang} /></div></div></section>}
-      <B.EnquirySection content={withDefaults("home", home?.content, c.site.id).enquiry} lang={c.lang} areas={areas} privacyHref={c.privacyHref} />
+      <B.EnquirySection content={c.words(withDefaults("home", home?.content, c.site.id)).enquiry} lang={c.lang} areas={areas} privacyHref={c.privacyHref} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.excerpt, datePublished: g.published_at, dateModified: g.updated_at, mainEntityOfPage: url, image: g.cover ? mediaUrl(g.cover.path) : undefined, author: { "@type": g.author ? "Person" : "Organization", name: g.author || c.site.name }, publisher: { "@id": `${c.site.origin}/#organization` } }} />
     </>
   );

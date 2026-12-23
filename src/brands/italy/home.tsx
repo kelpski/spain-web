@@ -1,38 +1,26 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/cn";
+import { ArrowRight } from "lucide-react";
 import { withDefaults } from "@/lib/content-schema";
-import { COMPARE } from "@/lib/content-schema-italy";
 import type { Ctx } from "@/lib/context";
-import { getAreas, getFinderHomes, getGuideCategories, getGuides, getLifestyles, getPage, getPublicAreas, getPublishedPageSlugs, getRegions } from "@/lib/data";
+import { getAreas, getFinderHomes, getLifestyles, getPage, getRegions, getUsedFeatures } from "@/lib/data";
 import { ChoiceProvider } from "./choice";
-import { Compare } from "./compare";
-import { Finder } from "./finder";
 import { getMapData } from "./map-data";
+import { Market } from "./market";
 import { Opening } from "./opening";
-import { ContactPerson, EnquirySection, GuideCards } from "./sections";
 
 const LIMIT = 300;
+/** Three things and nothing else: the map, every home with one filter, and what we do. */
 export async function ItalyHome({ c }: { c: Ctx }) {
   const { lang, base } = c, site = c.site.id;
-  const [page, map, homes, areas, all, regions, settings, guides, categories, pages] = await Promise.all([getPage(site, "home"), getMapData(site), getFinderHomes(site, LIMIT), getPublicAreas(site), getAreas(site), getRegions(site), getLifestyles(site), getGuides(site), getGuideCategories(site), getPublishedPageSlugs(site)]);
-  const h = withDefaults("home", page?.content, site), main = map.regions[0], complete = homes.length < LIMIT, ref = (x: { id: string; slug: string; name: string }) => ({ id: x.id, slug: x.slug, name: x.name });
-  const lines = (a: (typeof areas)[number]) => Object.fromEntries(COMPARE.map(([k]) => [k, String(a.content[`compare_${k}`] ?? "")])), slug = (id: string) => regions.find((r) => r.id === id)?.slug;
-  const compared = areas.filter((a) => slug(a.region_id) && Object.values(lines(a)).filter(Boolean).length > 1).map((a) => ({ slug: a.slug, name: a.name, hero: a.hero, count: a.count, href: `${base}/${slug(a.region_id)}/${a.slug}/`, lines: lines(a) }));
-  const used = settings.filter((s) => homes.some((x) => x.lifestyle_slugs.includes(s.slug)));
+  const [page, map, homes, areas, regions, lifestyles, features] = await Promise.all([getPage(site, "home"), getMapData(site), getFinderHomes(site, LIMIT), getAreas(site), getRegions(site), getLifestyles(site), getUsedFeatures(site)]);
+  const h = c.words(withDefaults("home", page?.content, site)), offer = (h.offer.items as { title: string; text: string; href?: string; link?: string }[]).filter((x) => x.title);
   return (
-    <ChoiceProvider start={{ region: main?.slug ?? "" }}>
-      <Opening lang={lang} data={map} headline={h.hero.headline} image={h.hero.image} complete={complete} homes={homes.map((x) => ({ id: x.id, region_id: x.region_id, area_id: x.area_id, price: x.price, type: x.type, lifestyle_slugs: x.lifestyle_slugs }))} />
-      {homes.length > 0 && <section className="section"><div className="wrap"><h2 className="t-section max-w-[18ch]">{h.finder.heading}</h2>{h.finder.text && <p className="t-body mt-4 max-w-2xl text-muted">{h.finder.text}</p>}
-        <div className="mt-10 md:mt-14"><Finder lang={lang} homes={homes} complete={complete} regions={regions.map(ref)} areas={all.map(ref)} settings={used} /></div></div></section>}
-      {compared.length > 1 && <section className="section bg-pale"><div className="wrap"><h2 className="t-section">{h.compare.heading || `Choose your ${main?.name ?? "Italy"}`}</h2>{h.compare.text && <p className="t-body mt-4 max-w-2xl text-muted">{h.compare.text}</p>}<div className="mt-8 md:mt-12"><Compare areas={compared} /></div></div></section>}
-      {h.how.steps?.length > 0 && <section className={cn("section", compared.length < 2 && "border-t border-line")}><div className="wrap grid gap-x-16 gap-y-10 lg:grid-cols-12">
-        <div className="lg:col-span-5"><h2 className="t-section lg:sticky lg:top-28">{h.how.heading}</h2></div>
-        <div className="lg:col-span-7"><ol>{(h.how.steps as { title: string; text: string }[]).map((s, i) => <li key={i} className="border-t border-line py-7 first:border-t-0 first:pt-0 md:py-9"><h3 className="t-sub">{s.title}</h3><p className="t-body mt-2.5 max-w-xl text-muted">{s.text}</p></li>)}</ol>
-          {pages.some((p) => p.slug === "how-it-works") && h.how.cta && <Button asChild variant="outline" className="mt-2"><Link href={`${base}/how-it-works/`}>{h.how.cta}</Link></Button>}</div></div></section>}
-      <EnquirySection content={h.enquiry} lang={lang} areas={areas} privacyHref={c.privacyHref} />
-      {guides.length > 0 && <section className="section"><div className="wrap"><div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3"><h2 className="t-section">{h.guides.heading}</h2><Link href={`${base}/blog/`} className="link inline-flex min-h-11 items-center">{h.guides.cta}</Link></div><div className="mt-8 md:mt-12"><GuideCards guides={guides.slice(0, 3)} categories={categories} lang={lang} /></div></div></section>}
-      <ContactPerson settings={c.site.settings} heading={h.contact.heading} lang={lang} />
+    <ChoiceProvider>
+      <Opening lang={lang} data={map} headline={h.hero.headline} image={h.hero.image} />
+      <Market lang={lang} heading={h.market.heading} homes={homes} complete={homes.length < LIMIT} features={features} lifestyles={lifestyles.filter((l) => homes.some((x) => x.lifestyle_slugs.includes(l.slug))).map(({ slug, name }) => ({ slug, name }))}
+        regions={regions.filter((r) => r.status === "published").map(({ id, slug, name }) => ({ id, slug, name }))} areas={areas.map((a) => ({ id: a.id, slug: a.slug, name: a.name, region: regions.find((r) => r.id === a.region_id)?.slug ?? "" }))} />
+      {offer.length > 0 && <section className="bg-pale py-12 md:py-16"><div className="wrap"><h2 className="t-section">{h.offer.heading}</h2>
+        <ul className="mt-7 grid gap-x-10 gap-y-8 sm:grid-cols-2 md:mt-9 lg:grid-cols-4">{offer.map((x) => <li key={x.title} className="flex flex-col border-t-2 border-primary pt-4"><h3 className="t-sub">{x.title}</h3><p className="mt-2 text-muted">{x.text}</p>{x.href?.startsWith("/") && x.link && <Link href={base + x.href} className="link mt-auto inline-flex min-h-11 items-center gap-1.5 pt-2">{x.link}<ArrowRight size={16} aria-hidden /></Link>}</li>)}</ul></div></section>}
     </ChoiceProvider>
   );
 }

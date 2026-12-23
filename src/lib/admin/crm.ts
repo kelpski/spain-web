@@ -53,7 +53,7 @@ export async function introduce(id: string, v: Json): Promise<Result> {
 export async function deleteEnquiry(id: string): Promise<Result> { const { db } = await requireOwner(); return done((await db.from("enquiries").delete().eq("id", id)).error, "Enquiry deleted", true); }
 export async function retryEmails(id: string): Promise<Result> {
   const { db } = await requireOwner(), { error } = await db.from("email_jobs").update({ status: "queued", attempts: 0, next_attempt_at: new Date(Date.now() - 1000).toISOString() }).eq("enquiry_id", id).in("status", ["queued", "failed"]); if (error) return fail(error);
-  const r = await sendDueEmails(id); return r.failed ? { ok: false, error: "The email service refused the message again. The reason is shown next to it." } : (reload(), { ok: true, message: "Email sent" });
+  const r = await sendDueEmails({ enquiry_id: id }); return r.failed ? { ok: false, error: "The email service refused the message again. The reason is shown next to it." } : (reload(), { ok: true, message: "Email sent" });
 }
 
 /* Contacts */

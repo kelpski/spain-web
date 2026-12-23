@@ -28,7 +28,7 @@ There is no separate backend. Public pages are rendered on the server and kept r
 | `src/proxy.ts` | Domain → brand, redirects and removed pages, staff session refresh |
 | `src/app/s/[site]/[lang]/` | Public pages. Visitors see `/en/...`; `/s/[site]` is internal |
 | `src/app/admin/` | Admin panel, its own root layout |
-| `src/app/api/` | Enquiries, consent, preview, search count, scheduled jobs |
+| `src/app/api/` | Enquiries, homes sent in, newsletter, consent, preview, search count, scheduled jobs |
 | `src/brands/spain`, `src/brands/italy` | Everything visual that belongs to one brand |
 | `src/components/{ui,shared,admin}` | Base controls, brand-neutral parts, admin parts |
 | `src/lib/` | Data access, search, validation, email; `src/lib/admin/` holds every staff action |
@@ -142,8 +142,21 @@ Tokens are in `src/app/globals.css`. Target: WCAG 2.2 AA; touch targets of at le
 - **Base** (`ui`): button, field with label, hint and error, dialog and sheet.
 - **Shared**: photograph, enquiry form, filters, gallery, property actions, map, consent, breadcrumbs.
 - **Spain**: header, footer, search bar, property card, page sections.
-- **Italy**: header, footer, two-level map, sentence search, comparison, finder, page sections; `italy.css` holds what only this brand has.
+- **Italy**: header, footer, two-level map, the filtered list of homes on the homepage, newsletter, "Sell my property", page sections; `italy.css` holds what only this brand has.
 - **Admin**: navigation, record form, page editor, photo manager, importer, board, charts, confirm buttons, messages.
+
+### Languages
+
+The Italian website is published in English, Spanish, French and Russian (`sites.published_locales`); Spain in English only. Addresses differ only in the first part, `/en/` or `/ru/`.
+
+- **English is the key.** Code writes `_("Show more homes")`, or `_.n("{n} home|{n} homes", n)` for numbers: `c._` on the server, `useSay()` in the browser. The translations are in `src/lib/i18n/words-ui.ts` (sent to the browser), `words-pages.ts` and `words-content.ts` (server only). `tests/unit/italy.test.ts` fails when one is missing.
+- **Content from the admin** is translated in Admin, Translations (table `translations`, one row per item and language). The standard texts have translations already; a text changed by staff shows in English until it is translated.
+- Blog drafts, legal pages and the contact person's role stay in English.
+
+### Homes sent in and the newsletter
+
+- "Sell my property" saves a row in `property_submissions` and up to 12 photographs in the private `uploads` storage. Only the Owner sees them. **Accept** makes a draft property with cleaned photographs; it still needs an area, agency, energy class and permission before it can be published. Decided ones are deleted after 60 days.
+- The newsletter needs a click in a confirmation email. The daily job writes at most once a week to each subscriber, and only when homes were published since the last email. Every email has a link to stop.
 
 ## 9. Enquiries
 

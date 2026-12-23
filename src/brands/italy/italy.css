@@ -1,5 +1,6 @@
 /* What only the Italian website has. Colours, fonts and shapes are shared with Spain: see globals.css. */
 html[data-site="italy"] { --m-land: #c4c6d2; --m-hover: #a4a7ba; --m-quiet: #e0e1e7; }
+html[data-site="italy"][lang="ru"] { --font-body: var(--font-cyrillic); }
 @layer components {
   [data-site="italy"] :is(.t-hero, .t-page, .t-section, .t-sub, .it-head) { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.012em; font-variant-numeric: lining-nums; }
   [data-site="italy"] .t-hero { font-size: clamp(2.5rem, 4.4vw, 4.25rem); line-height: .98; }

@@ -6,10 +6,12 @@ import { meta, type Params } from "@/lib/context";
 import { getPage } from "@/lib/data";
 
 export async function generateMetadata({ params }: Params) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/sell")).generateMetadata({ params });
   const c = await anySite(params), p = await getPage(c.site.id, "sell");
   return meta(c, "/sell/", { title: brand(c.site.id).sell, description: p?.content.main?.intro, seo: p?.seo, index: !!p });
 }
 export default async function Sell({ params }: Params) {
+  if ((await params).site === "italy") return (await import("@/brands/italy/pages/sell")).default({ params });
   const c = await anySite(params), p = await getPage(c.site.id, "sell");
   if (!p) notFound();
   const B = brand(c.site.id), { main, points } = p.content;
