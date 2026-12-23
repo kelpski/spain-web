@@ -44,7 +44,7 @@ Last updated 23 December 2026. "Tested" means tested automatically on the build 
 - [ ] 10–15 real homes with prices, energy ratings, photographs and the agencies' written permission
 - [ ] Legal review of the privacy and cookie pages before launch; terms and company page are unpublished drafts
 - [ ] Review by a Spanish lawyer or tax adviser of three guides: buying process, costs, taxes. The system won't publish them without a reviewer's name
-- [ ] Italy: domain name; email, phone, WhatsApp; contact person with photograph; social accounts; partner agencies; whether the company details are the same
+- [ ] Italy: domain name confirmed; contact person with photograph; social accounts; partner agencies; whether the company details are the same
 - [ ] Italy: 10–15 real homes with energy certificates, and review of the three draft guides by an Italian adviser
 - [ ] How long to keep enquiries
 - [ ] Better launch photographs. The present ones are free ones from Flickr, only 1024 pixels wide, so they look soft on large screens

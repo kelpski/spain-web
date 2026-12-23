@@ -35,7 +35,7 @@ async function main() {
     if (x.featured) ok(await db.from("properties").update({ is_featured: true, featured_order: i }).eq("id", p.id).select("id"));
     if (x.status) ok(await db.from("properties").update({ status: x.status }).eq("id", p.id).select("id"));
   }
-  ok(await db.from("site_settings").update({ value: { email: "hello@example.test", phone: "+39 000 000 0000", whatsapp: "+39 000 000 0000", person_name: "TEST contact person", person_role: "Sample role", person_bio: "Sample text. The real name, photograph and introduction are added in the admin panel, under Settings.", person_photo: null } }).eq("site_id", site).eq("key", "contact").select("key"));
+  ok(await db.from("site_settings").update({ value: { email: "info@buypropertyinitaly.eu", phone: "", whatsapp: "+371 28 272 328", person_name: "TEST contact person", person_role: "Sample role", person_bio: "Sample text. The real name, photograph and introduction are added in the admin panel, under Settings.", person_photo: null } }).eq("site_id", site).eq("key", "contact").select("key"));
   ok(await db.from("site_settings").update({ value: { notify_email: "owner@example.test", from_email: "italy@example.test", reply_to: "" } }).eq("site_id", site).eq("key", "notifications").select("key"));
   ok(await db.from("pages").update({ status: "published", content: { main: { body: "<h2>Sample legal text for testing</h2><p>This is not a real policy. The approved text is added in Website content.</p>" } } }).eq("site_id", site).in("slug", ["privacy", "cookies", "terms"]).select("slug"));
   const email = "editor-italy@example.test", { data, error } = await db.auth.admin.createUser({ email, password: process.env.TEST_PASSWORD ?? "local-test-password-1", email_confirm: true }); if (error) throw error;

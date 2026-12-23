@@ -18,7 +18,7 @@ export async function ItalyLayout({ c, children }: { c: Ctx; children: React.Rea
       <body className="relative flex min-h-dvh flex-col" style={{ "--bar": bar ? "2rem" : "0px" } as React.CSSProperties}>
         <a href="#main" className="sr-only z-50 bg-white px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:left-2 focus:top-2">{c.t.skip}</a>
         {bar && <p className="bg-primary px-4 py-1 text-center text-sm font-medium leading-6 text-white lg:h-8">{preview ? <>Preview: you may be looking at unpublished content. <a className="underline" href={`/api/preview/?off=1&to=/${lang}/`}>Leave preview</a></> : "Test version. The homes shown here are samples, not real offers."}</p>}
-        <Header lang={lang} nav={nav} whatsapp={settings.contact.whatsapp} social={settings.social.accounts ?? []} labels={{ menu: c.t.menu, close: c.t.close, enquire: c.t.enquire }} regions={live.map((r) => ({ label: r.name, href: `/${r.slug}/` }))} />
+        <Header lang={lang} nav={nav} whatsapp={settings.contact.whatsapp} email={settings.contact.email} social={settings.social.accounts ?? []} labels={{ menu: c.t.menu, close: c.t.close, enquire: c.t.enquire }} regions={live.map((r) => ({ label: r.name, href: `/${r.slug}/` }))} />
         <main id="main" className="flex-1">{children}</main>
         <Footer lang={lang} settings={settings} regions={live} legal={c.legal.map((slug) => ({ slug, title: schemasFor(site)[slug].title }))} hasGuides={guides.length > 0} pages={slugs} />
         <Consent cookieHref={c.legal.includes("cookies") ? `/${lang}/cookies/` : null} />

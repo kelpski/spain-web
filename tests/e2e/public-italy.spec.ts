@@ -52,7 +52,10 @@ test("Italy: search filters, map and photographs", async ({ page }) => {
   await page.goto("/en/properties/?type=farmhouse"); expect(await page.locator("main article").count()).toBe(await total(page, "?type=farmhouse")); await page.goto("/en/properties/?view=map"); await expect(page.locator(".maplibregl-marker").first()).toBeVisible({ timeout: 15_000 });
   await page.goto(HOME); const open = page.locator("button[aria-label^='Open photograph 1 ']:visible"); await open.click(); await expect(page.getByRole("dialog")).toBeVisible(); await page.keyboard.press("ArrowRight"); await expect(page.getByRole("dialog")).toContainText("2"); await page.keyboard.press("Escape"); await expect(open).toBeFocused();
 });
-test("Italy: the menu works on a phone", async ({ page, isMobile }) => { test.skip(!isMobile); await page.goto("/en/"); await page.getByRole("button", { name: "Menu" }).click(); await page.getByRole("dialog").getByRole("link", { name: "Tuscany" }).click(); await expect(page).toHaveURL(/\/en\/tuscany\//); await expect(page.getByRole("dialog")).toBeHidden(); });
+test("Italy: the menu works on a phone", async ({ page, isMobile }) => { test.skip(!isMobile); await page.goto("/en/"); await page.getByRole("button", { name: "Menu" }).click();
+  const menu = page.getByRole("dialog"), areas = menu.getByRole("button", { name: "Areas" }), tuscany = menu.getByRole("link", { name: "Tuscany" }); await expect(tuscany).toHaveCount(0); await expect(menu.getByRole("link", { name: /WhatsApp/ })).toHaveAttribute("href", "https://wa.me/37128272328"); await expect(menu.getByRole("link", { name: "info@buypropertyinitaly.eu" })).toBeVisible();
+  const a = await new AxeBuilder({ page: page as never }).include("[role=dialog]").analyze(); expect(a.violations.map((v) => v.id)).toEqual([]);
+  await areas.click(); await expect(tuscany).toBeVisible(); await areas.click(); await expect(tuscany).toHaveCount(0); await areas.click(); await tuscany.click(); await expect(page).toHaveURL(/\/en\/tuscany\//); await expect(page.getByRole("dialog")).toBeHidden(); });
 test.describe("Italian addresses", () => {
   test.skip(({ isMobile }) => !!isMobile, "The same on every screen");
   test("each website answers only for itself", async ({ request }) => {

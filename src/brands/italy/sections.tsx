@@ -43,6 +43,7 @@ export function ContactPerson({ settings, heading, lang }: { settings: Settings;
         <ul className="mt-6 flex flex-wrap gap-x-10">
           {c.email && <li><a className={row} href={`mailto:${c.email}`}><Mail size={20} strokeWidth={1.6} aria-hidden />{c.email}</a></li>}
           {c.phone && <li><TrackedLink event="Telephone" className={row} href={`tel:${c.phone.replace(/[^\d+]/g, "")}`}><Phone size={20} strokeWidth={1.6} aria-hidden />{c.phone}</TrackedLink></li>}
+          {c.whatsapp && c.whatsapp !== c.phone && <li><TrackedLink event="WhatsApp" detail={{ place: "contact" }} className={row} href={waLink(c.whatsapp)} target="_blank" rel="noopener noreferrer"><MessageCircle size={20} strokeWidth={1.6} aria-hidden />{c.whatsapp}</TrackedLink></li>}
           {settings.social.accounts?.map((s) => <li key={s.url}><a className={row} href={s.url} target="_blank" rel="noopener noreferrer"><InstagramIcon />{s.label}</a></li>)}
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">{c.whatsapp && <Button asChild><TrackedLink event="WhatsApp" detail={{ place: "contact" }} href={waLink(c.whatsapp)} target="_blank" rel="noopener noreferrer"><MessageCircle size={19} strokeWidth={1.75} aria-hidden />Message on WhatsApp</TrackedLink></Button>}<Button asChild variant="light"><Link href={`/${lang}/contact-us/`}>Write a message</Link></Button></div></div>
