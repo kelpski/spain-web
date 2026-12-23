@@ -14,7 +14,7 @@ const step = [t("title", "Title"), a("text", "Text")];
 
 export const PAGE_SCHEMAS: Record<string, { title: string; path: string; groups: Group[] }> = {
   home: { title: "Homepage", path: "/", groups: [
-    { key: "hero", label: "Hero", fields: [t("label", "Small label"), t("headline", "Headline"), a("text", "Supporting text"), img("image", "Photograph", "At least 2400 pixels wide. Shown until a visitor picks a place; then the main photograph of that place appears (Areas and lifestyles).")] },
+    { key: "hero", label: "Hero", fields: [t("label", "Small label"), t("headline", "Headline"), a("text", "Supporting text"), img("image", "Photograph", "At least 2400 pixels wide. Shown when a visitor searches all of Spain. The page opens with the first place and its own main photograph (Regions and areas).")] },
     { key: "intro", label: "Introduction", fields: [a("statement", "Main statement"), a("text", "Paragraph"), t("link", "Link text")] },
     { key: "featured", label: "Home finder", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
     { key: "areas", label: "Compare the places", fields: [t("heading", "Heading"), a("text", "Supporting text")] },

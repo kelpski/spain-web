@@ -5,7 +5,7 @@ import { serviceClient } from "./supabase/service";
 import type { Json } from "./types";
 
 const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-const brand = { spain: { color: "#0F4C5C", pale: "#E4F0F3" }, italy: { color: "#3D4A2E", pale: "#EEF0E8" } } as Record<string, { color: string; pale: string }>;
+const brand = { spain: { color: "#1F223E", pale: "#F4F4F6" }, italy: { color: "#3D4A2E", pale: "#EEF0E8" } } as Record<string, { color: string; pale: string }>;
 export const adminUrl = () => process.env.ADMIN_URL || process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
 
 export type EmailContext = { site: { id: string; name: string }; origin: string; contact: Json; company: Json; enquiry: Json; property?: { title: string; reference: string; slug: string } | null; area?: string | null };
@@ -13,7 +13,7 @@ export type EmailContext = { site: { id: string; name: string }; origin: string;
 function layout(c: EmailContext, body: string) {
   const b = brand[c.site.id] ?? brand.spain;
   const foot = [c.contact.email, c.contact.phone, c.company.legal_name, c.company.address].filter(Boolean).map(esc).join("<br>");
-  return `<!doctype html><html lang="en"><body style="margin:0;background:#fff;font-family:Manrope,Helvetica,Arial,sans-serif;color:#1C2B33;font-size:16px;line-height:1.6"><div style="max-width:580px;margin:0 auto;padding:32px 24px"><p style="margin:0 0 32px;font-weight:700;color:${b.color}">${esc(c.site.name)}</p>${body}<p style="margin:40px 0 0;padding-top:20px;border-top:1px solid #d9e3e6;color:#526670;font-size:14px">${foot}</p></div></body></html>`;
+  return `<!doctype html><html lang="en"><body style="margin:0;background:#fff;font-family:'Hanken Grotesk',Helvetica,Arial,sans-serif;color:#1F223E;font-size:16px;line-height:1.6"><div style="max-width:580px;margin:0 auto;padding:32px 24px"><p style="margin:0 0 32px;font-weight:700;color:${b.color}">${esc(c.site.name)}</p>${body}<p style="margin:40px 0 0;padding-top:20px;border-top:1px solid #dddddd;color:#555454;font-size:14px">${foot}</p></div></body></html>`;
 }
 export function detailRows(c: EmailContext): [string, string][] {
   const e = c.enquiry, d = e.details ?? {};
@@ -23,7 +23,7 @@ export function detailRows(c: EmailContext): [string, string][] {
     ["Timeframe", TIMEFRAMES[d.timeframe as keyof typeof TIMEFRAMES]], ["Asking price", d.asking_price], ["Message", e.message],
   ] as [string, string | undefined | null][]).filter((r): r is [string, string] => !!r[1]);
 }
-const table = (rows: [string, string][]) => `<table role="presentation" style="width:100%;border-collapse:collapse;margin:24px 0">${rows.map(([k, v]) => `<tr><td style="padding:8px 16px 8px 0;color:#526670;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:8px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join("")}</table>`;
+const table = (rows: [string, string][]) => `<table role="presentation" style="width:100%;border-collapse:collapse;margin:24px 0">${rows.map(([k, v]) => `<tr><td style="padding:8px 16px 8px 0;color:#555454;vertical-align:top;white-space:nowrap">${esc(k)}</td><td style="padding:8px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join("")}</table>`;
 
 export function renderEmail(template: string, c: EmailContext): { subject: string; html: string; text: string } {
   const e = c.enquiry, rows = detailRows(c), p = c.property;
@@ -32,7 +32,7 @@ export function renderEmail(template: string, c: EmailContext): { subject: strin
     const kind = ENQUIRY_TYPES[e.type as keyof typeof ENQUIRY_TYPES].toLowerCase();
     return {
       subject: `New ${kind} enquiry from ${e.name}${p ? `, ${p.reference}` : ""}`,
-      html: layout(c, `<h1 style="font-size:26px;line-height:1.2;margin:0 0 8px">New ${kind} enquiry</h1><p style="margin:0;color:#526670">Source: ${esc(e.source)}</p>${table(rows)}<a href="${esc(link)}" style="display:inline-block;background:${(brand[c.site.id] ?? brand.spain).color};color:#fff;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:10px">Open in the admin panel</a>`),
+      html: layout(c, `<h1 style="font-size:26px;line-height:1.2;margin:0 0 8px">New ${kind} enquiry</h1><p style="margin:0;color:#555454">Source: ${esc(e.source)}</p>${table(rows)}<a href="${esc(link)}" style="display:inline-block;background:${(brand[c.site.id] ?? brand.spain).color};color:#fff;text-decoration:none;font-weight:600;padding:14px 24px;border-radius:10px">Open in the admin panel</a>`),
       text: `New ${kind} enquiry\nSource: ${e.source}\n\n${rows.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\nOpen in the admin panel: ${link}`,
     };
   }
@@ -47,7 +47,7 @@ export function renderEmail(template: string, c: EmailContext): { subject: strin
   const own = rows.filter(([k]) => !["Name", "Email"].includes(k));
   return {
     subject,
-    html: layout(c, `<h1 style="font-size:26px;line-height:1.2;margin:0 0 16px">Thank you, ${esc(first)}</h1><p style="margin:0">${esc(next)}</p>${table(own)}${url ? `<p><a href="${esc(url)}" style="color:${(brand[c.site.id] ?? brand.spain).color}">See the property page</a></p>` : ""}<p style="color:#526670">If anything here is wrong, just reply to this email.</p>`),
+    html: layout(c, `<h1 style="font-size:26px;line-height:1.2;margin:0 0 16px">Thank you, ${esc(first)}</h1><p style="margin:0">${esc(next)}</p>${table(own)}${url ? `<p><a href="${esc(url)}" style="color:${(brand[c.site.id] ?? brand.spain).color}">See the property page</a></p>` : ""}<p style="color:#555454">If anything here is wrong, just reply to this email.</p>`),
     text: `Thank you, ${first}\n\n${next}\n\n${own.map(([k, v]) => `${k}: ${v}`).join("\n")}${url ? `\n\n${url}` : ""}\n\nIf anything here is wrong, just reply to this email.\n\n${c.site.name}`,
   };
 }

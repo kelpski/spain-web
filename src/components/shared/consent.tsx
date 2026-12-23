@@ -55,7 +55,7 @@ export function Consent({ cookieHref }: { cookieHref: string | null }) {
     <>
       {choice?.analytics && PLAUSIBLE_DOMAIN && <Script src={PLAUSIBLE_SRC} data-domain={PLAUSIBLE_DOMAIN} strategy="lazyOnload" />}
       {visible && (
-        <section aria-label="Cookie preferences" className={cn("fade-in fixed inset-x-3 z-40 rounded-brand border border-line bg-white p-3.5 shadow-[0_4px_24px_rgb(28_43_51/.12)] md:p-4", detail ? "md:left-4 md:right-auto md:max-w-md" : "md:left-4 md:right-4 md:flex md:items-center md:justify-between md:gap-6 xl:mx-auto xl:max-w-5xl", lift)}>
+        <section aria-label="Cookie preferences" className={cn("fade-in fixed inset-x-3 z-40 rounded-brand border border-line bg-white p-3.5 shadow-[0_4px_24px_rgb(31_34_62/.12)] md:p-4", detail ? "md:left-4 md:right-auto md:max-w-md" : "md:left-4 md:right-4 md:flex md:items-center md:justify-between md:gap-6 xl:mx-auto xl:max-w-5xl", lift)}>
           <p className="text-[15px] leading-snug">
             {detail ? "Choose what you allow. Essential cookies keep the site working and remember this choice." : "May we count visits anonymously and show maps and videos from other companies?"}{" "}
             {cookieHref && <a href={cookieHref} className="link font-medium">Cookie policy</a>}

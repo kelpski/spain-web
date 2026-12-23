@@ -8,7 +8,7 @@ import { context, type Params } from "@/lib/context";
 import { PAGE_SCHEMAS } from "@/lib/content-schema";
 import { getGuides, getPublicAreas, getRegions, isPreview } from "@/lib/data";
 import { IS_PRODUCTION } from "@/lib/env";
-import { manrope } from "@/lib/fonts";
+import { fonts } from "@/lib/fonts";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#ffffff" };
 // Pages are built on first visit, then served from the edge until staff change something.
@@ -23,17 +23,17 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function SiteLayout({ params, children }: Params & { children: React.ReactNode }) {
   const { site, lang } = await params;
   const c = await context(site, lang);
-  if (c.site.id !== "spain") return <html lang={lang} data-scroll-behavior="smooth" data-site={site} className={manrope.variable}><body>{children}</body></html>;
+  if (c.site.id !== "spain") return <html lang={lang} data-scroll-behavior="smooth" data-site={site} className={fonts}><body>{children}</body></html>;
   const [regions, areas, guides, preview] = await Promise.all([getRegions(site), getPublicAreas(site), getGuides(site), isPreview()]);
   const live = regions.filter((r) => r.status === "published");
   const { settings } = c.site;
   const nav = (settings.navigation.header ?? []).filter((n) => n.href !== "/blog/" || guides.length);
   return (
-    <html lang={lang} data-site={site} className={manrope.variable} data-scroll-behavior="smooth">
+    <html lang={lang} data-site={site} className={fonts} data-scroll-behavior="smooth">
       <body className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only z-50 bg-white px-4 py-3 font-semibold text-primary focus:not-sr-only focus:fixed focus:left-2 focus:top-2">{c.t.skip}</a>
-        {!IS_PRODUCTION && <p className="bg-accent px-4 py-1 text-center text-sm font-semibold text-ink">{preview ? <>Preview: you may be looking at unpublished content. <a className="underline" href={`/api/preview/?off=1&to=/${lang}/`}>Leave preview</a></> : "Test version. Listings and people shown here are sample content, not real offers."}</p>}
-        {IS_PRODUCTION && preview && <p className="bg-accent px-4 py-1 text-center text-sm font-semibold text-ink">Preview: you may be looking at unpublished content. <a className="underline" href={`/api/preview/?off=1&to=/${lang}/`}>Leave preview</a></p>}
+        {!IS_PRODUCTION && <p className="bg-line px-4 py-1 text-center text-sm font-semibold text-ink">{preview ? <>Preview: you may be looking at unpublished content. <a className="underline" href={`/api/preview/?off=1&to=/${lang}/`}>Leave preview</a></> : "Test version. Listings and people shown here are sample content, not real offers."}</p>}
+        {IS_PRODUCTION && preview && <p className="bg-line px-4 py-1 text-center text-sm font-semibold text-ink">Preview: you may be looking at unpublished content. <a className="underline" href={`/api/preview/?off=1&to=/${lang}/`}>Leave preview</a></p>}
         <Header lang={lang} nav={nav} whatsapp={settings.contact.whatsapp} social={settings.social.accounts ?? []} labels={{ menu: c.t.menu, close: c.t.close, enquire: c.t.enquire }}
           regions={live.map((r) => ({ label: r.name, href: `/${r.slug}/`, areas: areas.filter((a) => a.region_id === r.id).map((a) => ({ label: a.name, href: `/${r.slug}/${a.slug}/` })) }))} />
         <main id="main" className="flex-1">{children}</main>

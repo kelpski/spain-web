@@ -5,7 +5,7 @@ import { BackLink } from "@/brands/spain/back-link";
 import { Gallery } from "@/brands/spain/gallery";
 import { spain } from "@/brands/spain/guard";
 import { IslandMark } from "@/brands/spain/island";
-import { SpainMark } from "@/brands/spain/spain-dots";
+import { SpainMark } from "@/brands/spain/spain-map";
 import { LocationMap, PropertyView, Share, StickyActions, StickyCard, Video } from "@/brands/spain/property-actions";
 import { PropertyCard } from "@/brands/spain/property-card";
 import { Breadcrumbs, JsonLd, Prose } from "@/components/shared/bits";
@@ -42,7 +42,7 @@ export default async function PropertyPage({ params }: P) {
     ["Land", p.land_area && m2(p.land_area)], ["Bedrooms", p.bedrooms], ["Bathrooms", p.bathrooms], ["Parking spaces", p.parking_spaces || null], ["Floor", p.floor], ["Lift", p.feature_slugs.includes("lift") ? "Yes" : null], ["Year built", p.year_built],
     ["Energy rating", p.energy_rating ?? (p.energy_exempt ? "Exempt" : null)],
   ] as [string, string | number | null][]).filter(([, v]) => v !== null && v !== undefined && v !== "");
-  const costs = ([["Community fees", p.community_fees && `${money(p.community_fees, p.currency)} per year`], ["Property tax (IBI)", p.property_tax && `${money(p.property_tax, p.currency)} per year`], ["Other", p.other_costs]] as [string, string | null][]).filter(([, v]) => v);
+  const costs = ([["Community fees", p.community_fees && `${money(p.community_fees, p.currency)} per month`], ["Property tax (IBI)", p.property_tax && `${money(p.property_tax, p.currency)} per year`], ["Other", p.other_costs]] as [string, string | null][]).filter(([, v]) => v);
   const block = "border-t border-line py-10 md:py-12";
   return (
     <div className={open ? "max-lg:pb-16" : ""}>
@@ -52,7 +52,7 @@ export default async function PropertyPage({ params }: P) {
       <div className="wrap grid gap-x-16 pt-7 md:pt-10 lg:grid-cols-[minmax(0,1fr)_24rem]">
         <div>
           <Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: "Properties", href: `${c.base}/properties/` }, ...(a && publicAreas.some((x) => x.id === a.id) ? [{ name: a.name, href: `${c.base}/${r?.slug}/${a.slug}/` }] : []), { name: p.title, href: `${c.base}/properties/${p.slug}/` }]} />
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] text-muted"><span>{place}</span><span>{t.reference} {p.reference}</span>{p.status !== "available" && <span className={`rounded-md px-2.5 py-1 font-semibold ${p.status === "reserved" ? "bg-accent text-ink" : "bg-ink text-white"}`}>{p.status === "reserved" ? t.reserved : p.status === "sold" ? t.sold : p.status}</span>}</div>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[15px] text-muted"><span>{place}</span><span>{t.reference} {p.reference}</span>{p.status !== "available" && <span className={` px-2.5 py-1 font-semibold ${p.status === "reserved" ? "bg-line text-ink" : "bg-ink text-white"}`}>{p.status === "reserved" ? t.reserved : p.status === "sold" ? t.sold : p.status}</span>}</div>
           <h1 className="t-page mt-2 !text-[clamp(2rem,3.6vw,3.25rem)]">{p.title}</h1>
           <p className="mt-4 text-[1.75rem] font-bold tracking-[-0.02em] text-primary md:text-[2rem]">{price}</p>
           {p.status === "sold" && <p className="mt-5 rounded-brand bg-pale p-5 font-semibold">{t.soldNote} <a href="#similar" className="link">See similar homes</a></p>}

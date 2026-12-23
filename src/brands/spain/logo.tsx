@@ -1,9 +1,5 @@
 import { cn } from "@/lib/cn";
-/** Typographic wordmark: the place carries the weight. The compact version stacks for narrow headers. */
+/** Two-line wordmark shared with the sister website: a small first line, then the country. */
 export function Logo({ compact, className }: { compact?: boolean; className?: string }) {
-  return compact ? (
-    <span className={cn("block text-[1.0625rem] leading-[1.05] tracking-[-0.03em]", className)}><span className="block font-medium">Buy Property </span><span className="block font-extrabold">in Spain</span></span>
-  ) : (
-    <span className={cn("whitespace-nowrap text-[1.375rem] tracking-[-0.035em]", className)}><span className="font-medium">Buy Property</span> <span className="font-extrabold">in Spain</span></span>
-  );
+  return <span className={cn("font-head block whitespace-nowrap", compact ? "text-[.875rem]" : "text-[1.0625rem]", className)}><span className="block leading-[.95]">Buy Property in </span><span className="block text-[2.05em] leading-[.86] tracking-[-0.02em]">Spain</span></span>;
 }

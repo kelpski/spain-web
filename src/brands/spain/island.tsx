@@ -9,8 +9,8 @@ const px = (lng: number) => +((lng - X0) * K * S).toFixed(1), py = (lat: number)
 export function IslandMark({ lat, lng }: { lat: number; lng: number }) {
   return (
     <svg viewBox="0 0 640 440" className="h-full w-full" aria-hidden>
-      <g fill="#fff" stroke="var(--c-primary)" strokeWidth="1.25" strokeLinejoin="round">{(coast as number[][][]).map((r, i) => <path key={i} d={"M" + r.map((c) => `${px(c[0])} ${py(c[1])}`).join("L") + "Z"} />)}</g>
-      <circle cx={px(lng)} cy={py(lat)} r="22" fill="var(--c-primary)" opacity=".16" /><circle cx={px(lng)} cy={py(lat)} r="7" fill="var(--c-primary)" stroke="#fff" strokeWidth="2" />
+      <g fill="#c4c6d2">{(coast as number[][][]).map((r, i) => <path key={i} d={"M" + r.map((c) => `${px(c[0])} ${py(c[1])}`).join("L") + "Z"} />)}</g>
+      <circle cx={px(lng)} cy={py(lat)} r="22" fill="var(--c-accent)" opacity=".16" /><circle cx={px(lng)} cy={py(lat)} r="7" fill="var(--c-accent)" stroke="#fff" strokeWidth="2" />
     </svg>
   );
 }
@@ -19,7 +19,7 @@ export function Island({ places, className }: { places: { name: string; href: st
   const top = 268 - west.length * 17;
   return (
     <svg viewBox="0 0 640 440" className={className} role="group" aria-label="Map of Mallorca with links to each area">
-      <g fill="var(--c-pale)" stroke="var(--c-primary)" strokeWidth="1.25" strokeLinejoin="round">
+      <g fill="#d6d7e0">
         {(coast as number[][][]).map((r, i) => <path key={i} d={"M" + r.map((c) => `${px(c[0])} ${py(c[1])}`).join("L") + "Z"} />)}
       </g>
       {west.map((p, i) => {

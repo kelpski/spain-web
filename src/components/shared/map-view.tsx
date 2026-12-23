@@ -12,7 +12,7 @@ const shapes = (rings: number[][][]) => ({ type: "geojson" as const, data: { typ
 const drawn: StyleSpecification = {
   version: 8,
   sources: { coast: shapes([...(coast as number[][][]), ...(land.spain as number[][][])]), near: shapes(land.near as number[][][]) },
-  layers: [{ id: "sea", type: "background", paint: { "background-color": "#e4f0f3" } }, { id: "near", type: "fill", source: "near", paint: { "fill-color": "#eef1f0" } }, { id: "land", type: "fill", source: "coast", paint: { "fill-color": "#fbf8f2" } }, { id: "shore", type: "line", source: "coast", paint: { "line-color": "#0f4c5c", "line-width": 1, "line-opacity": 0.55 } }],
+  layers: [{ id: "sea", type: "background", paint: { "background-color": "#f4f4f6" } }, { id: "near", type: "fill", source: "near", paint: { "fill-color": "#ebebef" } }, { id: "land", type: "fill", source: "coast", paint: { "fill-color": "#d6d7e0" } }, { id: "shore", type: "line", source: "coast", paint: { "line-color": "#ffffff", "line-width": 1.5 } }],
 };
 
 /** Names for orientation on the drawn map: [name, lng, lat, smallest zoom, largest zoom]. */
@@ -45,8 +45,8 @@ export default function MapView({ pins, active, onSelect, tiles, radiusKm, class
         if (radiusKm && list[0]) {
           const p = list[0], ring = Array.from({ length: 65 }, (_, i) => { const a = (i / 64) * 2 * Math.PI; return [p.lng + (radiusKm / (111.32 * Math.cos((p.lat * Math.PI) / 180))) * Math.cos(a), p.lat + (radiusKm / 110.57) * Math.sin(a)]; });
           m.addSource("zone", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [ring] } } });
-          m.addLayer({ id: "zone", type: "fill", source: "zone", paint: { "fill-color": "#0f4c5c", "fill-opacity": 0.18 } });
-          m.addLayer({ id: "zone-line", type: "line", source: "zone", paint: { "line-color": "#0f4c5c", "line-width": 1.5 } });
+          m.addLayer({ id: "zone", type: "fill", source: "zone", paint: { "fill-color": "#a71c22", "fill-opacity": 0.18 } });
+          m.addLayer({ id: "zone-line", type: "line", source: "zone", paint: { "line-color": "#a71c22", "line-width": 1.5 } });
           return;
         }
         m.addSource("pins", { type: "geojson", cluster: true, clusterRadius: 46, clusterMaxZoom: 24, data: { type: "FeatureCollection", features: list.map((p) => ({ type: "Feature", properties: { id: p.id, label: p.label }, geometry: { type: "Point", coordinates: [p.lng, p.lat] } })) } });

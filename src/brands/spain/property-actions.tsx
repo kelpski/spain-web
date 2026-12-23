@@ -26,7 +26,7 @@ export function StickyActions({ number, text, reference, label }: { number?: str
 }
 export function LocationMap({ lat, lng, children }: { lat: number; lng: number; children?: ReactNode }) {
   const [open, setOpen] = useState(false), consent = useConsent();
-  if (!open) return <button type="button" onClick={() => setOpen(true)} className="group relative block h-72 w-full overflow-hidden rounded-brand bg-pale p-5 md:h-96">{children}<span className="absolute bottom-4 left-4 inline-flex min-h-11 items-center gap-2 rounded-brand bg-white px-4 font-semibold text-primary group-hover:underline"><MapIcon size={18} strokeWidth={1.75} aria-hidden />Open the map</span></button>;
+  if (!open) return <button type="button" onClick={() => setOpen(true)} className="group relative block h-72 w-full overflow-hidden rounded-brand bg-pale p-5 md:h-96">{children}<span className="absolute bottom-4 left-4 inline-flex min-h-11 items-center gap-2 rounded-button bg-white px-4 font-semibold text-primary group-hover:underline"><MapIcon size={18} strokeWidth={1.75} aria-hidden />Open the map</span></button>;
   return <><MapView pins={[{ id: "p", lat, lng, label: "" }]} radiusKm={1.6} tiles={!!consent?.embeds} className="h-80 w-full overflow-hidden rounded-brand md:h-[26rem]" />{MAP_STYLE_URL && consent !== undefined && !consent?.embeds && <button type="button" className="link mt-3 min-h-11 text-[15px]" onClick={() => saveConsent(!!consent?.analytics, true)}>Show streets and towns (loads map images from another company)</button>}</>;
 }
 /** Nothing is requested from the video company until the visitor asks for it. */

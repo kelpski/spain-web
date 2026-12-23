@@ -5,7 +5,7 @@ import { dict } from "@/lib/i18n";
 import { area as m2, money } from "@/lib/format";
 import type { Property } from "@/lib/types";
 
-const Tag = ({ children, tone }: { children: React.ReactNode; tone: "accent" | "plain" }) => <span className={`rounded-md px-2.5 py-1 text-sm font-semibold ${tone === "accent" ? "bg-accent text-ink" : "bg-white text-ink"}`}>{children}</span>;
+const Tag = ({ children, tone }: { children: React.ReactNode; tone: "accent" | "plain" }) => <span className={` px-2.5 py-1 text-sm font-semibold ${tone === "accent" ? "bg-primary text-white" : "bg-white text-ink"}`}>{children}</span>;
 
 export function PropertyCard({ p, place, lang, sizes, priority, as: H = "h3" }: { p: Property; place: string; lang: string; sizes: string; priority?: boolean; as?: "h2" | "h3" }) {
   const t = dict(lang).property;

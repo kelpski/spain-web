@@ -5,7 +5,7 @@ import { waLink } from "@/lib/format";
 import type { Settings } from "@/lib/types";
 import { Logo } from "./logo";
 
-const Col = ({ title, children }: { title: string; children: React.ReactNode }) => <div><h2 className="mb-3 text-[15px] font-bold">{title}</h2><ul className="space-y-0.5 text-[15px]">{children}</ul></div>;
+const Col = ({ title, children }: { title: string; children: React.ReactNode }) => <div><h2 className="mb-3 text-xl">{title}</h2><ul className="space-y-0.5 text-[15px]">{children}</ul></div>;
 export function Footer({ lang, settings, regions, legal, hasGuides }: { lang: string; settings: Settings; regions: { name: string; slug: string }[]; legal: { slug: string; title: string }[]; hasGuides: boolean }) {
   const b = `/${lang}`, { contact: c, social, company, navigation } = settings;
   const cls = "inline-flex min-h-9 items-center text-white/85 underline-offset-4 hover:text-white hover:underline";
@@ -13,7 +13,7 @@ export function Footer({ lang, settings, regions, legal, hasGuides }: { lang: st
     <footer className="on-dark bg-primary text-white">
       <div className="wrap pb-10 pt-16 lg:pt-20">
         <div className="grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-[1.6fr_1fr_1fr_1.3fr_1.1fr]">
-          <div className="sm:col-span-2 lg:col-span-1"><Logo className="text-2xl" /></div>
+          <div className="sm:col-span-2 lg:col-span-1"><Logo className="text-xl" /></div>
           <Col title="Explore">
             <li><Link className={cls} href={`${b}/properties/`}>All properties</Link></li>
             {regions.map((r) => <li key={r.slug}><Link className={cls} href={`${b}/${r.slug}/`}>{r.name}</Link></li>)}

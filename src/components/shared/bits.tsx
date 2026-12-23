@@ -23,6 +23,6 @@ export function Breadcrumbs({ items, origin }: { items: { name: string; href: st
     </nav>
   );
 }
-export function Credit({ text, top }: { text?: string | null; top?: boolean }) {
-  return text ? <span className={`absolute ${top ? "top-2" : "bottom-2"} right-3 z-10 text-xs text-white/85 [text-shadow:0_1px_3px_rgb(0_0_0/.7)]`}>{text}</span> : null;
+export function Credit({ text, top, className }: { text?: string | null; top?: boolean; className?: string }) {
+  return text ? <span className={`absolute ${top ? "top-2" : "bottom-2"} right-3 z-10 text-xs text-white/85 [text-shadow:0_1px_3px_rgb(0_0_0/.7)] ${className ?? ""}`}>{text}</span> : null;
 }

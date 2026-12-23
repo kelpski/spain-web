@@ -41,9 +41,9 @@ async function RegionPage({ c, r }: { c: Ctx; r: Region }) {
   return (
     <>
       <section className="relative">
-        <div className="relative flex h-[26rem] items-end overflow-hidden bg-primary md:h-[66svh] md:min-h-[30rem]"><Photo img={r.hero} priority sizes="100vw" /><div className="absolute inset-0 bg-[radial-gradient(120%_95%_at_0%_100%,rgb(10_48_60/.78)_0%,rgb(10_48_60/.45)_38%,transparent_68%)]" aria-hidden /><Credit top text={r.hero?.credit} />
-          <div className="wrap relative pb-14 text-white md:pb-28"><h1 className="t-hero max-w-[14ch]">{r.content.headline || r.name}</h1><p className="t-body mt-4 max-w-xl">{r.content.lead}</p></div></div>
-        {counts[r.id] > 0 && <div className="wrap relative -mt-8 md:-mt-14"><SearchBar lang={c.lang} areas={mine.map((a) => ({ slug: a.slug, name: a.name, region: r.slug }))} places={[{ slug: r.slug, name: r.name }]} /></div>}
+        <div className="relative flex h-[26rem] items-end overflow-hidden bg-primary md:h-[66svh] md:min-h-[30rem]"><Photo img={r.hero} priority sizes="100vw" /><Credit top text={r.hero?.credit} />
+          <div className="wrap relative"><div className="-ml-5 mr-4 max-w-2xl bg-white px-5 pb-6 pt-6 md:-ml-10 md:pl-10 md:pr-10 md:pt-8 min-[75rem]:-ml-16 min-[75rem]:pl-16 relative before:absolute before:inset-y-0 before:right-full before:w-screen before:bg-white"><h1 className="t-page max-w-[16ch]">{r.content.headline || r.name}</h1><p className="t-body mt-3 max-w-xl text-muted">{r.content.lead}</p></div></div></div>
+        {counts[r.id] > 0 && <div><SearchBar lang={c.lang} homes={stock.filter((p) => p.region_id === r.id).map((p) => ({ region: r.slug, area_id: p.area_id, price: p.price, type: p.type }))} areas={mine.map((a) => ({ id: a.id, slug: a.slug, name: a.name, region: r.slug }))} places={[{ slug: r.slug, name: r.name }]} /></div>}
       </section>
       <div className="wrap pt-6"><Breadcrumbs origin={c.site.origin} items={[{ name: c.t.home, href: `${c.base}/` }, { name: r.name, href: `${c.base}/${r.slug}/` }]} /></div>
       {r.content.introduction && (
