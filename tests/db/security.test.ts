@@ -84,9 +84,8 @@ it("the recycle bin empties after 30 days, not before", async () => { await q("u
 it("every table has row level security", async () => expect(await q("select relname from pg_class where relnamespace='public'::regnamespace and relkind='r' and not relrowsecurity")).toEqual([]));
 
 describe("two countries", () => {
-  it("keep Italian details off Spanish homes", async () => {
-    for (const s of ["olive_grove_area=100", "olive_trees=4", "water_source='{well}'", "heating='{wood}'", "access_road='gravel'", "listed_status='listed'", "energy_index=90", `outbuildings='[{"name":"Barn"}]'`]) expect(await attempt(`update properties set ${s} where id=$1`, [home]), s).toHaveProperty("error");
-    expect(await attempt(`update properties set olive_grove_area=12000, olive_trees=140, water_source='{well,mains}', heating='{wood}', access_road='gravel', unpaved_metres=600, listed_status='checking', energy_index=90, outbuildings='[{"name":"Barn"}]' where id=$1`, [italian])).toEqual({ n: 1 });
+  it("both keep land, water, heating and outbuildings", async () => {
+    for (const id of [home, italian]) expect(await attempt(`update properties set olive_grove_area=12000, olive_trees=140, water_source='{well,mains}', heating='{wood}', access_road='gravel', unpaved_metres=600, listed_status='checking', energy_index=90, outbuildings='[{"name":"Barn"}]' where id=$1`, [id])).toEqual({ n: 1 });
   });
   it("have their own types, conditions and energy classes", async () => {
     for (const [s, id, ok] of [["type='farmhouse'", italian, 1], ["type='farmhouse'", home, 0], ["type='country-house'", home, 1], ["type='country-house'", italian, 0], ["condition='to-restore'", italian, 1], ["condition='to-restore'", home, 0], ["energy_rating='A4'", italian, 1], ["energy_rating='A4'", home, 0], ["energy_rating='A'", home, 1], ["energy_rating='A'", italian, 0]] as const)
@@ -94,8 +93,8 @@ describe("two countries", () => {
   });
   it("don't share features unless both use them", async () => {
     const add = "insert into property_features(property_id,feature_slug) values($1,$2)";
-    expect(await attempt(add, [italian, "wine-cellar"])).toEqual({ n: 1 }); expect(await attempt(add, [home, "wine-cellar"])).toHaveProperty("error"); expect(await attempt(add, [italian, "gated"])).toHaveProperty("error");
-    await as("editor"); const seen = (await q("select slug from features")).map((f) => f.slug); expect(seen).toContain("gated"); expect(seen).not.toContain("wine-cellar");
+    expect(await attempt(add, [italian, "loggia"])).toEqual({ n: 1 }); expect(await attempt(add, [home, "loggia"])).toHaveProperty("error"); expect(await attempt(add, [italian, "gated"])).toHaveProperty("error");
+    await as("editor"); const seen = (await q("select slug from features")).map((f) => f.slug); expect(seen).toContain("gated"); expect(seen).not.toContain("loggia");
     await blocked("insert into features(slug,name,site_ids) values('x','X','{spain}')"); await blocked("select add_feature('italy','x','X')"); expect(await q("select add_feature('spain','roof-pool','Roof pool') f")).toEqual([{ f: { slug: "roof-pool", name: "Roof pool" } }]);
     await blocked("select add_feature('spain','roof-pool','Roof pool')"); await as("anon"); await blocked("select add_feature('spain','y','Y')");
   });

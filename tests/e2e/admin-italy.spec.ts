@@ -53,7 +53,7 @@ test("an Italian spreadsheet is understood", async ({ page }) => {
   const file = "Titolo,Tipologia,Zona,Prezzo,Classe energetica,Oliveto,Acqua,Descrizione\nTEST Casale import,casale,Chianti,650.000,A2,5000,Private well,Una casa\nTEST Wrong,castello,Chianti,abc,B,,,x\n"; await page.goto("/admin/properties/import/"); await page.getByLabel("Spreadsheet").setInputFiles({ name: "homes.csv", mimeType: "text/csv", buffer: Buffer.from(file) });
   await expect(page.getByLabel(/^Olive grove m2/)).toHaveValue("Oliveto"); await page.getByRole("button", { name: "Check the rows" }).click(); await expect(page.getByText("1 ready, 0 possible duplicates, 1 with errors.")).toBeVisible();
   const heads = async (site: string) => { const w = new ExcelJS.Workbook(); await w.xlsx.load((await (await page.request.get(`/admin/api/import/?site=${site}`)).body()) as never); return w.worksheets.flatMap((x) => x.getSheetValues()).join(); };
-  expect(await heads("italy")).toMatch(/Olive grove m2.*Farmhouse \(casale\)/); expect(await heads("spain")).not.toMatch(/Olive grove|casale/);
+  expect(await heads("italy")).toMatch(/Olive grove m2.*Farmhouse \(casale\)/); const spain = await heads("spain"); expect(spain).toMatch(/Olive grove m2/); expect(spain).not.toMatch(/casale/);
 });
 test("Spanish records can't be opened from Italy", async ({ page, browser }) => {
   const c = await browser.newContext({ baseURL: "http://localhost:3000", storageState: ".auth/editor.json" }), q = await c.newPage(); await q.goto("/admin/properties/?q=ES-0005"); const href = await q.getByRole("link", { name: /Seafront/ }).first().getAttribute("href"); await c.close(); expect((await page.goto(href!))!.status()).toBe(404);
@@ -87,9 +87,9 @@ test.describe("homes sent in, subscribers and translations", () => {
     const name = `Seller${uid()}`; await send(request, name, []); await page.goto(`/admin/submissions/?q=${name}`); await page.getByRole("link", { name: new RegExp(`Near ${name}`) }).click(); await page.getByRole("button", { name: "Decline" }).click(); await said(page, /^Declined/); await page.getByRole("button", { name: "Look at it again" }).click(); await said(page, "Back with the new ones"); await expect(page.getByRole("button", { name: "Decline" })).toBeVisible();
     await page.getByRole("button", { name: "Delete" }).click(); await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click(); await expect(page).toHaveURL(/submissions\/$/); await page.goto(`/admin/submissions/?q=${name}`); await expect(page.getByText("Nothing matches these filters.")).toBeVisible();
   });
-  test("other websites, bots and the Spanish website can't send homes", async ({ request }) => {
+  test("other websites and bots can't send homes, and both websites take them", async ({ request }) => {
     const data = { fields: {}, photos: 0, lang: "en", idempotency_key: crypto.randomUUID() }, url = "http://localhost:3000/api/submissions/", host = "italy.localhost:3000", o = `http://${host}`;
-    expect((await request.post(url, { headers: { host, origin: "https://evil.example", ...from }, data })).status()).toBe(403); expect((await request.post(url, { headers: { host, origin: o, ...from }, data })).status()).toBe(422); expect((await request.post(url, { headers: { origin: "http://localhost:3000", ...from }, data })).status()).toBe(404);
+    expect((await request.post(url, { headers: { host, origin: "https://evil.example", ...from }, data })).status()).toBe(403); expect((await request.post(url, { headers: { host, origin: o, ...from }, data })).status()).toBe(422); expect((await request.post(url, { headers: { origin: "http://localhost:3000", ...from }, data })).status()).toBe(422);
   });
   test("subscribers are listed and can be removed", async ({ page, request }) => {
     const email = `list-${uid()}@example.test`; expect((await request.post("http://localhost:3000/api/newsletter/", { headers: { host: "italy.localhost:3000", origin: "http://italy.localhost:3000", cookie: "", ...from }, data: { op: "subscribe", email, lang: "es" } })).status()).toBe(200);

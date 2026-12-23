@@ -24,8 +24,8 @@ async function main() {
   for (const [slug, title] of Object.entries(legal)) if (!have.includes(slug)) ok(await db.from("pages").insert({ site_id: site, slug, title, kind: "legal", content: { main: { body: "" } }, status: "draft" }).select("id"));
   if (!(ok(await db.from("faqs").select("id").eq("site_id", site)) as unknown[]).length) ok(await db.from("faqs").insert(faqs.map(([placement, question, answer], sort) => ({ site_id: site, placement, question, answer, sort, status: "published" }))).select("id"));
   const cats = ok(await db.from("guide_categories").select("id,slug").eq("site_id", site)) as { id: string; slug: string }[], written = (ok(await db.from("guides").select("slug").eq("site_id", site)) as { slug: string }[]).map((g) => g.slug);
-  const mallorca = rs.find((r) => r.slug === "mallorca")!.id;
-  for (const g of guides) if (!written.includes(g.slug)) ok(await db.from("guides").insert({ site_id: site, slug: g.slug, title: g.title, excerpt: g.excerpt, body: g.body, category_id: cats.find((c) => c.slug === g.category)?.id, cover: await photo(g.photo), is_featured: !!g.featured, requires_review: !!g.review, status: g.review ? "draft" : "published", region_id: /mallorca/i.test(g.title) && !/madrid/i.test(g.title) ? mallorca : null }).select("id"));
+  const places = ok(await db.from("areas").select("id,slug").eq("site_id", site)) as { id: string; slug: string }[];
+  for (const g of guides) if (!written.includes(g.slug)) ok(await db.from("guides").insert({ site_id: site, slug: g.slug, title: g.title, excerpt: g.excerpt, body: g.body, category_id: cats.find((c) => c.slug === g.category)?.id, cover: await photo(g.photo), is_featured: !!g.featured, requires_review: !!g.review, status: g.review ? "draft" : "published", region_id: rs.find((r) => r.slug === g.region)?.id ?? null, area_ids: (g.areas ?? []).map((x) => places.find((a) => a.slug === x)!.id) }).select("id"));
   console.log("Content loaded. Legal pages and the three legal/tax guides are drafts until reviewed.");
 }
 main().catch((e) => { console.error(e.message); process.exit(1); });

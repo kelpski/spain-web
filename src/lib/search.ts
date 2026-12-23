@@ -57,7 +57,7 @@ export type Names = { regions: Record<string, string>; areas: Record<string, str
 
 /** One removable chip per active filter. */
 export function activeChips(f: Filters, names: Names, site = "spain", _ = english): Chip[] {
-  const { types, conditions } = vocabulary(site), land = (n: number) => (site === "italy" ? hectares(n, _.lang) : `${n} m²`);
+  const { types, conditions } = vocabulary(site), land = (n: number) => hectares(n, _.lang);
   const euro = (n: number) => money(n, "EUR", _.lang);
   const out: Chip[] = [];
   const add = (key: string, label: string, patch: Partial<Filters>) => out.push({ key, label, without: { ...f, page: 1, ...patch } });

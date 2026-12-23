@@ -1,4 +1,3 @@
-import { ITALY_AREA_FIELDS, ITALY_AREAS, ITALY_DEFAULTS, ITALY_HOME, ITALY_REGION_FIELDS } from "./content-schema-italy";
 import type { Json } from "./types";
 
 /** Describes every editable page once. The admin builds its form from this, and the website falls back to these defaults. */
@@ -15,14 +14,11 @@ const step = [t("title", "Title"), a("text", "Text")];
 
 export const PAGE_SCHEMAS: Record<string, { title: string; path: string; groups: Group[] }> = {
   home: { title: "Homepage", path: "/", groups: [
-    { key: "hero", label: "Hero", fields: [t("label", "Small label"), t("headline", "Headline"), a("text", "Supporting text"), img("image", "Photograph", "At least 2400 pixels wide. Shown when a visitor searches all of Spain. The page opens with the first place and its own main photograph (Regions and areas).")] },
-    { key: "intro", label: "Introduction", fields: [a("statement", "Main statement"), a("text", "Paragraph"), t("link", "Link text")] },
-    { key: "featured", label: "Home finder", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
-    { key: "areas", label: "Compare the places", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
-    { key: "how", label: "How it works", fields: [t("heading", "Heading"), list("steps", "Steps", "Step", step, 3), t("cta", "Button")] },
-    { key: "enquiry", label: "Personal enquiry", fields: [t("heading", "Heading"), a("text", "Supporting text"), img("image", "Photograph")] },
-    { key: "guides", label: "Guides", fields: [t("heading", "Heading"), t("cta", "Button")] },
-    { key: "contact", label: "Personal contact", fields: [t("heading", "Heading")] },
+    { key: "hero", label: "Opening map", fields: [t("headline", "Headline"), img("image", "Photograph", "Shown for a place that has no photograph of its own. The places themselves are set in Regions and areas.")] },
+    { key: "market", label: "All homes", fields: [t("heading", "Heading")] },
+    { key: "offer", label: "What we offer", fields: [t("heading", "Heading"), { key: "items", label: "Services", kind: "list", item: "Service", fields: [t("title", "Title"), a("text", "Text"), t("link", "Link text"), t("href", "Page it opens", "For example /areas/")], max: 4 }] },
+    { key: "enquiry", label: "Enquiry form on area and guide pages", fields: [t("heading", "Heading"), a("text", "Supporting text"), img("image", "Photograph")] },
+    { key: "contact", label: "Contact person on other pages", fields: [t("heading", "Heading")] },
   ] },
   "how-it-works": { title: "How it works", path: "/how-it-works/", groups: [
     { key: "main", label: "Introduction", fields: [t("headline", "Headline"), a("intro", "Introduction"), img("image", "Photograph")] },
@@ -39,8 +35,11 @@ export const PAGE_SCHEMAS: Record<string, { title: string; path: string; groups:
     { key: "points", label: "What happens next", fields: [t("heading", "Heading"), list("steps", "Steps", "Step", step)] },
   ] },
   contact: { title: "Contact", path: "/contact-us/", groups: [{ key: "main", label: "Introduction", fields: [t("headline", "Headline"), a("intro", "Introduction")] }] },
-  blog: { title: "Guides overview", path: "/blog/", groups: [{ key: "main", label: "Introduction", fields: [t("headline", "Headline"), a("intro", "Introduction")] }] },
-  areas: { title: "Areas overview", path: "/areas/", groups: [{ key: "main", label: "Introduction", fields: [t("headline", "Headline"), a("intro", "Introduction")] }] },
+  blog: { title: "Blog overview", path: "/blog/", groups: [{ key: "main", label: "Introduction", fields: [t("headline", "Headline"), a("intro", "Introduction")] }] },
+  areas: { title: "Locations", path: "/areas/", groups: [
+    { key: "main", label: "Introduction", fields: [t("headline", "Headline"), a("intro", "Introduction")] },
+    { key: "compare", label: "Compare two areas", fields: [t("heading", "Heading"), a("text", "Supporting text")] },
+  ] },
   ...Object.fromEntries([["privacy", "Privacy policy"], ["cookies", "Cookie policy"], ["terms", "Terms and conditions"], ["company-details", "Company details"]].map(([slug, title]) => [slug, {
     title, path: `/${slug}/`, groups: [{ key: "main", label: "Text", fields: [{ key: "body", label: "Approved legal text", kind: "richtext" } as FieldDef] }],
   }])),
@@ -48,36 +47,55 @@ export const PAGE_SCHEMAS: Record<string, { title: string; path: string; groups:
 export const LEGAL = ["privacy", "cookies", "terms", "company-details"];
 
 const rich = (key: string, label: string): FieldDef => ({ key, label, kind: "richtext" });
-export const REGION_FIELDS: FieldDef[] = [t("headline", "Headline"), a("lead", "Short introduction"), rich("introduction", "Living here"), list("facts", "At a glance", "Fact", [t("title", "Label", "Use the same labels for every region: the homepage compares them line by line."), t("text", "Text")])];
-export const AREA_FIELDS: FieldDef[] = [
-  rich("introduction", "Introduction"), rich("lifestyle", "Lifestyle"), rich("characteristics", "What homes are like"), rich("amenities", "Local amenities"), rich("nearby", "Nearby beaches and towns"), rich("transport", "Getting around"),
-  list("gallery", "Photographs", "Photograph", [img("image", "Photograph")], 12),
+/** What the Locations page compares, line by line. Filled in on each area. */
+export const COMPARE = [["landscape", "Landscape"], ["homes", "Typical homes"], ["sea", "Distance to the sea"], ["airport", "Nearest airport"], ["winter", "Winter"], ["car", "Do you need a car?"]] as const;
+
+const REGION_FIELDS: FieldDef[] = [t("headline", "Headline"), a("lead", "Short introduction", "Also shown beside the map on the homepage. One sentence works best."), rich("introduction", "Living here"),
+  { key: "facts", label: "At a glance", kind: "list", item: "Fact", fields: [t("title", "Label"), t("text", "Text")] }];
+const AREA_FIELDS: FieldDef[] = [
+  rich("introduction", "Introduction"), rich("lifestyle", "Daily life"), rich("characteristics", "What homes are like"), rich("amenities", "Shops, schools and services"), rich("nearby", "Nearby places"), rich("transport", "Getting around"), rich("questions", "Questions to ask before you buy"),
+  ...COMPARE.map(([k, l]) => t(`compare_${k}`, `Comparison: ${l.toLowerCase()}`, k === "landscape" ? "A few words. The Locations page puts two areas side by side." : undefined)),
+  { key: "gallery", label: "Photographs", kind: "list", item: "Photograph", fields: [img("image", "Photograph")], max: 12 },
 ];
 
-export const DEFAULTS: Record<string, Json> = {
-  home: {
-    hero: { label: "", headline: "Buy your home in Spain", text: "City apartments in Barcelona and Madrid, villas and country houses in Mallorca. Choose a place to begin.", image: null },
-    intro: { statement: "Homes chosen with local agencies, and one person to guide you from first question to viewing.", text: "Buying abroad raises questions that a listing can't answer. We help you work out what suits you, find homes with estate agencies who know the area, and introduce you to the right one. The agency then arranges viewings and handles the sale.", link: "Discover how we work" },
-    featured: { heading: "Which home fits you?", text: "Answer up to three questions. The homes below change as you choose." },
-    areas: { heading: "Barcelona, Madrid or Mallorca?", text: "Three very different ways to live in Spain. Open a place to see its areas, and compare them line by line." },
-    how: { heading: "A simpler way to find your home in Spain", cta: "Learn how it works", steps: [
-      { title: "Tell us what you're looking for", text: "Share your preferred location, property type, budget and buying plans." },
-      { title: "Discover matching homes", text: "We help identify suitable properties through our network of trusted local agencies." },
-      { title: "Visit with a local expert", text: "We introduce you to the relevant agency, which arranges viewings and manages the purchase process." }] },
-    enquiry: { heading: "Tell us what you're looking for", text: "Haven't found the right property yet? Share your plans with us and we'll help you explore suitable options.", image: null },
-    guides: { heading: "Your guide to buying in Spain", cta: "Explore all guides" },
-    contact: { heading: "Let's find your place in Spain" },
+export const placeFields = (kind: "region" | "area") => (kind === "region" ? REGION_FIELDS : AREA_FIELDS);
+/** What a page says until staff write their own text. */
+export const DEFAULTS: Record<string, Record<string, Json>> = {
+  spain: {
+    home: {
+      hero: { headline: "Find your home in Spain", image: null },
+      market: { heading: "Homes for sale" },
+      offer: { heading: "What we do for you", items: [
+        { title: "Help choosing the area", text: "The map and our guides show what each part of the country is like to live in. If you're not sure, ask us.", link: "See the locations", href: "/areas/" },
+        { title: "Homes in one place", text: "Apartments, penthouses, villas and country houses, with one filter for place, price, rooms and amenities.", link: "Search all homes", href: "/properties/" },
+        { title: "The right agency", text: "When a home interests you, we introduce you to the agency responsible. It arranges the visit and handles the sale.", link: "Write to us", href: "/contact-us/" },
+        { title: "Sell your property", text: "Send us your home with photographs. We look at every one, and publish it here once it has been approved.", link: "Add your property", href: "/sell/" }] },
+      enquiry: { heading: "Tell us what you have in mind", text: "A few lines are enough. A person reads them and writes back.", image: null },
+      contact: { heading: "Who you'll be talking to" },
+    },
+    contact: { main: { headline: "Write to us", intro: "Ask anything about finding a home in Spain. A person reads every message." } },
+    blog: { main: { headline: "Read before you travel", intro: "Plain answers to the questions people ask before they look at their first home." } },
+    areas: { main: { headline: "Where in Spain?", intro: "Touch the map to see where we have homes, then open a place to find out what living there is like." }, compare: { heading: "Compare two areas", text: "Put two areas side by side. Change either one until the choice feels obvious." } },
   },
-  contact: { main: { headline: "Contact us", intro: "Ask us anything about buying a home in Spain. A person reads every message." } },
-  blog: { main: { headline: "Your guide to buying in Spain", intro: "Plain answers to the questions international buyers ask first." } },
-  areas: { main: { headline: "Where to live in Spain", intro: "Every city district and stretch of coast has its own pace. Start with the place, then look for the home." } },
+  italy: {
+    home: {
+      hero: { headline: "Find your home in Italy", image: null },
+      market: { heading: "Homes for sale" },
+      offer: { heading: "What we do for you", items: [
+        { title: "Help choosing the area", text: "The map and our guides show what each part of the country is like to live in. If you're not sure, ask us.", link: "See the locations", href: "/areas/" },
+        { title: "Homes in one place", text: "Farmhouses, villas, village houses and apartments, with one filter for place, price, rooms and amenities.", link: "Search all homes", href: "/properties/" },
+        { title: "The right agency", text: "When a home interests you, we introduce you to the agency responsible. It arranges the visit and handles the sale.", link: "Write to us", href: "/contact-us/" },
+        { title: "Sell your property", text: "Send us your home with photographs. We look at every one, and publish it here once it has been approved.", link: "Add your property", href: "/sell/" }] },
+      enquiry: { heading: "Tell us what you have in mind", text: "A few lines are enough. A person reads them and writes back.", image: null },
+      contact: { heading: "Who you'll be talking to" },
+    },
+    contact: { main: { headline: "Write to us", intro: "Ask anything about finding a home in Italy. A person reads every message." } },
+    blog: { main: { headline: "Read before you travel", intro: "Plain answers to the questions people ask before they look at their first house." } },
+    areas: { main: { headline: "Where in Italy?", intro: "Touch the map to see where we have homes, then open a place to find out what living there is like." }, compare: { heading: "Compare two areas", text: "Put two areas side by side. Change either one until the choice feels obvious." } },
+  },
 };
-/** Each website has its own homepage and place fields; the other pages have the same shape everywhere. */
-const ITALY_SCHEMAS = { ...PAGE_SCHEMAS, home: ITALY_HOME, areas: ITALY_AREAS, blog: { ...PAGE_SCHEMAS.blog, title: "Blog overview" } };
-export const schemasFor = (site: string): typeof PAGE_SCHEMAS => (site === "italy" ? ITALY_SCHEMAS : PAGE_SCHEMAS);
-export const placeFields = (site: string, kind: "region" | "area") => (site === "italy" ? { region: ITALY_REGION_FIELDS, area: ITALY_AREA_FIELDS } : { region: REGION_FIELDS, area: AREA_FIELDS })[kind];
 export function withDefaults(slug: string, content: Json | null | undefined, site = "spain"): Json {
-  const base = (site === "italy" ? ITALY_DEFAULTS : DEFAULTS)[slug] ?? {};
+  const base = (DEFAULTS[site] ?? DEFAULTS.spain)[slug] ?? {};
   const out: Json = { ...base, ...(content ?? {}) };
   for (const k of Object.keys(base)) out[k] = { ...base[k], ...(content?.[k] ?? {}) };
   return out;

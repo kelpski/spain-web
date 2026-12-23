@@ -29,7 +29,9 @@ There is no separate backend. Public pages are rendered on the server and kept r
 | `src/app/s/[site]/[lang]/` | Public pages. Visitors see `/en/...`; `/s/[site]` is internal |
 | `src/app/admin/` | Admin panel, its own root layout |
 | `src/app/api/` | Enquiries, homes sent in, newsletter, consent, preview, search count, scheduled jobs |
-| `src/brands/spain`, `src/brands/italy` | Everything visual that belongs to one brand |
+| `src/brands/site` | The template both websites use |
+| `src/brands/index.ts` | What differs per website: the country, its search description and its guides |
+| `src/lib/geo` | The maps of both countries: regions, municipalities and districts |
 | `src/components/{ui,shared,admin}` | Base controls, brand-neutral parts, admin parts |
 | `src/lib/` | Data access, search, validation, email; `src/lib/admin/` holds every staff action |
 | `supabase/` | Migrations, sign-in settings, email templates |
@@ -102,7 +104,9 @@ Each brand also has its own words: property types, conditions, features and extr
 
 ### Italy: regions and areas
 
-All 20 regions exist from the start and are drawn from open boundary data (openpolis, ISTAT, CC BY 4.0, credited on the site). Staff decide in **Admin, Regions and areas** which regions have homes; the others stay pale on the map. The first region in the list is the main one. An area is a list of municipalities, so the server can draw its outline: `scripts` or code are never needed for a new region or area. Shapes are in `src/lib/geo/italy*`.
+On the Spanish website the regions are the provinces, with the Balearic Islands split into Mallorca, Menorca and Ibiza; its areas are municipalities, or districts in Barcelona and Madrid. Boundaries come from es-atlas (Instituto Geográfico Nacional), bcn-geodata and click_that_hood, credited on the site. Parts of one municipality, such as Illetas or Portals Nous, are drawn approximately.
+
+On the Italian website all 20 regions exist from the start and are drawn from open boundary data (openpolis, ISTAT, CC BY 4.0, credited on the site). Staff decide in **Admin, Regions and areas** which regions have homes; the others stay pale on the map. The first region in the list is the main one. An area is a list of municipalities, so the server can draw its outline: `scripts` or code are never needed for a new region or area. Shapes are in `src/lib/geo/italy*`.
 
 To add a brand: a row in `sites` and `site_domains`, a folder in `src/brands`, its content.
 
@@ -125,7 +129,7 @@ These limits are row level security policies, so they hold even if a page had a 
 
 | | |
 |---|---|
-| Shared | The Spanish and Italian websites use the same colours, type and shapes; layouts, places, photographs and texts differ |
+| Shared | The Spanish and Italian websites use the same colours, type and shapes; both use one template (`src/brands/site`), so a change of design reaches both. Places, homes, photographs, texts, kinds of home and running costs differ |
 | Navy | `#1F223E`: headings, dark bands, footer, the search sentence |
 | Crimson | `#A71C22`: main buttons and the thing that is chosen, nothing else |
 | Surfaces | `#FFFFFF`, light grey `#F4F4F6` |
@@ -147,7 +151,7 @@ Tokens are in `src/app/globals.css`. Target: WCAG 2.2 AA; touch targets of at le
 
 ### Languages
 
-The Italian website is published in English, Spanish, French and Russian (`sites.published_locales`); Spain in English only. Addresses differ only in the first part, `/en/` or `/ru/`.
+Both websites are published in English, Spanish, French and Russian (`sites.published_locales`). The Spanish starting texts are in `src/lib/i18n/words-spain.ts`. Addresses differ only in the first part, `/en/` or `/ru/`.
 
 - **English is the key.** Code writes `_("Show more homes")`, or `_.n("{n} home|{n} homes", n)` for numbers: `c._` on the server, `useSay()` in the browser. The translations are in `src/lib/i18n/words-ui.ts` (sent to the browser), `words-pages.ts` and `words-content.ts` (server only). `tests/unit/italy.test.ts` fails when one is missing.
 - **Content from the admin** is translated in Admin, Translations (table `translations`, one row per item and language). The standard texts have translations already; a text changed by staff shows in English until it is translated.

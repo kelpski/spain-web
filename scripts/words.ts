@@ -7,7 +7,7 @@ const CALL = /(?<![\w.])(?:_|c\._|say\(lang\))(?:\.n)?\(\s*("(?:[^"\\]|\\.)*")/g
 export function textsInCode(root = "src") {
   const found = new Map<string, boolean>();
   for (const f of files(root)) {
-    if (f.includes(`${path.sep}admin${path.sep}`) || f.includes(`${path.sep}spain${path.sep}`)) continue;
+    if (f.includes(`${path.sep}admin${path.sep}`)) continue;
     const s = readFileSync(f, "utf8"), client = s.startsWith('"use client"') || f.endsWith("search.ts");
     // Answers of the forms: checks in the browser, and refusals of the server.
     if (/lib.(submission|enquiry)\.ts$/.test(f)) for (const m of s.matchAll(/, "([A-Z][^"]{8,})"\)|message: "([^"]+)"/g)) found.set(m[1] ?? m[2], true);

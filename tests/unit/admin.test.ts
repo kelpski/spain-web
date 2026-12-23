@@ -39,6 +39,6 @@ describe("Italian homes", () => {
   });
   it("keeps each country's words and fields apart", () => {
     expect(propertyInputFor("spain").safeParse({ type: "farmhouse" }).success).toBe(false); expect(propertyInputFor("italy").safeParse({ type: "country-house" }).success).toBe(false); expect(propertyInputFor("spain").safeParse({ energy_rating: "A4" }).success).toBe(false);
-    expect(propertyInputFor("spain").parse({ olive_trees: 5 })).not.toHaveProperty("olive_trees"); expect(propertyInputFor("italy").parse({ olive_trees: 5 })).toHaveProperty("olive_trees", 5);
+    for (const site of ["spain", "italy"]) expect(propertyInputFor(site).parse({ olive_trees: 5 })).toHaveProperty("olive_trees", 5); // land and practical details suit both
   });
 });

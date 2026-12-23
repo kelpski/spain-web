@@ -1,0 +1,28 @@
+/* The look of both websites. Colours, fonts and shapes are in globals.css, which the admin panel shares. */
+html:is([data-site="italy"], [data-site="spain"]) { --m-land: #c4c6d2; --m-hover: #a4a7ba; --m-quiet: #e0e1e7; }
+html:is([data-site="italy"], [data-site="spain"])[lang="ru"] { --font-body: var(--font-cyrillic); }
+@layer components {
+  :is([data-site="italy"], [data-site="spain"]) :is(.t-hero, .t-page, .t-section, .t-sub, .it-head) { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.012em; font-variant-numeric: lining-nums; }
+  :is([data-site="italy"], [data-site="spain"]) .t-hero { font-size: clamp(2.5rem, 4.4vw, 4.25rem); line-height: .98; }
+  :is([data-site="italy"], [data-site="spain"]) .t-page { font-size: clamp(2.5rem, 4.8vw, 4.5rem); line-height: 1; }
+  :is([data-site="italy"], [data-site="spain"]) .t-section { font-size: clamp(2.125rem, 3.5vw, 3.25rem); line-height: 1.04; }
+  :is([data-site="italy"], [data-site="spain"]) .t-sub { font-size: clamp(1.625rem, 2.1vw, 2rem); line-height: 1.15; }
+  :is([data-site="italy"], [data-site="spain"]) .prose-site h2, :is([data-site="italy"], [data-site="spain"]) .prose-site h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -.01em; }
+  :is([data-site="italy"], [data-site="spain"]) .prose-site h2 { font-size: clamp(1.75rem, 2.3vw, 2.25rem); } :is([data-site="italy"], [data-site="spain"]) .prose-site h3 { font-size: 1.5rem; }
+  :is([data-site="italy"], [data-site="spain"]) .prose-site blockquote { border-left-color: var(--c-primary); }
+  :is([data-site="italy"], [data-site="spain"]) .on-dark .t-body { color: #fff; }
+}
+.it-questions { color: #fff; } .it-questions li::marker { color: #fff; }
+/* The map: outlines keep the same thin border at every zoom. */
+.it-map { display: block; width: 100%; height: auto; overflow: visible; }
+.it-map path { stroke: var(--c-pale); stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.it-map .quiet { fill: var(--m-quiet); } .it-map .quiet[data-hint] { cursor: help; }
+.it-map .place { fill: var(--m-land); cursor: pointer; transition: fill .3s; } .it-map .place:hover { fill: var(--m-hover); }
+.it-map .place.is-on { fill: var(--c-action); } .it-map .place:focus { outline: none; } .it-map .place:focus-visible { stroke: var(--c-primary); stroke-width: 4px; }
+.it-map text { font-family: var(--font-body), sans-serif; font-weight: 600; fill: var(--c-primary); text-anchor: middle; pointer-events: none; }
+.it-line path { fill: none; stroke: var(--c-primary); stroke-width: 1.5; stroke-dasharray: 1; animation: it-draw .5s ease-out both; } .it-line circle { fill: #fff; stroke: var(--c-primary); stroke-width: 2.5; }
+@keyframes it-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* A choice inside a sentence: an ordinary menu that looks like an underlined word. */
+.it-choice { field-sizing: content; appearance: none; background: none; border: 0; border-bottom: 2px solid currentColor; color: inherit; font: inherit; min-height: 2.75rem; padding: .25rem .25rem .375rem; max-width: 100%; text-overflow: ellipsis; cursor: pointer; }
+.it-choice option { color: var(--c-ink); background: #fff; font: 1rem var(--font-body), sans-serif; }
+.it-row { scrollbar-width: none; } .it-row::-webkit-scrollbar { display: none; }

@@ -36,7 +36,7 @@ export default async function GuidePage({ params }: P) {
       </article>
       {homes.length > 0 && <section className="section border-t border-line"><div className="wrap"><h2 className="t-section">{c._("Homes to look at")}</h2><div className={`mt-8 md:mt-12 ${B.GRID}`}>{homes.map((p) => <B.PropertyCard key={p.id} p={p} lang={c.lang} place={all.find((a) => a.id === p.area_id)?.name ?? ""} sizes={B.CARD_SIZES} />)}</div></div></section>}
       {related.length > 0 && <section className="section bg-pale"><div className="wrap"><h2 className="t-section">{c.t.guides.related}</h2><div className="mt-8 md:mt-12"><B.GuideCards guides={related} categories={cats} lang={c.lang} /></div></div></section>}
-      <B.EnquirySection content={c.words(withDefaults("home", home?.content, c.site.id)).enquiry} lang={c.lang} areas={areas} privacyHref={c.privacyHref} />
+      <B.EnquirySection site={site} content={c.words(withDefaults("home", home?.content, c.site.id)).enquiry} lang={c.lang} areas={areas} privacyHref={c.privacyHref} />
       <JsonLd data={{ "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.excerpt, datePublished: g.published_at, dateModified: g.updated_at, mainEntityOfPage: url, image: g.cover ? mediaUrl(g.cover.path) : undefined, author: { "@type": g.author ? "Person" : "Organization", name: g.author || c.site.name }, publisher: { "@id": `${c.site.origin}/#organization` } }} />
     </>
   );

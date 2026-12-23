@@ -9,7 +9,6 @@ export async function POST(req: NextRequest) {
   const form = await formRequest(req);
   if ("stop" in form) return form.stop;
   const { site, json, ip } = form, env = submissionEnvelope.safeParse(json);
-  if (site !== "italy") return no(404, "Unknown website.");
   if (!env.success) return no(400, UNREADABLE);
   const input = env.data;
   if (input.website) return NextResponse.json({ ok: true, uploads: [] }); // a bot filled the hidden field

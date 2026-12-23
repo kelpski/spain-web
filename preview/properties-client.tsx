@@ -7,8 +7,7 @@ import { FilterBar, RemoveIcon, SortSelect } from "@/components/shared/filters";
 import { MapResults } from "@/components/shared/map-results";
 import { useSay } from "@/components/shared/words";
 import { Button } from "@/components/ui/button";
-import * as italy from "@/brands/italy/property-card";
-import * as spain from "@/brands/spain/property-card";
+import { CARD_SIZES, GRID, PropertyCard } from "@/brands/site/property-card";
 import { dict } from "@/lib/i18n";
 import { activeChips, parseFilters, toQuery, type Names } from "@/lib/search";
 import type { Area, Lifestyle, Property, Region } from "@/lib/types";
@@ -17,10 +16,9 @@ import { find, load } from "./search";
 /** The search page of the static preview. The real one is src/app/s/[site]/[lang]/properties/page.tsx. */
 export function PreviewSearch({ site, headings, lang, homes, regions, areas, lifestyles, features }: { site: string; headings: Record<string, string>; lang: string; privacyHref: string | null; homes: Property[]; regions: Region[]; areas: Area[]; lifestyles: Lifestyle[]; features: { slug: string; name: string }[] }) {
   const q = useSearchParams(), ready = useSyncExternalStore(() => () => {}, () => true, () => false);
-  const { CARD_SIZES, GRID, PropertyCard } = site === "italy" ? italy : spain;
   const _ = useSay(), [seen, setSeen] = useState({ query: "", n: 12 });
   load({ homes, areas, regions });
-  const f = parseFilters(ready ? Object.fromEntries(q) : {}, site), t = dict(lang, site).search, items = find(f), map = f.view === "map", base = `/${lang}/properties/`, query = toQuery(f), shown = site !== "italy" || map ? items.length : seen.query === query ? seen.n : 12;
+  const f = parseFilters(ready ? Object.fromEntries(q) : {}, site), t = dict(lang, site).search, items = find(f), map = f.view === "map", base = `/${lang}/properties/`, query = toQuery(f), shown = map ? items.length : seen.query === query ? seen.n : 12;
   const names = (l: { slug: string; name: string }[]) => Object.fromEntries(l.map((x) => [x.slug, x.name]));
   const all: Names = { regions: names(regions), areas: names(areas), lifestyles: names(lifestyles), features: Object.fromEntries(features.map((x) => [x.slug, _(x.name)])) }, chips = activeChips(f, all, site, _), place = (id: string | null) => areas.find((a) => a.id === id)?.name ?? "";
   const go = (to: string) => ({ href: base + to, onClick: (e: React.MouseEvent) => { e.preventDefault(); window.history.pushState(null, "", process.env.NEXT_PUBLIC_PREVIEW_BASE + base + to); } });

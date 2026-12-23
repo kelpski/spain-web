@@ -27,8 +27,8 @@ async function make(site: Site) {
   edit("next.config.ts", ["  trailingSlash: true,", `  trailingSlash: true, basePath: "${BASE}",`], ["  images: {", "  images: { unoptimized: true,"]);
   edit("src/proxy.ts", ["new URL(`/s/", `new URL(\`${BASE}/s/`]);
   edit("src/lib/env.ts", ["`${SUPABASE_URL}/storage/v1/object/public/media/${path}`", `\`${BASE}/media/\${path}\``]);
-  edit("src/app/s/[site]/[lang]/layout.tsx", ["url: `/brand/", `url: \`${BASE}/brand/`], ["apple: `/brand/", `apple: \`${BASE}/brand/`], ["Test version. Listings and people shown here are sample content, not real offers.", "Design preview. The homes are samples, and forms aren't connected yet."]);
-  edit("src/brands/italy/layout.tsx", ["Test version. The homes shown here are samples, not real offers.", "Design preview. The homes are samples, and forms aren't connected yet."]);
+  edit("src/app/s/[site]/[lang]/layout.tsx", ["url: `/brand/", `url: \`${BASE}/brand/`], ["apple: `/brand/", `apple: \`${BASE}/brand/`]);
+  edit("src/brands/site/layout.tsx", ["Test version. The homes shown here are samples, not real offers.", "Design preview. The homes are samples, and forms aren't connected yet."]);
   edit("src/components/shared/consent.tsx", ['fetch("/api/consent/", ', "Promise.resolve({ request: "], ["keepalive: true })", "keepalive: true } })"]);
   for (const [file, api] of [["enquiry-form", "enquiries"], ["sell-form", "submissions"], ["newsletter", "newsletter"]]) edit(`src/components/shared/${file}.tsx`, [`await fetch("/api/${api}/", {`, 'await ((_: object) => Promise.resolve(Response.json({ error: "This is a design preview, so nothing was sent. The form works in the full version." }, { status: 503 })))({']);
   edit("src/components/shared/filters.tsx", ["fetch(`/api/properties/count/${toQuery({ ...draft, page: 1, view: \"grid\" })}`).then((r) => r.json())", "Promise.resolve({ total: find(draft).length })"], ["router.push(base + toQuery(f), { scroll: false })", `window.history.pushState(null, "", "${BASE}" + base + toQuery(f))`],
@@ -40,7 +40,7 @@ async function make(site: Site) {
   try {
     for (let i = 0; i < 60; i++) { if (await fetch(`${origin}${BASE}/en/`).then((r) => r.ok, () => false)) break; await new Promise((r) => setTimeout(r, 250)); }
     const save = (p: string, body: string | Uint8Array) => { const f = join(out, p); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, typeof body === "string" ? body.replaceAll(BASE + BASE, BASE).replace(/action="\/([a-z]{2})\//g, `action="${BASE}/$1/`) : body); };
-    const languages = site === "italy" ? ["en", "es", "fr", "ru"] : ["en"], todo = languages.map((l) => `${BASE}/${l}/`), seen = new Set(todo), media = new Set<string>(), broken: string[] = [];
+    const languages = ["en", "es", "fr", "ru"], todo = languages.map((l) => `${BASE}/${l}/`), seen = new Set(todo), media = new Set<string>(), broken: string[] = [];
     const scan = (html: string) => {
       for (const [, h] of html.matchAll(/href="([^"#?]+)/g)) if (languages.some((l) => h.startsWith(`${BASE}/${l}/`)) && !seen.has(h)) { seen.add(h); todo.push(h); }
       for (const [m] of html.replaceAll('"])</script><script>self.__next_f.push([1,"', "").matchAll(new RegExp(`${BASE}/media/[\\w/.-]+`, "g"))) media.add(m.slice(`${BASE}/media/`.length));

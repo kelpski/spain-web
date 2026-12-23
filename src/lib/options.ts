@@ -5,10 +5,10 @@ export const PRICE_STEPS = [250000, 500000, 750000, 1000000, 1500000, 2000000, 3
 /* Italy sells other kinds of homes and describes their state in its own words. The database holds the same lists. */
 const TYPES_ITALY = { farmhouse: "Farmhouse (casale)", villa: "Villa", "village-house": "Village house", townhouse: "Town house", apartment: "Apartment", penthouse: "Penthouse", estate: "Country estate", "new-development": "New development", land: "Land" };
 const CONDITIONS_ITALY = { new: "New", restored: "Restored", "part-restored": "Partly restored", "to-restore": "To restore", ruin: "Ruin" };
-type Vocabulary = { types: Record<string, string>; conditions: Record<string, string>; energy: string[]; schemaCountry: string; prices: number[] };
+type Vocabulary = { types: Record<string, string>; conditions: Record<string, string>; energy: string[]; schemaCountry: string; prices: number[]; costs: { title: string; fees: string; per: string; tax: string } };
 const VOCABULARY: Record<string, Vocabulary> = {
-  spain: { types: TYPES, conditions: CONDITIONS, energy: [..."ABCDEFG"], schemaCountry: "ES", prices: PRICE_STEPS },
-  italy: { types: TYPES_ITALY, conditions: CONDITIONS_ITALY, energy: ["A4", "A3", "A2", "A1", ..."BCDEFG"], schemaCountry: "IT", prices: [150000, 250000, 350000, 500000, 750000, 1000000, 1500000, 2000000, 3000000, 5000000] },
+  spain: { types: TYPES, conditions: CONDITIONS, energy: [..."ABCDEFG"], schemaCountry: "ES", prices: PRICE_STEPS, costs: { title: "Running costs", fees: "Community fees", per: "per month", tax: "Property tax (IBI)" } },
+  italy: { types: TYPES_ITALY, conditions: CONDITIONS_ITALY, energy: ["A4", "A3", "A2", "A1", ..."BCDEFG"], schemaCountry: "IT", prices: [150000, 250000, 350000, 500000, 750000, 1000000, 1500000, 2000000, 3000000, 5000000], costs: { title: "Yearly costs", fees: "Condominium fees", per: "per year", tax: "Property tax (IMU)" } },
 };
 export const vocabulary = (site: string): Vocabulary => VOCABULARY[site] ?? VOCABULARY.spain;
 /** Every type of every country, for mixed lists in the admin panel and emails. */

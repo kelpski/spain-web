@@ -16,7 +16,7 @@ export type Params<T = object> = { params: Promise<{ site: string; lang: string 
 export const context = cache(async (site: string, lang: string) => {
   if (!/^[a-z]{2}$/.test(lang)) notFound();
   const s = await getSite(site);
-  if (!s || !s.published_locales.includes(lang) || !hasDictionary(lang, site)) notFound();
+  if (!s || !s.published_locales.includes(lang) || !hasDictionary(lang)) notFound();
   setLocale(lang);
   const slugs = await getPublishedPageSlugs(site);
   return { site: s, lang, base: `/${lang}`, t: dict(lang, site), _: say(lang), words: <T>(content: T): T => localise(content, wordsFor(lang)), privacyHref: slugs.some((p) => p.slug === "privacy") ? `/${lang}/privacy/` : null, legal: LEGAL.filter((l) => slugs.some((p) => p.slug === l)) };

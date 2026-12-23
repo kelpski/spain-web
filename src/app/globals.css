@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "../brands/italy/italy.css";
+@import "../brands/site/site.css";
 
 /* Brand tokens. Each website sets its own values on <html data-site>; components only ever use the names. */
 :root, [data-site="spain"] {
@@ -70,18 +70,6 @@
 @keyframes sheet { from { transform: translateY(24px); opacity: 0; } }
 .sheet-in { animation: sheet .22s ease-out both; }
 
-/* Homepage map */
-@media (min-width: 1200px) { .atlas-side { padding-left: max(4rem, calc((100vw - 90rem) / 2 + 4rem)); } }
-.atlas-land { fill: #e3e3e8; stroke: var(--c-sand); stroke-width: 2.5; stroke-linejoin: round; }
-.atlas-place { fill: #8f92a8; stroke: var(--c-sand); stroke-width: 2.5; stroke-linejoin: round; cursor: pointer; transition: fill .3s; } .atlas-place:hover, .atlas-place.is-hover { fill: var(--c-primary); } .atlas-place.is-on { fill: var(--c-accent); }
-.atlas-line { fill: none; stroke: var(--c-primary); stroke-width: 1.5; stroke-dasharray: 1; animation: atlas-draw .55s ease-out both; }
-@keyframes atlas-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-/* The search reads as a sentence; each underlined part is an ordinary menu. */
-.say { appearance: none; field-sizing: content; max-width: 100%; min-height: 2.75rem; border-bottom: 2px solid #fff; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='white' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right .125rem center; padding: .25rem 1.5rem .25rem .125rem; color: #fff; cursor: pointer; }
-.say option, .say optgroup { color: var(--c-ink); background: #fff; font: 1rem var(--font-sans); }
-.range { appearance: none; width: 100%; height: 2.75rem; background: transparent; cursor: pointer; --track: linear-gradient(to right, var(--c-primary) var(--at), var(--c-field) var(--at)); }
-.range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--track); } .range::-moz-range-track { height: 6px; border-radius: 3px; background: var(--track); }
-.range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -11px; border-radius: 50%; background: var(--c-accent); border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--c-primary); } .range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--c-accent); border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--c-primary); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }

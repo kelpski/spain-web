@@ -2,6 +2,7 @@ import { after, NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { sendDueEmails } from "@/lib/email";
 import { formRequest, hashIp, human, no, NOT_HUMAN, UNREADABLE } from "@/lib/form-guard";
+import { routingTable, siteForRequest } from "@/lib/site-host";
 import { serviceClient } from "@/lib/supabase/service";
 
 const body = z.discriminatedUnion("op", [
@@ -13,13 +14,14 @@ export async function POST(req: NextRequest) {
   const one = req.nextUrl.searchParams.get("stop");
   if (one) {
     if (!z.uuid().safeParse(one).success) return no(400, UNREADABLE);
-    await serviceClient().rpc("newsletter_answer", { p_site: "italy", p_token: one, p_yes: false });
+    const site = siteForRequest(req.headers.get("host") ?? "", (await routingTable()).domains, () => undefined);
+    if (!site) return no(404, "Unknown website.");
+    await serviceClient().rpc("newsletter_answer", { p_site: site, p_token: one, p_yes: false });
     return new NextResponse(null, { status: 200 });
   }
   const form = await formRequest(req);
   if ("stop" in form) return form.stop;
   const { site, json, ip } = form, input = body.safeParse(json), db = serviceClient();
-  if (site !== "italy") return no(404, "Unknown website.");
   if (!input.success) return no(400, (json as { op?: string })?.op === "subscribe" ? "Enter an email address like name@example.com" : UNREADABLE);
   const b = input.data;
   if (b.op !== "subscribe") {

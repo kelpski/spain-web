@@ -11,6 +11,6 @@ export async function generateMetadata({ params }: P) {
 /** Opened from an email. The button does the work: mail programs open links by themselves to check them. */
 export default async function NewsletterPage({ params, searchParams }: P) {
   const { site, lang } = await params, c = await context(site, lang), q = await searchParams, token = String(q.t ?? "");
-  if (site !== "italy" || !/^[0-9a-f-]{36}$/.test(token)) notFound();
+  if (!/^[0-9a-f-]{36}$/.test(token)) notFound();
   return <div className="wrap section"><h1 className="t-page">{c._("New homes by email")}</h1><NewsletterAnswer lang={lang} token={token} stop={q.stop === "1"} /></div>;
 }

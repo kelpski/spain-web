@@ -115,7 +115,7 @@ async function compose(db: ReturnType<typeof serviceClient>, job: Json, about: A
   const { data: area } = enquiry!.area_id ? await db.from("areas").select("name").eq("id", enquiry!.area_id).maybeSingle() : { data: null };
   // The confirmation is written in the language of the page the form was on.
   const lang = String(enquiry!.attribution?.submission_page ?? "").match(/^\/([a-z]{2})\//)?.[1] ?? "en";
-  return { mail: renderEmail(job.template, { ...about, enquiry: enquiry!, property, area: area?.name, _: say(hasDictionary(lang, id) ? lang : "en") }), reply: job.template === "notification" ? enquiry!.email : fallback };
+  return { mail: renderEmail(job.template, { ...about, enquiry: enquiry!, property, area: area?.name, _: say(hasDictionary(lang) ? lang : "en") }), reply: job.template === "notification" ? enquiry!.email : fallback };
 }
 
 export type EmailsFor = { enquiry_id?: string; submission_id?: string; subscriber_id?: string };

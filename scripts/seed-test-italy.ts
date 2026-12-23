@@ -1,6 +1,6 @@
 /** Twelve clearly labelled sample homes for the Italian website. Refuses to run against a live website. */
 import { randomUUID } from "node:crypto";
-import { pages } from "../src/lib/i18n/words-pages";
+import { sampleTranslations } from "./sample-texts";
 import { db, isLocal, isProduction, ok, photos } from "./lib";
 if (isProduction || (!isLocal && process.env.ALLOW_TEST_DATA !== "yes")) { console.error("Refusing: sample data is only for local or staging projects (set ALLOW_TEST_DATA=yes on staging)."); process.exit(1); }
 const photo = photos("content/photos-italy", "content/photos-italy.json", "italy"), site = "italy";
@@ -37,14 +37,6 @@ const TITLES: Record<string, [string, string, string]> = {
   "Country estate with olives and woodland": ["Поместье с оливами и лесом", "Domaine avec oliviers et bois", "Finca con olivos y bosque"],
   "Sold: house on the tufa": ["Продано: дом на туфе", "Vendue : maison sur le tuf", "Vendida: casa sobre la toba"],
 };
-const SAMPLE: Record<string, [string, string, string]> = {
-  "This is sample text for testing the website. It does not describe a real home, and the photographs show places in Tuscany rather than a house for sale.": ["Это пример текста для проверки сайта. Он не описывает реальный дом, а на фотографиях — места в Тоскане, а не дом на продажу.", "Ceci est un texte d’exemple pour tester le site. Il ne décrit pas une vraie maison, et les photos montrent des lieux de Toscane plutôt qu’une maison à vendre.", "Este es un texto de ejemplo para probar el sitio web. No describe una casa real, y las fotografías muestran lugares de la Toscana y no una casa en venta."],
-  "A real description says what the rooms are like, what has been done to the building and what still needs doing.": ["Настоящее описание расскажет, какие здесь комнаты, что уже сделано в доме и что ещё предстоит.", "Une vraie description dit comment sont les pièces, ce qui a été fait dans le bâtiment et ce qui reste à faire.", "Una descripción real cuenta cómo son las habitaciones, qué se ha hecho en el edificio y qué falta por hacer."],
-  "Layout": ["Планировка", "Disposition", "Distribución"], "Kitchen with room for a table": ["Кухня, где помещается стол", "Cuisine avec place pour une table", "Cocina con espacio para una mesa"],
-  "Living room with a fireplace or wide window": ["Гостиная с камином или широким окном", "Séjour avec cheminée ou large fenêtre", "Salón con chimenea o ventana amplia"], "Main bedroom with its own bathroom": ["Главная спальня со своей ванной", "Chambre principale avec sa salle de bains", "Dormitorio principal con baño propio"],
-  "Sample village": ["Деревня (пример)", "Village (exemple)", "Pueblo (ejemplo)"], "Shops and bar": ["Магазины и бар", "Commerces et bar", "Tiendas y bar"], "Barn": ["Сарай", "Grange", "Granero"], "Bread oven": ["Хлебная печь", "Four à pain", "Horno de pan"], "Guest house": ["Гостевой дом", "Maison d’amis", "Casa de invitados"], "Pigsty": ["Свинарник", "Porcherie", "Pocilga"], "Lemon house": ["Лимонарий", "Limonaia", "Invernadero de limoneros"], "Olive store": ["Склад для олив", "Réserve à olives", "Almacén de aceitunas"], "Farm manager's house": ["Дом управляющего", "Maison du régisseur", "Casa del encargado"],
-  "1st": ["1-й", "1er", "1.ª"], "2nd": ["2-й", "2e", "2.ª"], "3rd": ["3-й", "3e", "3.ª"], "Sample note: changes to the front need permission.": ["Пример примечания: изменения фасада требуют разрешения.", "Exemple de note : toute modification de la façade demande une autorisation.", "Nota de ejemplo: los cambios en la fachada necesitan permiso."],
-};
 async function main() {
   const areas = ok(await db.from("areas").select("id,slug,name,region_id").eq("site_id", site)) as { id: string; slug: string; name: string; region_id: string }[], life = ok(await db.from("lifestyles").select("id,slug").eq("site_id", site)) as { id: string; slug: string }[];
   const agency = (ok(await db.from("agencies").insert({ site_id: site, name: "TEST Agenzia (sample)", status: "active", email: "agenzia@example.test", notes: "Sample record for testing" }).select("id").single()) as { id: string }).id;
@@ -57,7 +49,7 @@ async function main() {
     ok(await db.from("property_lifestyles").insert({ property_id: p.id, lifestyle_id: life.find((l) => l.slug === x.life)!.id }).select("property_id"));
     const alts: string[] = [];
     for (const [n, name] of x.pics.entries()) { const img = await photo(name); alts.push(img.alt); ok(await db.from("property_photos").insert({ property_id: p.id, ...img, alt: `Sample photograph: ${img.alt}`, position: n, is_cover: n === 0 }).select("id")); }
-    ok(await db.from("translations").insert(["ru", "fr", "es"].map((locale, n) => ({ site_id: site, entity: "properties", entity_id: p.id, locale, status: "published", fields: { [title]: `TEST ${TITLES[x.t][n]}`, ...Object.fromEntries(Object.entries(SAMPLE).map(([k, v]) => [k, v[n]])), ...Object.fromEntries(alts.map((a) => [`Sample photograph: ${a}`, `${["Пример фотографии: ", "Photo d’exemple : ", "Fotografía de ejemplo: "][n]}${pages[a]?.[n] ?? a}`])) } }))).select("id"));
+    await sampleTranslations(site, p.id, title, TITLES[x.t], alts);
     ok(await db.from("properties").update({ status: "available", published_at: new Date(Date.now() - i * 864e5).toISOString() }).eq("id", p.id).select("id"));
     if (x.featured) ok(await db.from("properties").update({ is_featured: true, featured_order: i }).eq("id", p.id).select("id"));
     if (x.status) ok(await db.from("properties").update({ status: x.status }).eq("id", p.id).select("id"));

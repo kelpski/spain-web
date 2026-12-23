@@ -6,7 +6,7 @@ import { RememberSearch } from "@/components/shared/back-link";
 import { EnquiryForm } from "@/components/shared/enquiry-form";
 import { Button } from "@/components/ui/button";
 import { meta, type Params } from "@/lib/context";
-import { getAreas, getFeatures, getLatest, getLifestyles, getRegions, getUsedFeatures, PAGE_SIZE, searchProperties } from "@/lib/data";
+import { getAreas, getLatest, getLifestyles, getRegions, getUsedFeatures, PAGE_SIZE, searchProperties } from "@/lib/data";
 import { activeChips, parseFilters, toQuery, type Names, type Query } from "@/lib/search";
 
 // Every search has its own address, so this page is rendered per request; the data behind it stays cached.
@@ -18,8 +18,8 @@ export async function generateMetadata({ params, searchParams }: P) {
   return meta(c, "/properties/", { title: c._(`Homes for sale in ${brand(c.site.id).country}`), description: c._(brand(c.site.id).searchText), index: plain });
 }
 export default async function Properties({ params, searchParams }: P) {
-  const c = await anySite(params), site = c.site.id, B = brand(site), f = parseFilters(await searchParams, site), t = c.t.search, { _ } = c, more = site === "italy";
-  const [result, regions, areas, lifestyles, features] = await Promise.all([searchProperties(site, f, f.view === "map" ? "map" : more ? "more" : "page"), getRegions(site), getAreas(site), getLifestyles(site), more ? getUsedFeatures(site) : getFeatures(site)]);
+  const c = await anySite(params), site = c.site.id, B = brand(site), f = parseFilters(await searchParams, site), t = c.t.search, { _ } = c;
+  const [result, regions, areas, lifestyles, features] = await Promise.all([searchProperties(site, f, f.view === "map" ? "map" : "more"), getRegions(site), getAreas(site), getLifestyles(site), getUsedFeatures(site)]);
   const names: Names = { regions: Object.fromEntries(regions.map((r) => [r.slug, r.name])), areas: Object.fromEntries(areas.map((a) => [a.slug, a.name])), lifestyles: Object.fromEntries(lifestyles.map((l) => [l.slug, l.name])), features: Object.fromEntries(features.map((x) => [x.slug, _(x.name)])) };
   const chips = activeChips(f, names, site, _), place = (id: string | null) => areas.find((a) => a.id === id)?.name ?? "", base = `${c.base}/properties/`, pages = Math.ceil(result.total / PAGE_SIZE);
   const live = regions.filter((r) => r.status === "published");
@@ -29,7 +29,7 @@ export default async function Properties({ params, searchParams }: P) {
   return (
     <>
       <RememberSearch />
-      <div className={`wrap ${f.view === "map" ? "py-4" : "pb-6 pt-8 md:pb-8 md:pt-12"}`}><h1 className={f.view === "map" ? "t-sub" : "t-page"}>{f.region && names.regions[f.region] ? (more ? _("Homes for sale: {place}", { place: names.regions[f.region] }) : `Homes for sale in ${names.regions[f.region]}`) : _(`Homes for sale in ${B.country}`)}</h1></div>
+      <div className={`wrap ${f.view === "map" ? "py-4" : "pb-6 pt-8 md:pb-8 md:pt-12"}`}><h1 className={f.view === "map" ? "t-sub" : "t-page"}>{f.region && names.regions[f.region] ? _("Homes for sale: {place}", { place: names.regions[f.region] }) : _(`Homes for sale in ${B.country}`)}</h1></div>
       <FilterBar site={site} key={toQuery(f)} lang={c.lang} filters={f} total={result.total} chips={chips} features={features} lifestyles={lifestyles} regions={live} areas={areas.map((a) => ({ slug: a.slug, name: a.name, region: regions.find((r) => r.id === a.region_id)?.slug ?? "" }))} />
       <div className="wrap flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-4">
         <div className="flex flex-wrap items-center gap-2"><p className="mr-2 text-lg font-bold" role="status">{t.results(result.total)}</p>
@@ -50,12 +50,7 @@ export default async function Properties({ params, searchParams }: P) {
       ) : (
         <section className="wrap pb-24 pt-2">
           <div className={B.GRID}>{result.items.map((p, i) => <B.PropertyCard key={p.id} p={p} lang={c.lang} place={place(p.area_id)} sizes={B.CARD_SIZES} priority={i < 1} as="h2" />)}</div>
-          {more && pages > f.page && <div className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-2"><Button asChild variant="outline"><Link href={base + toQuery({ ...f, page: f.page + 1 })} scroll={false} rel="next">{_("Show more homes")}</Link></Button><p className="text-[15px] text-muted">{_("{x} of {n} shown", { x: result.items.length, n: result.total })}</p></div>}
-          {!more && pages > 1 && <nav aria-label="Pages" className="mt-16 flex flex-wrap items-center justify-center gap-2">
-            {f.page > 1 && <Button asChild variant="outline" size="sm"><Link href={base + toQuery({ ...f, page: f.page - 1 })} rel="prev">Previous</Link></Button>}
-            {Array.from({ length: pages }, (_, i) => i + 1).filter((n) => n === 1 || n === pages || Math.abs(n - f.page) < 2).map((n) => <Link key={n} href={base + toQuery({ ...f, page: n })} aria-label={`Page ${n}`} aria-current={n === f.page ? "page" : undefined} className="grid size-11 place-items-center rounded-brand font-semibold hover:bg-pale aria-[current]:bg-primary aria-[current]:text-white">{n}</Link>)}
-            {f.page < pages && <Button asChild variant="outline" size="sm"><Link href={base + toQuery({ ...f, page: f.page + 1 })} rel="next">Next</Link></Button>}
-          </nav>}
+          {pages > f.page && <div className="mt-12 flex flex-wrap items-center justify-center gap-x-6 gap-y-2"><Button asChild variant="outline"><Link href={base + toQuery({ ...f, page: f.page + 1 })} scroll={false} rel="next">{_("Show more homes")}</Link></Button><p className="text-[15px] text-muted">{_("{x} of {n} shown", { x: result.items.length, n: result.total })}</p></div>}
         </section>
       )}
     </>

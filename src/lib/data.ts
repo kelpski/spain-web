@@ -39,7 +39,7 @@ export const getSite = cache(async (site: string) => {
     publicClient(site).from("site_domains").select("host").eq("site_id", site).eq("is_primary", true).maybeSingle(),
     publicClient(site).from("site_settings").select("key,value").eq("site_id", site),
   ]);
-  const row = must(s) as { id: SiteId; name: string; default_locale: string; published_locales: string[]; is_live: boolean } | null;
+  const row = must(s) as { id: SiteId; name: string; country: string; default_locale: string; published_locales: string[]; is_live: boolean } | null;
   if (!row) return null;
   const settings: Settings = { contact: {}, social: {}, company: {}, navigation: {}, sharing: {} };
   for (const { key, value } of must(k) as { key: keyof Settings; value: never }[]) settings[key] = value;
@@ -99,10 +99,10 @@ export async function getFeatured(site: string, limit = 6, regionId?: string) {
   return translated(site, "properties", must(await q.order("featured_order").order("published_at", { ascending: false }).limit(limit)) as Property[]);
 }
 const CARD = "id,slug,title,price,currency,status,is_featured,area_id,region_id,bedrooms,bathrooms,living_area,cover,type,lifestyle_slugs";
-const FINDER = { spain: CARD, italy: `${CARD},land_area,condition,feature_slugs` };
+const FINDER = `${CARD},land_area,condition,feature_slugs`;
 /** What the homepage finder filters in the browser: only the fields a card needs, featured homes first. */
 export async function getFinderHomes(site: string, limit = 300) {
-  return translated(site, "properties", must(await publicClient(site).from("properties").select(FINDER[site === "italy" ? "italy" : "spain"] as "*").eq("site_id", site).in("is_test", TEST).in("status", LIVE)
+  return translated(site, "properties", must(await publicClient(site).from("properties").select(FINDER as "*").eq("site_id", site).in("is_test", TEST).in("status", LIVE)
     .order("is_featured", { ascending: false }).order("published_at", { ascending: false }).limit(limit)) as Property[]);
 }
 /** The features at least one home for sale has: a filter that can never find anything is not offered. */

@@ -1,7 +1,7 @@
 "use server";
 import { refresh as reload } from "next/cache";
 import { slugify } from "../format";
-import { areaShapes, middleOf, municipalities } from "../geo/italy-shapes";
+import { areaShapes, middleOf, municipalities } from "../geo/shapes";
 import { fail, type Result } from "./result";
 import { requireStaff } from "./session";
 import { refresh } from "./shared";
@@ -26,18 +26,18 @@ export async function putFirst(id: string): Promise<Result> {
 }
 /** A quick start for a new region: one area for each province, ready to be renamed, split or described. */
 export async function areasFromProvinces(id: string): Promise<Result> {
-  const { db, r } = await region(id), [towns, { data: have }] = await Promise.all([municipalities(r.istat_code), db.from("areas").select("slug,municipality_codes").eq("region_id", id)]);
+  const { db, r } = await region(id), [towns, { data: have }] = await Promise.all([municipalities(r.site_id, r.istat_code), db.from("areas").select("slug,municipality_codes").eq("region_id", id)]);
   const taken = new Set((have ?? []).flatMap((a) => a.municipality_codes as string[])), slugs = new Set((have ?? []).map((a) => a.slug as string)), groups = new Map<string, string[]>();
   for (const t of towns) if (!taken.has(t.code)) groups.set(t.province, [...(groups.get(t.province) ?? []), t.code]);
-  const rows = await Promise.all([...groups].filter(([name]) => !slugs.has(slugify(name))).map(async ([name, codes], i) => ({ site_id: r.site_id, region_id: id, name, slug: slugify(name), summary: "", status: "published", sort: (have?.length ?? 0) + i + 1, municipality_codes: codes, ...(await middleOf(codes)) })));
+  const rows = await Promise.all([...groups].filter(([name]) => !slugs.has(slugify(name))).map(async ([name, codes], i) => ({ site_id: r.site_id, region_id: id, name, slug: slugify(name), summary: "", status: "published", sort: (have?.length ?? 0) + i + 1, municipality_codes: codes, ...(await middleOf(r.site_id, codes)) })));
   if (!rows.length) return { ok: false, error: "Every province already has an area." };
   const { error } = await db.from("areas").insert(rows); if (error) return fail(error);
   refresh(r.site_id); reload(); return { ok: true, message: `${rows.length} ${rows.length === 1 ? "area" : "areas"} added. Each one appears on the map as soon as it has a home or a text.` };
 }
 /** What the area editor draws: every town of the region, and which of them other areas already use. */
 export async function townsOf(regionId: string, areaId: string | null) {
-  const { db, r } = await region(regionId), [towns, { data }] = await Promise.all([municipalities(r.istat_code), db.from("areas").select("id,name,municipality_codes").eq("region_id", regionId)]);
+  const { db, r } = await region(regionId), [towns, { data }] = await Promise.all([municipalities(r.site_id, r.istat_code), db.from("areas").select("id,name,municipality_codes").eq("region_id", regionId)]);
   const taken: Record<string, string> = {}; for (const a of data ?? []) if (a.id !== areaId) for (const c of a.municipality_codes as string[]) taken[c] = a.name;
-  const whole = (await areaShapes(r.istat_code, [{ id: "all", codes: towns.map((t) => t.code) }])).areas.all;
+  const whole = (await areaShapes(r.site_id, r.istat_code, [{ id: "all", codes: towns.map((t) => t.code) }])).areas.all;
   return { towns, taken, box: whole?.box ?? [0, 0, 1, 1] };
 }

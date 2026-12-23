@@ -5,7 +5,7 @@ export const money = (n: number, currency = "EUR", locale = "en") =>
   new Intl.NumberFormat(numbers(locale), { style: "currency", currency, useGrouping: "always", maximumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2 }).format(Number(n));
 export const area = (n: number, locale = "en") => `${new Intl.NumberFormat(numbers(locale), { maximumFractionDigits: 0 }).format(Number(n))} ${locale === "ru" ? "м²" : "m²"}`;
 /** Country land: square metres in the database, hectares on the page. Small plots stay in square metres. */
-export const hectares = (n: number, locale = "en") => (Number(n) < 1000 ? area(n, locale) : `${new Intl.NumberFormat(numbers(locale), { maximumFractionDigits: 2 }).format(Number(n) / 10000)} ${locale === "ru" ? "га" : "ha"}`);
+export const hectares = (n: number, locale = "en") => (Number(n) < 5000 ? area(n, locale) : `${new Intl.NumberFormat(numbers(locale), { maximumFractionDigits: 2 }).format(Number(n) / 10000)} ${locale === "ru" ? "га" : "ha"}`);
 export const date = (d: string, opts: Intl.DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" }, locale = "en") =>
   new Intl.DateTimeFormat(locale === "en" ? "en-GB" : locale, { timeZone: "Europe/Madrid", ...opts }).format(new Date(d));
 export const dateTime = (d: string) => date(d, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });

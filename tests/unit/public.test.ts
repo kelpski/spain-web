@@ -32,7 +32,8 @@ describe("redirects", () => {
   it("prefers the exact rule over a prefix", () => { expect(resolvePath("/en/old/gone/", "spain", rules)).toEqual({ kind: "gone" }); expect(resolvePath("/en/old/else/", "spain", rules)).toMatchObject({ to: "/en/properties/" }); });
   it("never loops", () => expect(["redirect", "none"]).toContain(resolvePath("/en/x/", "spain", rules).kind));
   it("keeps websites apart", () => expect(resolvePath("/en/only-italy/", "spain", rules)).toEqual({ kind: "none" }));
-  it("sends the root and retired languages to English", () => { expect(resolvePath("/", "spain", [])).toMatchObject({ to: "/en/" }); expect(resolvePath("/ru/about-us/", "spain", [])).toMatchObject({ to: "/en/about-us/", status: 301 }); });
+  it("sends the root and retired languages to English", () => { expect(resolvePath("/", "spain", [])).toMatchObject({ to: "/en/" }); expect(resolvePath("/zh/about-us/", "spain", [])).toMatchObject({ to: "/en/about-us/", status: 301 }); });
+  it("keeps the languages both websites have, old addresses included", () => { expect(resolvePath("/ru/about-us/", "spain", rules)).toEqual({ kind: "none" }); expect(resolvePath("/fr/old/x/", "spain", rules)).toEqual({ kind: "redirect", to: "/fr/properties/", status: 301 }); expect(resolvePath("/ru/old/gone/", "spain", rules)).toEqual({ kind: "gone" }); expect(resolvePath("/ru/news/a/", "spain", rules)).toMatchObject({ to: "/ru/blog/a/" }); });
 });
 
 describe("enquiries", () => {

@@ -41,8 +41,8 @@ const publicFields = (site: string) => { const { types, conditions, energy } = v
   nearby: z.array(z.object({ name: z.string().trim().max(80), kind: z.string().trim().max(40), distance: z.string().trim().max(40) })).max(12).default([]).transform((l) => l.filter((x) => x.name)),
   seo: z.object({ title: z.string().trim().max(120).optional(), description: z.string().trim().max(320).optional() }).default({}),
 }); };
-/** What only an Italian home has. The database refuses these on any other website. */
-const italianFields = z.object({
+/** Land, outbuildings and the practical details of a country home. */
+const countryFields = z.object({
   olive_grove_area: area, vineyard_area: area, woodland_area: area, olive_trees: num({ int: true, max: 100000 }),
   outbuildings: z.array(z.object({ name: z.string().trim().max(80), size: z.union([z.string(), z.number()]).optional().transform((v, c) => { const n = toNumber(v); if (Number.isNaN(n) || (n ?? 0) < 0) { c.addIssue({ code: "custom", message: "Enter each size as a number" }); return ""; } return n ? String(n) : ""; }), state: z.string().max(20).default("") })).max(12).default([]).transform((l) => l.filter((x) => x.name)),
   water_source: many(WATER), heating: many(HEATING), access_road: pick(ROADS), unpaved_metres: num({ int: true, max: 50000 }), listed_status: pick(LISTED), listed_note: str(300), energy_index: num({ max: 2000 }),
@@ -51,9 +51,9 @@ export const privateFields = z.object({
   agency_id: id, agency_reference: str(80), asking_price: num({ min: 1 }), exact_address: str(300), exact_lat: num({ min: -90, max: 90 }), exact_lng: num({ min: -180, max: 180 }),
   internal_notes: z.string().max(10000).default(""), last_confirmed_at: z.string().nullish().transform((v) => v || null), publication_permission: z.boolean().default(false), permission_note: str(500),
 });
-const inputFor = (site: string) => publicFields(site).extend(privateFields.shape).extend({ features: z.array(z.string()).max(80).default([]), lifestyles: z.array(z.uuid()).max(20).default([]) });
+const inputFor = (site: string) => publicFields(site).extend(countryFields.shape).extend(privateFields.shape).extend({ features: z.array(z.string()).max(80).default([]), lifestyles: z.array(z.uuid()).max(20).default([]) });
 export const propertyInput = inputFor("spain");
-const italianInput = inputFor("italy").extend(italianFields.shape);
+const italianInput = inputFor("italy");
 /** The fields a home may have on one website. */
 export const propertyInputFor = (site: string) => (site === "italy" ? italianInput : propertyInput) as typeof propertyInput;
 export const PRIVATE_KEYS = Object.keys(privateFields.shape);

@@ -15,6 +15,8 @@ Last updated 23 December 2026. "Tested" means tested automatically on the build 
 - [x] Personal data: export and erase one person, retention period
 - [x] All 89 old addresses redirect or answer "removed"
 - [x] Accessibility: automatic WCAG 2.2 AA check without findings on public and admin pages
+- [x] Spanish website on the same template as the Italian one: map of Spain, one filter, four languages, newsletter, "Sell my property", land and practical details
+- [ ] Russian, French and Spanish texts of the Spanish website read by fluent speakers
 - [x] Italian website: map of Italy with regions and areas, one filter for place, price, rooms and amenities, all homes with "show more", four languages, newsletter, "Sell my property", homes with Italian details, guides, all forms; no Spanish content
 - [x] Italian admin: switch regions on and off, choose the main region, areas made of towns, Italian fields, photograph licences, import; an editor for one country sees nothing of the other
 

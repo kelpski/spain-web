@@ -6,8 +6,8 @@ export default defineConfig({
   use: { baseURL: "http://localhost:3000", trace: "off", actionTimeout: 10_000, contextOptions: { reducedMotion: "reduce" }, launchOptions: process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {} },
   projects: [
     { name: "setup", testMatch: "auth.setup.ts" },
-    { name: "public-desktop", testMatch: /public|a11y-public/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "public-mobile", testMatch: /public|a11y-public/, use: { ...devices["Pixel 7"] } },
+    { name: "public-desktop", testMatch: /public/, use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "public-mobile", testMatch: /public/, use: { ...devices["Pixel 7"] } },
     { name: "admin", testMatch: /admin/, testIgnore: /phone/, dependencies: ["setup"], use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 }, ...owner } },
     { name: "admin-phone", testMatch: /admin-phone/, dependencies: ["setup"], use: { ...devices["Pixel 7"], ...owner } },
   ],

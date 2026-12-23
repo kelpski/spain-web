@@ -40,7 +40,7 @@ export async function saveProperty(id: string, input: unknown): Promise<Result<{
   for (const [k, x] of Object.entries(all)) (PRIVATE_KEYS.includes(k) ? priv : pub)[k] = x;
   pub.description = cleanHtml(pub.description);
   if (pub.price_on_request) pub.price = null;
-  if (pub.energy_exempt) { pub.energy_rating = null; if (p.site_id === "italy") pub.energy_index = null; }
+  if (pub.energy_exempt) { pub.energy_rating = null; pub.energy_index = null; }
   if (pub.seo) pub.seo = { ...p.seo, ...pub.seo };
   // Until a home has been published its address follows the title. The reference keeps it unique.
   if (!p.published_at && !pub.slug && pub.title) pub.slug = `${slugify(pub.title)}-${p.reference.toLowerCase()}`;
