@@ -68,7 +68,7 @@ export const areas: Record<string, Area> = {
     },
   },
   "versilia-and-the-coast": {
-    photo: "torre-mozza", gallery: [], content: {
+    photo: "forte-dei-marmi", gallery: ["torre-mozza"], content: {
       introduction: p("The Tuscan coast changes completely as you go south. Versilia has wide sand, rows of beach clubs and the white peaks of the Apuan Alps behind. Around Livorno the shore turns rocky, and further south are pine woods, small sandy bays and the ferry to Elba.", "It suits people who want to swim before breakfast, and who like a place that is lively in summer and calm for the rest of the year."),
       lifestyle: p("Viareggio is a proper town, with a seafront promenade and a famous carnival. Forte dei Marmi is smaller, greener and more formal. Pietrasanta, a little inland, is full of sculptors and galleries because the marble quarries are close by. On Elba, daily life follows the ferry timetable."),
       characteristics: ul("Villas with gardens in the pine-shaded streets behind the beach", "Apartments near the seafront", "Village houses in the hills above, many with a view of the sea", "Country houses and small farms south of Livorno, around Bolgheri and Castagneto Carducci") + p("Salt air is hard on metal and plaster. Ask when the shutters, railings and roof were last renewed."),
